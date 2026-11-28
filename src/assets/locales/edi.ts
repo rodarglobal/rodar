@@ -39,7 +39,7 @@ export const ediPt = {
   errors: {
     partners: 'Não foi possível carregar os parceiros de EDI.',
     unsupported: 'O backend conectado não oferece o OCOREN.',
-    missingData: 'Esta rota não tem NF-e ou CNPJ cadastrados para o OCOREN.',
+    notReady: 'O backend não gerou o arquivo: a viagem ainda não tem ocorrência para enviar a este parceiro, ou a rota está sem NF-e ou CNPJ cadastrados.',
     forbidden: 'Só a central pode gerar o OCOREN.',
     failed: 'Não foi possível gerar o arquivo. Tente de novo.',
   },
@@ -71,7 +71,7 @@ export const ediEn: typeof ediPt = {
   errors: {
     partners: 'Could not load the EDI partners.',
     unsupported: 'The connected backend does not offer OCOREN.',
-    missingData: 'This route has no NF-e or CNPJ registered for OCOREN.',
+    notReady: 'The backend did not generate the file: the trip has no occurrence to send to this partner yet, or the route is missing its NF-e or CNPJ.',
     forbidden: 'Only the operations center can generate OCOREN.',
     failed: 'Could not generate the file. Try again.',
   },

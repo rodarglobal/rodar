@@ -80,7 +80,7 @@ function ApiOcoren({ trip }: { trip: Trip }) {
       if (parsed.rows.length > 0) saveFile(named);
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status ?? 0 : 0;
-      setError(status === 409 ? 'missingData' : [401, 403].includes(status) ? 'forbidden' : [404, 405].includes(status) ? 'unsupported' : 'failed');
+      setError(status === 409 ? 'notReady' : [401, 403].includes(status) ? 'forbidden' : [404, 405].includes(status) ? 'unsupported' : 'failed');
     } finally { busy.current = false; setPending(false); }
   };
 
@@ -154,7 +154,7 @@ function OcorenView({ file, notice, emptyText, hint, action, error = null }: {
             <pre tabIndex={0}>{file?.text}</pre>
           </details>
         </>
-      ) : <p role="status" className="trv-empty">{emptyText}</p>}
+      ) : !error && <p role="status" className="trv-empty">{emptyText}</p>}
       {hint && <p className="edi-hint">{hint}</p>}
       {action && <div className="edi-actions">{action}</div>}
     </section>
