@@ -114,6 +114,21 @@ async def ligar(c, rota_id: int, destino: str, motivo: str, iniciado_por: str = 
         chamada_id=chamada.id,
         iniciado_por=iniciado_por,
     )
+    numero = _numero_destino(rota_id, destino, c.settings)
+    if numero and _usa_sip(c):
+        try:
+            return await _ligar_sip(c, chamada, numero)
+        except Exception as erro:  # noqa: BLE001  (trunk, dispatch ou rede: segue pela voz fixa do Twilio)
+            auditoria.decisao(
+                c,
+                rota_id,
+                percebeu=f"Ligação SIP com o agente falhou: {erro}",
+                decidiu="Tentar a ligação PSTN do Twilio com o aviso falado.",
+                executou=f"ligar({destino}, motivo)",
+                resultado="Tentativa iniciada.",
+                prioridade="atencao",
+                chamada_id=chamada.id,
+            )
     twilio = await _twilio(c, rota_id, destino, motivo)
     if twilio.ok:
         status = await _primeiro_status(c, twilio.sid)
@@ -139,6 +154,80 @@ async def ligar(c, rota_id: int, destino: str, motivo: str, iniciado_por: str = 
         c.em_segundo_plano(f"twilio-{chamada.id}", acompanhar_twilio(c, chamada.id, twilio.sid))
         return chamada
     return await _fallback(c, chamada, twilio.detalhe)
+
+
+def _usa_sip(c) -> bool:
+    return bool(c.settings.livekit_sip_trunk_id) and c.settings.livekit_configurada()
+
+
+async def _ligar_sip(c, chamada: ChamadaAgente, numero: str) -> ChamadaAgente:
+    """O agente LiveKit fala na própria ligação: o telefone entra na sala do operador pelo trunk SIP."""
+    sa = await sessoes.iniciar_operador(c, chamada.rota_id, chamada.id, chamada.motivo)
+    identity = f"sip-operador-{chamada.id}"
+    try:
+        await c.livekit.dial(sa.canal, numero, identity)
+    except Exception:
+        await _encerrar_sessao(c, sa.id)
+        raise
+    chamada = _atualizar(chamada.id, status="twilio_atendida", livekit_room=sa.canal, sessao_id=sa.id,
+                         twilio_resultado="ligação SIP tocando; o agente fala na chamada")
+    auditoria.decisao(
+        c,
+        chamada.rota_id,
+        percebeu="Trunk SIP configurado e destino disponível.",
+        decidiu="Ligar com o agente LiveKit falando na chamada.",
+        executou=f"SIP {identity} na sala {sa.canal}",
+        resultado="Chamada tocando; acompanhando até alguém atender.",
+        prioridade="info",
+        chamada_id=chamada.id,
+    )
+    c.em_segundo_plano(f"sip-{chamada.id}", acompanhar_sip(c, chamada.id, sa.canal, identity))
+    return chamada
+
+
+async def acompanhar_sip(c, chamada_id: int, room: str, identity: str) -> None:
+    """Atendeu (`sip.callStatus` active) fecha a cascata; desligou ou sumiu sem atender cai no fallback RTC."""
+    inicio = time.monotonic()
+    visto = False
+    while time.monotonic() - inicio < c.settings.twilio_acompanhar_s:
+        await asyncio.sleep(c.settings.twilio_intervalo_s)
+        chamada = obter(chamada_id)
+        if chamada.status != "twilio_atendida":
+            return
+        status = await c.livekit.sip_call_status(room, identity)
+        if status == "active":
+            _atualizar(chamada_id, status="atendida", atendida_em=c.relogio.agora(),
+                       twilio_resultado="atendida no telefone; o agente está na chamada")
+            auditoria.decisao(
+                c,
+                chamada.rota_id,
+                percebeu="O operador atendeu a ligação SIP.",
+                decidiu="O agente explica o caso na própria chamada.",
+                executou=f"SIP {identity}",
+                resultado="Atendida.",
+                prioridade="info",
+                chamada_id=chamada_id,
+            )
+            return
+        if status is not None and status != "hangup":
+            visto = True  # dialing, ringing
+            continue
+        if status is None and not visto and time.monotonic() - inicio < c.settings.twilio_confirmacao_s:
+            continue  # o participante SIP ainda não apareceu na sala
+        break
+    chamada = obter(chamada_id)
+    if chamada.status != "twilio_atendida":
+        return
+    if chamada.sessao_id:
+        await _encerrar_sessao(c, chamada.sessao_id)
+    await _fallback(c, chamada, "SIP: ninguém atendeu a ligação do agente")
+
+
+async def _encerrar_sessao(c, sessao_id: int) -> None:
+    try:
+        await sessoes.encerrar(c, sessao_id)
+    except Exception:  # noqa: BLE001  (a sessão já pode ter caído junto com a ligação)
+        pass
 
 
 async def acompanhar_twilio(c, chamada_id: int, sid: str) -> None:

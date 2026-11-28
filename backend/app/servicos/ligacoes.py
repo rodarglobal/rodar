@@ -67,12 +67,20 @@ def _atualizar(modelo, id_, **campos):
         return x
 
 
-async def ligar(c, rota_id: int, motivo: str, task_id: Optional[int] = None, detalhe: Optional[str] = None) -> LigacaoRecebedor:
+def mascarar(numero: Optional[str]) -> Optional[str]:
+    """Telefone informado na Demo pública: só os 4 últimos dígitos ficam no banco e nos eventos."""
+    return f"+{numero[1:3]}•••••{numero[-4:]}" if numero and len(numero) > 6 else numero
+
+
+async def ligar(c, rota_id: int, motivo: str, task_id: Optional[int] = None, detalhe: Optional[str] = None,
+                numero: Optional[str] = None) -> LigacaoRecebedor:
+    """`numero` (Demo pública) disca para esse telefone por SIP, sem plano B, e grava só a versão mascarada."""
     r, nome_mot, empresa = consultas.contexto_rota(rota_id)
-    modo = ModoLigacao.SIP if c.settings.recebedor_modo == ModoLigacao.SIP else ModoLigacao.RTC
+    modo = ModoLigacao.SIP if numero or c.settings.recebedor_modo == ModoLigacao.SIP else ModoLigacao.RTC
     with sessao() as s:
         lig = LigacaoRecebedor(task_id=task_id, rota_id=rota_id, motivo=motivo, modo=modo,
-                               numero=r.recebedor_telefone_e164, iniciada_em=c.relogio.agora())
+                               numero=mascarar(numero) if numero else r.recebedor_telefone_e164,
+                               iniciada_em=c.relogio.agora())
         s.add(lig)
         s.commit()
         s.refresh(lig)
@@ -99,9 +107,9 @@ async def ligar(c, rota_id: int, motivo: str, task_id: Optional[int] = None, det
         sa = await sessoes._iniciar(c, sa, prompt, abertura, termos)
         sip_identity = f"sip-recebedor-{lig.id}"
         try:
-            agent_id = await discador(c, modo).ligar(lig.canal, lig.numero, sip_identity)
+            agent_id = await discador(c, modo).ligar(lig.canal, numero or lig.numero, sip_identity)
         except Exception as e_sip:
-            if modo != ModoLigacao.SIP:
+            if modo != ModoLigacao.SIP or numero:
                 raise
             c.eventos.registrar(TipoEvento.FALLBACK_PLANO_B, f"Ligação telefônica falhou ({e_sip}); seguindo pela sala LiveKit.",
                                 rota_id, ligacao_id=lig.id)

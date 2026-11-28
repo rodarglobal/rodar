@@ -47,6 +47,15 @@ class Settings(BaseSettings):
     twilio_confirmacao_s: float = 8
     twilio_acompanhar_s: float = 120
     twilio_intervalo_s: float = 2
+    # Demo pública: a voz ao vivo do painel abre uma sessão de motorista na rota de demonstração (o agente
+    # tem as ferramentas e comanda o celular simulado) e o visitante pode receber a ligação do agente ao
+    # recebedor no próprio celular. Limites porque cada sessão/ligação custa e o número pode ser de terceiros.
+    demo_rota_id: int = 2
+    demo_sessoes_por_ip: int = 10
+    demo_ligacao_janela_numero_s: float = 600
+    demo_ligacoes_por_ip: int = 3
+    demo_ligacoes_por_dia: int = 20
+    demo_ligacao_max_s: float = 180
 
     # O agente usa este gateway para executar ferramentas e registrar eventos no backend.
     llm_api_key: str = ""
