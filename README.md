@@ -156,7 +156,7 @@ Em `/dashboard/trips/:id` ficam o motorista e os últimos 7 dias dele, onde ele 
 <summary><strong>6 · Estadia fechada e análises</strong></summary>
 <br />
 
-A descarga, confirmada por voz ou pelo CCO, encerra o contador. Em `/dashboard/metrics`, as análises cruzam período, recebedor, motorista e tipo de ocorrência. Mostram o funil dos avisos, ligações do agente × escaladas ao CCO por dia, espera média, estadia devida e contatos evitados, com exportação em CSV.
+A descarga, confirmada por voz ou pelo CCO, encerra o contador. Na página da viagem, o cartão **Ocorrências para o embarcador** mostra o que vai no arquivo **EDI OCOREN** (retirada, aproximação, aviso não atendido, fila na doca e entrega) e deixa baixar o arquivo; a linha de entrega leva a chegada e o fim da descarga em campos próprios, que é a prova da espera para o embarcador. Em `/dashboard/metrics`, as análises cruzam período, recebedor, motorista e tipo de ocorrência. Mostram o funil dos avisos, ligações do agente × escaladas ao CCO por dia, espera média, estadia devida e contatos evitados, com exportação em CSV.
 
 <img src="docs/assets/readme/metrics.jpg" alt="Análises: indicadores, funil dos avisos do agente, Agente × CCO por dia e ocorrências por tipo" width="80%" />
 </details>
@@ -313,6 +313,7 @@ No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, n
 - **Cena de abertura:** o painel abre com um caminhão de 30 t já parado há 11h20 no CD Varejo Norte, acima da franquia, para a estadia (R$ 525) aparecer no primeiro segundo. Ele descarrega 20 minutos simulados depois, com 11h40 de espera. Os outros sete caminhões começam em viagem.
 - **Eventos e Tasks:** aproximação, chegada, avisos, resposta do operador, escalada, ocorrência e descarga são gerados localmente.
 - **Ligações:** na Demo local, resultado e transcrição são texto simulado, sem áudio, SIP ou chamada telefônica. Com o backend configurado, a ligação real é uma opção por ação do visitante: o cartão **Receba a ligação do agente** e a etapa de ligação do tour com voz pedem `POST /demo/ligar`, e o agente LiveKit liga pelo trunk SIP do backend. Sem ligação configurada no servidor (503) ou sem backend, o cartão não aparece.
+- **OCOREN:** na Demo o arquivo é gerado no navegador, no layout 5.0 do backend, com transportadora, embarcador e nota fiscal fictícios (os mesmos do seed do backend). Nada é enviado a um embarcador. No modo API quem gera o arquivo é o backend.
 - **App do motorista:** o tour e os comandos sugeridos são simulados; o teste opcional de voz por LiveKit usa uma sala e um agente externos quando configurados.
 - **Histórico:** 63 entregas fictícias (nove por dia em sete dias), com seed 42. Os indicadores não representam desempenho real.
 - **Dossiê:** carga, notas fiscais e mensagens são fictícias.
@@ -346,6 +347,7 @@ src/
 │   ├── fleet/           mapa e seleção da frota
 │   ├── dispatch/        motoristas, publicação, edição de rota e arquivos
 │   ├── trips/           viagem, linha do tempo, conversa e dossiê
+│   ├── edi/             OCOREN da viagem: prévia, download e gerador local da Demo
 │   ├── tasks/           Tasks e solicitações do motorista
 │   ├── analytics/       análises, filtros, funil e exportação CSV
 │   ├── metrics/         KPIs da API

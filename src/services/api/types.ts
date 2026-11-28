@@ -379,6 +379,20 @@ export interface BackendSsoResult {
   user: BackendUserProfile;
 }
 
+/** Perfil de parceiro de EDI (`GET /edi/parceiros`). O painel só usa o que mostra na tela. */
+export interface BackendEdiPartner {
+  id: number;
+  nome: string;
+  /** Hoje `ocoren-5.0` ou `ocoren-3.1`; outros valores são mostrados como vierem. */
+  layout: string;
+}
+
+/** Arquivo OCOREN devolvido por `GET /rotas/{id}/ocoren`. O texto preserva um caractere por byte (cp1252). */
+export interface BackendOcorenFile {
+  fileName: string;
+  text: string;
+}
+
 export type BackendFileCategory = 'documento' | 'nota_fiscal' | 'comprovante' | 'imagem' | 'outro';
 
 export interface BackendFile {
