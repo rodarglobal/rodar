@@ -56,7 +56,7 @@ class LiveKitGateway:
     async def remove(self, room: str, identity: str) -> None:
         async with self._client() as lk:
             try:
-                await lk.room.remove_participant(api.RemoveParticipantRequest(room=room, identity=identity))
+                await lk.room.remove_participant(api.RoomParticipantIdentity(room=room, identity=identity))
             except Exception as exc:
                 # Removal is idempotent from the application's perspective.
                 if "not found" not in str(exc).lower() and "404" not in str(exc):
