@@ -13,9 +13,18 @@ class Alerta:
     prioridade: str
 
 
+# "sem avaria", "nenhum problema", "não teve problema", "não vou atrasar": a palavra aparece,
+# mas o motorista está dizendo que está tudo bem. Sem tirar a negação, todo check-in limpo
+# virava alerta crítico na CCO.
+_NEGACAO = re.compile(
+    r"\b(?:sem|nenhum|nenhuma|zero|nada\s+de|n[aã]o)\s+(?:\w+\s+){0,3}?"
+    r"(?:pneu|furou|acidente|avaria|problema|quebrou|pane|socorro|atras\w*|demora\w*)s?\b"
+)
+
+
 def classificar(fala: str) -> Alerta:
     texto = fala.strip()
-    normalizado = texto.lower()
+    normalizado = _NEGACAO.sub(" ", texto.lower())
     if re.search(r"\b(descarreg|descarga|liberar|terminou)\b", normalizado):
         return Alerta("descarga", "Motorista informou descarga ou liberação.", "info")
     if re.search(r"\b(pneu|furou|acidente|avaria|problema|quebrou|pane|socorro)\b", normalizado):
