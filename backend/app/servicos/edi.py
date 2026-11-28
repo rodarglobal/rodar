@@ -73,8 +73,11 @@ def _somente_digitos(texto: str) -> str:
 
 
 def gerar_ocoren(c, rota_id: int, parceiro_id: int, dry_run: bool = False) -> tuple[str, bytes]:
-    """Devolve (nome_do_arquivo, conteúdo). `consultas.ConflitoEstado` (409) sem NF-e ou CNPJ cadastrados.
-    `dry_run=True` não consome o número de sequência (ver `_proxima_sequencia`)."""
+    """Devolve (nome_do_arquivo, conteúdo). `consultas.ConflitoEstado` (409) sem NF-e ou CNPJ cadastrados, ou
+    enquanto a rota não tem ocorrência que este parceiro receba: arquivo só de cabeçalho não diz nada ao
+    embarcador e gastaria um número de sequência.
+    `dry_run=True` não consome o número de sequência (ver `_proxima_sequencia`) e, por isso, gera o arquivo
+    mesmo sem ocorrência: é o smoke do deploy, que só confere se a rota responde."""
     with sessao() as s:
         rota = s.get(Rota, rota_id)
         if not rota:
@@ -87,12 +90,14 @@ def gerar_ocoren(c, rota_id: int, parceiro_id: int, dry_run: bool = False) -> tu
             raise consultas.ConflitoEstado(f"rota {rota_id} não tem chave de NF-e cadastrada (Rota.nfe_chave)")
         if not transportadora or not _somente_digitos(transportadora.cnpj):
             raise consultas.ConflitoEstado(f"transportadora da rota {rota_id} não tem CNPJ cadastrado (Empresa.cnpj)")
+        ocorrencias = fonte.ocorrencias_da_rota(rota_id)
+        # Mesmo filtro do gerador: evento sem código no De-Para do parceiro não vira linha.
+        if not dry_run and not any(codigos.codigo(parceiro.layout, o.evento, parceiro.depara or {}) for o in ocorrencias):
+            raise consultas.ConflitoEstado(f"rota {rota_id} ainda não tem ocorrência para enviar a este parceiro")
         seq = _proxima_sequencia(s, transportadora.id, dry_run=dry_run)
-    ocorrencias = fonte.ocorrencias_da_rota(rota_id)
     agora = c.relogio.agora()
     conteudo = ocoren.gerar(parceiro, transportadora, rota, ocorrencias, agora, seq)
-    nome = f"OCOREN_{_somente_digitos(transportadora.cnpj)}_{agora:%d%m%H%M}.txt"
-    return nome, conteudo
+    return ocoren.nome_do_arquivo(_somente_digitos(transportadora.cnpj), agora), conteudo
 
 
 def validar_arquivo(conteudo: bytes, layout: str, codificacao: str = "cp1252") -> dict:

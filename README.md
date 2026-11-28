@@ -370,7 +370,7 @@ de campos e o que ainda falta (SFTP/fila, De-Para homologado) em [`docs/edi/ocor
 
 | Método | Caminho | Corpo | O que faz |
 |---|---|---|---|
-| GET | `/rotas/{id}/ocoren?parceiro=` | — | gera e baixa o arquivo (`OCOREN_<cnpj>_<ddMMHHmm>.txt`, `cp1252`); 409 sem `nfe_chave`/CNPJ cadastrados na rota ou na empresa |
+| GET | `/rotas/{id}/ocoren?parceiro=` | — | gera e baixa o arquivo (`OCOREN_<cnpj>_<ddMMHHmm>.txt` em hora de Brasília, `cp1252`); 409 sem `nfe_chave`/CNPJ cadastrados na rota ou na empresa, ou enquanto a rota não tem ocorrência para o parceiro (não gera arquivo nem gasta sequência). `dry_run=true` gera sem gastar sequência e sem esse 409: é o que o smoke do deploy usa |
 | GET / POST | `/edi/parceiros` | — / `ParceiroEdiIn` | lista ou cadastra um perfil de parceiro (layout, De-Para, campos extras) |
 | PATCH | `/edi/parceiros/{id}` | `ParceiroEdiPatch` | atualiza o perfil (ex.: trocar o layout ou sobrepor o De-Para) |
 | POST | `/edi/validar?layout=&codificacao=` | multipart `arquivo` | valida um arquivo OCOREN já recebido e devolve o erro por linha/campo; não grava nada |

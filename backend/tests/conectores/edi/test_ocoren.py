@@ -116,6 +116,12 @@ def test_layout_3_1_usa_texto_livre_em_vez_dos_campos_19_26_e_fica_em_maiuscula(
     assert valores["texto_livre"] == "ESPERA 11H40"  # maiuscula=True no layout da 3.1
 
 
+def test_nome_do_arquivo_usa_a_hora_local_e_nao_utc():
+    # 01h10 UTC de 23/11 ainda é 22h10 de 22/11 em Brasília: o nome acompanha o registro 000.
+    agora = datetime(2026, 11, 23, 1, 10, tzinfo=UTC)
+    assert ocoren.nome_do_arquivo("12345678000195", agora) == "OCOREN_12345678000195_22112210.txt"
+
+
 def test_layout_desconhecido_e_erro():
     with pytest.raises(LayoutDesconhecido):
         ocoren.gerar(_parceiro(layout="ocoren-9.9"), _transportadora(), _rota(), [], AGORA, 7)
