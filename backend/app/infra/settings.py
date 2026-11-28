@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     twilio_operator_phone_e164: str = ""
     twilio_supervisor_phone_e164: str = ""
     chamada_operador_timeout_s: float = 30
+    # Depois do 201 do Twilio, quanto esperar a chamada sair da fila (falha imediata cai no fallback
+    # na hora), por quanto tempo acompanhar até alguém atender e de quanto em quanto consultar.
+    twilio_confirmacao_s: float = 8
+    twilio_acompanhar_s: float = 120
+    twilio_intervalo_s: float = 2
 
     # O agente usa este gateway para executar ferramentas e registrar eventos no backend.
     llm_api_key: str = ""

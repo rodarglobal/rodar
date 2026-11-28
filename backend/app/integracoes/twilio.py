@@ -4,6 +4,7 @@ Não há fallback silencioso: credenciais ausentes, erro HTTP e resposta inváli
 voltam como resultado explícito para a decisão do agente.
 """
 from dataclasses import dataclass
+from typing import Optional
 from xml.sax.saxutils import escape
 
 import httpx
@@ -16,9 +17,32 @@ class ResultadoTwilio:
     sid: str | None = None
 
 
+# Status de chamada do Twilio que encerram sem ninguém atender. Um 201 no POST só quer dizer
+# "pedido aceito": a chamada ainda pode falhar segundos depois (número inválido, ocupado, sem resposta).
+FALHAS_TWILIO = frozenset({"failed", "busy", "no-answer", "canceled"})
+ATENDIDA_TWILIO = frozenset({"in-progress", "completed"})
+
+
 class TwilioGateway:
     def __init__(self, settings):
         self.settings = settings
+
+    async def status(self, sid: str) -> Optional[str]:
+        """Status atual da chamada (queued, ringing, in-progress, completed, failed...). None se não deu para consultar."""
+        endpoint = (
+            "https://api.twilio.com/2010-04-01/Accounts/"
+            f"{self.settings.twilio_account_sid}/Calls/{sid}.json"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                response = await client.get(
+                    endpoint, auth=(self.settings.twilio_account_sid, self.settings.twilio_auth_token))
+            if response.status_code >= 300:
+                return None
+            status = response.json().get("status")
+        except (httpx.HTTPError, ValueError):
+            return None
+        return status if isinstance(status, str) else None
 
     async def ligar(self, destino: str, motivo: str) -> ResultadoTwilio:
         if not self.settings.twilio_configurada():

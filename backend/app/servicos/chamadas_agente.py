@@ -1,5 +1,6 @@
 """Ligação do agente em cascata: Twilio PSTN, LiveKit RTC e escalonamento."""
 import asyncio
+import time
 from typing import Optional
 
 from sqlmodel import select
@@ -7,7 +8,7 @@ from sqlmodel import select
 from ..dominio.enums import TipoEvento
 from ..infra.db import sessao
 from ..infra.models import ChamadaAgente, Motorista
-from ..integracoes.twilio import ResultadoTwilio, TwilioGateway
+from ..integracoes.twilio import ATENDIDA_TWILIO, FALHAS_TWILIO, ResultadoTwilio, TwilioGateway
 from . import auditoria, consultas, sessoes
 
 
@@ -59,14 +60,40 @@ async def _twilio(c, rota_id: int, destino: str, motivo: str) -> ResultadoTwilio
     numero = _numero_destino(rota_id, destino, c.settings)
     if not numero:
         return ResultadoTwilio(False, f"Telefone de {destino} não configurado")
-    gateway = getattr(c, "twilio", None) or TwilioGateway(c.settings)
-    return await gateway.ligar(numero, motivo)
+    return await _gateway(c).ligar(numero, motivo)
+
+
+def _gateway(c):
+    return getattr(c, "twilio", None) or TwilioGateway(c.settings)
+
+
+_DETALHE_FALHA = {
+    "failed": "a chamada falhou (número inválido ou recusado pela operadora)",
+    "busy": "o número estava ocupado",
+    "no-answer": "ninguém atendeu",
+    "canceled": "a chamada foi cancelada",
+}
+
+
+def _detalhe_falha(status: str) -> str:
+    return f"Twilio: {_DETALHE_FALHA.get(status, status)}"
+
+
+async def _primeiro_status(c, sid: str) -> Optional[str]:
+    """Espera a chamada sair da fila do Twilio: uma falha imediata (ex.: número inválido) aparece aqui."""
+    gateway = _gateway(c)
+    fim = time.monotonic() + c.settings.twilio_confirmacao_s
+    status = await gateway.status(sid)
+    while status in ("queued", "initiated") and time.monotonic() < fim:
+        await asyncio.sleep(min(1.0, c.settings.twilio_intervalo_s))
+        status = await gateway.status(sid)
+    return status
 
 
 async def ligar(c, rota_id: int, destino: str, motivo: str, iniciado_por: str = "agent") -> ChamadaAgente:
     if destino not in ("operador", "supervisor", "motorista"):
         raise ValueError("destino de ligação inválido")
-    rota = consultas.rota(rota_id)
+    consultas.rota(rota_id)  # rota inexistente para aqui, antes de criar a chamada
     motivo = motivo.strip()
     if not motivo:
         raise ValueError("motivo da ligação é obrigatório")
@@ -89,11 +116,15 @@ async def ligar(c, rota_id: int, destino: str, motivo: str, iniciado_por: str = 
     )
     twilio = await _twilio(c, rota_id, destino, motivo)
     if twilio.ok:
+        status = await _primeiro_status(c, twilio.sid)
+        if status in FALHAS_TWILIO:
+            chamada = _atualizar(chamada.id, twilio_sid=twilio.sid)
+            return await _fallback(c, chamada, _detalhe_falha(status))
         chamada = _atualizar(
             chamada.id,
             status="twilio_atendida",
             twilio_sid=twilio.sid,
-            twilio_resultado=twilio.detalhe,
+            twilio_resultado=f"chamada PSTN tocando ({status or 'status indisponível'})",
         )
         auditoria.decisao(
             c,
@@ -101,26 +132,62 @@ async def ligar(c, rota_id: int, destino: str, motivo: str, iniciado_por: str = 
             percebeu="Twilio configurado e destino disponível.",
             decidiu="Concluir a cascata no PSTN.",
             executou=f"Twilio Calls {twilio.sid}",
-            resultado="Chamada PSTN iniciada.",
+            resultado="Chamada PSTN tocando; acompanhando até alguém atender.",
             prioridade="info",
             chamada_id=chamada.id,
         )
+        c.em_segundo_plano(f"twilio-{chamada.id}", acompanhar_twilio(c, chamada.id, twilio.sid))
         return chamada
+    return await _fallback(c, chamada, twilio.detalhe)
 
-    chamada = _atualizar(chamada.id, twilio_resultado=twilio.detalhe)
+
+async def acompanhar_twilio(c, chamada_id: int, sid: str) -> None:
+    """Acompanha a chamada PSTN: atendida fecha a cascata; ocupado, sem resposta ou falha cai no fallback RTC."""
+    gateway = _gateway(c)
+    fim = time.monotonic() + c.settings.twilio_acompanhar_s
+    while time.monotonic() < fim:
+        await asyncio.sleep(c.settings.twilio_intervalo_s)
+        status = await gateway.status(sid)
+        chamada = obter(chamada_id)
+        if chamada.status != "twilio_atendida":
+            return
+        if status in ATENDIDA_TWILIO:
+            _atualizar(chamada_id, status="atendida", atendida_em=c.relogio.agora(),
+                       twilio_resultado="atendida no telefone")
+            auditoria.decisao(
+                c,
+                chamada.rota_id,
+                percebeu="O operador atendeu a ligação PSTN.",
+                decidiu="Encerrar a cascata: a central foi avisada por telefone.",
+                executou=f"Twilio Calls {sid}",
+                resultado="Atendida.",
+                prioridade="info",
+                chamada_id=chamada_id,
+            )
+            return
+        if status in FALHAS_TWILIO:
+            await _fallback(c, chamada, _detalhe_falha(status))
+            return
+
+
+async def _fallback(c, chamada: ChamadaAgente, detalhe: str) -> ChamadaAgente:
+    """Twilio não completou a ligação: registra e toca a chamada RTC no navegador do operador."""
+    rota_id, destino, motivo = chamada.rota_id, chamada.destino, chamada.motivo
+    rota = consultas.rota(rota_id)
+    chamada = _atualizar(chamada.id, twilio_resultado=detalhe)
     c.eventos.registrar(
         TipoEvento.CHAMADA_TWILIO_FALHOU,
-        f"ligar({destino}) via Twilio falhou: {twilio.detalhe}",
+        f"ligar({destino}) via Twilio falhou: {detalhe}",
         rota_id,
         chamada_id=chamada.id,
         destino=destino,
-        resultado=twilio.detalhe,
+        resultado=detalhe,
         _fonte="agent",
     )
     auditoria.decisao(
         c,
         rota_id,
-        percebeu=f"Twilio falhou: {twilio.detalhe}",
+        percebeu=f"Twilio falhou: {detalhe}",
         decidiu="Usar o fallback LiveKit RTC para o navegador do operador.",
         executou="Criou uma chamada RTC do AvisAI.",
         resultado="Preparando o toque no operador.",

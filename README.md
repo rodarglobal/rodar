@@ -490,7 +490,7 @@ Depois de editar o `.env`, rode `docker compose up -d --force-recreate api`.
 3. Confirme que o provedor aceita chamadas do serviço SIP LiveKit e que o país de destino está habilitado na conta.
 4. Suba novamente `voice-agent` e `api`. O backend cria um participante SIP de saída para a sala do agente. Se a chamada SIP falhar na criação, registra `fallback_plano_b` e deixa o recebedor entrar por RTC no navegador.
 
-Chamadas manuais para operador mantêm a cascata Twilio PSTN → sala LiveKit RTC. O fallback aguarda atendimento e escala ao supervisor quando o operador não entra.
+Chamadas manuais para operador mantêm a cascata Twilio PSTN → sala LiveKit RTC. O 201 do Twilio não basta: o backend acompanha o status da chamada (`twilio_confirmacao_s`, `twilio_acompanhar_s`, `twilio_intervalo_s`). Falha imediata (número inválido), ocupado ou sem resposta caem no fallback RTC; atendida no telefone vira `atendida`. O fallback aguarda atendimento em `/dashboard/operator` (rodar-web) e escala ao supervisor quando o operador não entra.
 
 ---
 
