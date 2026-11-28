@@ -1,7 +1,8 @@
 {
   "app": {
     "subtitle": "Operations center",
-    "simClock": "1 second = 1 simulated minute",
+    "simClock_one": "{{count}} second = 1 simulated minute",
+    "simClock_other": "{{count}} seconds = 1 simulated minute",
     "name": "RODAR",
     "pageTitle": "RODAR · Operations center",
     "language": "Language",

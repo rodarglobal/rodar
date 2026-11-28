@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 /**
  * Fumaça: login na Demo (sem senha, sem backend) → painel do CCO com a fila de alertas
- * renderizada → troca de idioma → logout. Cobre o caminho feliz que o resto da suíte
+ * renderizada e a estadia da cena de abertura → troca de idioma → logout. Cobre o caminho feliz que o resto da suíte
  * (node:test, sobre o motor da Demo) não exercita: o roteamento real do navegador e o
  * carregamento do app completo.
  */
@@ -15,7 +15,9 @@ test('login na Demo abre o painel, troca de idioma funciona e logout volta ao lo
   await page.getByRole('link', { name: 'Monitoramento', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole('heading', { name: 'Fila de alertas' })).toBeVisible();
-  await expect(page.getByText('Nenhum alerta aberto. A operação está em dia.')).toBeVisible();
+  // Cena de abertura: um caminhão já acima da franquia, com a estadia visível sem esperar.
+  await expect(page.getByText('Espera passou da franquia de 5h')).toBeVisible();
+  await expect(page.getByText(/R\$\s?525,00/).first()).toBeVisible();
 
   await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
   await expect(page.getByRole('heading', { name: 'Alert queue' })).toBeVisible();

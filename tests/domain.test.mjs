@@ -13,7 +13,8 @@ import { brl, hhmm, pct, clock } from '../.cache/tests/utils/format.js';
 import { createRoutePath, interpolateRoute } from '../.cache/tests/utils/routePath.js';
 import { distanceKm } from '../.cache/tests/utils/geo.js';
 import { splitRoute, getRouteHeading, getTrackingPosition } from '../.cache/tests/utils/tracking.js';
-import { DEFAULT_SIMULATION_SPEED, SIMULATION, SIMULATION_SPEED_OPTIONS } from '../.cache/tests/lib/config.js';
+import { BUSINESS, DEFAULT_SIMULATION_SPEED, OPENING_SCENE, SIMULATION, SIMULATION_SPEED_OPTIONS } from '../.cache/tests/lib/config.js';
+import { countOperation, deriveAlerts, waitMinutes } from '../.cache/tests/features/monitoring/model.js';
 import { getRoadRoute, loadGoogleMaps, loadTrackingMaps } from '../.cache/tests/lib/googleMaps.js';
 
 const startDate = new Date(2026, 10, 22, 21, 45);
@@ -972,4 +973,68 @@ test('comunicações do dossiê usam somente a viagem atual e evidências dispon
   for (const locale of locales) {
     for (const key of keys) assert.equal(typeof key.split('.').reduce((value, segment) => value?.[segment], locale), 'string', key);
   }
+});
+
+test('cena de abertura: um caminhão já acima da franquia mostra a estadia no primeiro segundo', () => {
+  const store = createOpsStore({ startDate, openingScene: true });
+  const { trips, tasks, calls, feed, simMinutes } = state(store);
+  const opening = trips[OPENING_SCENE.tripIndex];
+  assert.equal(simMinutes, 0);
+  assert.equal(opening.phase, 'waiting');
+  assert.equal(opening.capacityTons, 30);
+  assert.equal(RECEIVERS.find((receiver) => receiver.id === opening.receiverId).name, 'CD Varejo Norte');
+  assert.equal(waitMinutes(opening, simMinutes), OPENING_SCENE.waitedMin);
+  // O exemplo do README: 11h40 num CD com 30 t = 7 h além da franquia = R$ 525.
+  assert.equal(stayValue(waitMinutes(opening, simMinutes), opening.capacityTons), 525);
+  assert.equal(stayValue(OPENING_SCENE.waitedMin + OPENING_SCENE.unloadInMin, opening.capacityTons), 525);
+
+  // Os outros sete continuam como antes: em viagem, sem Task.
+  assert.equal(trips.filter((trip) => trip.phase === 'driving').length, trips.length - 1);
+  assert.deepEqual(countOperation(trips, simMinutes), { active: 8, onRoute: 7, approaching: 0, atReceiver: 1, overFranchise: 1 });
+  assert.deepEqual(tasks.map((task) => [task.tripId, task.status, task.acknowledgedAtMin - task.createdAtMin]), [[opening.id, 'acknowledged', OPENING_SCENE.acknowledgedAfterMin]]);
+  assert.deepEqual(calls.map((call) => [call.tripId, call.moment, call.answered]), [[opening.id, 'approach', false]]);
+
+  // O painel seleciona o alerta mais grave: a espera acima da franquia deste caminhão.
+  const alerts = deriveAlerts({ trips, tasks, simMinutes });
+  assert.deepEqual(alerts.map((alert) => [alert.tripId, alert.kind, alert.sinceMin]), [[opening.id, 'overFranchise', OPENING_SCENE.waitedMin - BUSINESS.franchiseHours * 60]]);
+
+  // A história da viagem fica no feed em ordem (mais recente primeiro), antes das 08:00.
+  const story = feed.filter((item) => item.tripId === opening.id);
+  assert.deepEqual(story.map((item) => item.type), [
+    'OccurrenceCreated', 'TaskAcknowledged', 'ReportSubmitted', 'TaskCreated', 'ArrivalRegistered',
+    'ReceiverNotified', 'ReceiverCallResult', 'ApproachDetected', 'PickupConfirmed', 'RouteAssigned',
+  ]);
+  assert.ok(story.every((item, index) => item.simMin < 0 && (index === 0 || item.simMin <= story[index - 1].simMin)));
+  assert.equal(new Set(feed.map((item) => item.id)).size, feed.length);
+  assert.equal(feed.filter((item) => item.simMin === 0).length, (trips.length - 1) * 2);
+});
+
+test('cena de abertura: a descarga fecha a espera em 11h40 e registra a entrega', () => {
+  const store = createOpsStore({ startDate, openingScene: true });
+  const opening = state(store).trips[OPENING_SCENE.tripIndex];
+  const before = state(store).history.length;
+  tick(store, OPENING_SCENE.unloadInMin - 1);
+  assert.equal(tripById(store, opening.id).phase, 'waiting');
+  tick(store, 1);
+  const unloaded = tripById(store, opening.id);
+  assert.equal(unloaded.phase, 'unloaded');
+  assert.equal(unloaded.unloadedAtMin, OPENING_SCENE.unloadInMin);
+  const delivery = state(store).history.at(-1);
+  assert.equal(state(store).history.length, before + 1);
+  assert.equal(delivery.tripId, opening.id);
+  assert.equal(delivery.waitMin, 700);
+  assert.equal(delivery.day, 0);
+  assert.equal(delivery.ccoActionMin, OPENING_SCENE.acknowledgedAfterMin);
+  assert.equal(delivery.notifiedBeforeArrival, false);
+  assert.equal(clock(-OPENING_SCENE.waitedMin), '20:40');
+  assert.equal(stayValue(delivery.waitMin, delivery.capacityTons), 525);
+  assert.equal(eventsFor(store, opening.id, 'UnloadConfirmed')[0].payload.waitMin, 700);
+  assert.equal(taskByTrip(store, opening.id).status, 'closed');
+});
+
+test('cena de abertura fica desligada por padrão no motor', () => {
+  const { trips, tasks, calls, feed } = state(createOpsStore({ startDate }));
+  assert.ok(trips.every((trip) => trip.phase === 'driving' && trip.arrivedAtMin === undefined));
+  assert.deepEqual([tasks.length, calls.length], [0, 0]);
+  assert.ok(feed.every((item) => item.simMin === 0));
 });

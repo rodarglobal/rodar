@@ -307,9 +307,10 @@ Referências: [Maps JavaScript API](https://developers.google.com/maps/documenta
 No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, notas fiscais e complementos comerciais continuam MOCK** e aparecem identificados assim. Os itens abaixo valem para a **Demo local**:
 
 - **SSO:** atraso local de 600 ms e usuário fictício, sem provedor externo.
-- **Frota:** oito caminhões e cinco recebedores fictícios na região de Campinas/SP. Não existe GPS real.
+- **Frota:** oito caminhões e cinco recebedores fictícios na região de Campinas/SP. Não existe GPS real. A espera típica de cada recebedor segue a ordem do IER 2025 (o CD é o mais lento, com 11h40; o mercado de bairro, o mais rápido, com 2h).
 - **Caminhos:** cinco snapshots OSRM/OpenStreetMap versionados (obtidos em 22/11/2026). Não há consulta de tráfego.
-- **Tempo:** cada segundo real avança um minuto da operação, a partir das 08:00. Pausar congela o relógio.
+- **Tempo:** na velocidade 1x, cada dois segundos reais avançam um minuto da operação, a partir das 08:00. Pausar congela o relógio.
+- **Cena de abertura:** o painel abre com um caminhão de 30 t já parado há 11h20 no CD Varejo Norte, acima da franquia, para a estadia (R$ 525) aparecer no primeiro segundo. Ele descarrega 20 minutos simulados depois, com 11h40 de espera. Os outros sete caminhões começam em viagem.
 - **Eventos e Tasks:** aproximação, chegada, avisos, resposta do operador, escalada, ocorrência e descarga são gerados localmente.
 - **Ligações:** na Demo local, resultado e transcrição são texto simulado, sem áudio, SIP ou chamada telefônica. Com o backend configurado, a ligação real é uma opção por ação do visitante: o cartão **Receba a ligação do agente** e a etapa de ligação do tour com voz pedem `POST /demo/ligar`, e o agente LiveKit liga pelo trunk SIP do backend. Sem ligação configurada no servidor (503) ou sem backend, o cartão não aparece.
 - **App do motorista:** o tour e os comandos sugeridos são simulados; o teste opcional de voz por LiveKit usa uma sala e um agente externos quando configurados.

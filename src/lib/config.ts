@@ -44,3 +44,23 @@ export const SIMULATION = {
   nextDayAnswerRate: 0.12,
   feedLimit: 200,
 } as const;
+
+/**
+ * Cena de abertura da Demo: um caminhão já parado no recebedor quando o painel abre, para a
+ * estadia aparecer no primeiro segundo em vez de depois da franquia inteira. Reproduz o exemplo
+ * do README: carreta de 30 t que espera 11h40 num CD = 7 h além da franquia = R$ 525.
+ */
+export const OPENING_SCENE = {
+  /** Índice em PLATES: caminhão de 30 t cujo primeiro destino é o CD. */
+  tripIndex: 2,
+  /** Minutos já esperados quando a Demo abre (11h20). */
+  waitedMin: 680,
+  /** Minutos simulados até a descarga; a espera fecha em 11h40. */
+  unloadInMin: 20,
+  /** Minutos entre o aviso de aproximação e a chegada (8 km a 70 km/h). */
+  approachLeadMin: 7,
+  /** Minutos depois da chegada em que o operador assumiu a Task. */
+  acknowledgedAfterMin: 12,
+  /** Minutos depois da chegada em que o motorista relatou a fila na portaria. */
+  gateQueueAfterMin: 45,
+} as const;
