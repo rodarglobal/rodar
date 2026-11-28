@@ -19,6 +19,10 @@ def test_negacao_nao_gera_alerta_critico(fala):
     ("Tive um problema no freio", "problema"),
     ("Sem problema no caminhão, mas o pneu furou agora", "problema"),
     ("Vou atrasar uns 40 minutos", "atraso"),
+    # Falsos negativos que uma negação larga demais criava (achado pelo judge):
+    ("Não posso seguir porque quebrou", "problema"),
+    ("Não consigo andar, o pneu furou", "problema"),
+    ("Não sei o que fazer, teve um acidente na pista", "problema"),
 ])
 def test_problema_e_atraso_continuam_criticos(fala, tipo):
     alerta = classificar(fala)

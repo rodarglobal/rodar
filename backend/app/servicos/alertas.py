@@ -13,12 +13,15 @@ class Alerta:
     prioridade: str
 
 
-# "sem avaria", "nenhum problema", "não teve problema", "não vou atrasar": a palavra aparece,
-# mas o motorista está dizendo que está tudo bem. Sem tirar a negação, todo check-in limpo
-# virava alerta crítico na CCO.
+_NOME_PROBLEMA = r"(?:problema|avaria|pane|acidente|atras\w*|demora\w*)s?\b"
+# "Sem avaria", "nenhum problema", "não teve problema", "não vou atrasar": o motorista diz que está
+# tudo bem, e sem tirar a negação todo check-in limpo virava alerta crítico na CCO. Só sai a negação
+# que fala do próprio problema: "não posso seguir porque quebrou" continua crítico (verbo de defeito
+# e qualquer outra frase com "não" no meio nunca são apagados).
 _NEGACAO = re.compile(
-    r"\b(?:sem|nenhum|nenhuma|zero|nada\s+de|n[aã]o)\s+(?:\w+\s+){0,3}?"
-    r"(?:pneu|furou|acidente|avaria|problema|quebrou|pane|socorro|atras\w*|demora\w*)s?\b"
+    r"\b(?:sem|nenhum|nenhuma|zero|nada\s+de)\s+(?:\w+\s+)?" + _NOME_PROBLEMA
+    + r"|\bn[aã]o\s+(?:(?:teve|tem|tive|houve|h[aá]|deu|ocorreu|aconteceu|vou|vai|vamos|estou|t[ôo]|"
+    r"nenhum|nenhuma|qualquer)\s+){1,3}" + _NOME_PROBLEMA
 )
 
 
