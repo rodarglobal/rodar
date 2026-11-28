@@ -644,14 +644,14 @@ export class ApiClient {
   downloadOcoren(routeId: ApiId, partnerId: ApiId, signal?: AbortSignal): Promise<BackendOcorenFile> {
     const route = encodedId(routeId);
     return this.request('GET', `/rotas/${route}/ocoren?parceiro=${encodedId(partnerId)}`,
-      (value): value is BackendOcorenFile => shape(value, { fileName: text, text: text }), signal, undefined, async (response) => {
+      (value): value is BackendOcorenFile => shape(value, { fileName: nullable(text), text: text }), signal, undefined, async (response) => {
         const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
         if (mime !== 'text/plain') throw new ApiError('invalid_response');
         // O backend grava em cp1252; um caractere por byte mantém as posições do layout e o arquivo salvo igual.
         const fileText = Array.from(new Uint8Array(await response.arrayBuffer()), (byte) => String.fromCharCode(byte)).join('');
-        // Entre origens diferentes o navegador só expõe Content-Disposition se o backend liberar; sem ele, nome local.
+        // Entre origens diferentes o navegador só expõe Content-Disposition se o backend liberar; sem ele, quem chama escolhe o nome.
         const named = /filename="([\w.-]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
-        return { fileName: named ?? `OCOREN_rota-${route}.txt`, text: fileText };
+        return { fileName: named ?? null, text: fileText };
       });
   }
 

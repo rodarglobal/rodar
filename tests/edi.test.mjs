@@ -108,6 +108,11 @@ test('parseOcoren: lê o 5.0 gerado e um 3.1 com a espera em texto livre', () =>
   assert.deepEqual([delivery.unloadStart, delivery.exit], [null, null]);
   assert.equal(delivery.raw.length, OCOREN_50_SIZE);
   assert.equal(parseOcoren(`${file.text}542 curto\r\n`).wrongSizeLines, 1);
+  // O nome refeito do conteúdo (CNPJ do 541 + data e hora do 000) é o mesmo que a Demo dá ao arquivo.
+  assert.equal(parsed.suggestedName, file.fileName);
+  // Viagem sem ocorrência no backend: só 000, 540 e 541. O layout e o nome continuam legíveis.
+  const headerOnly = parseOcoren(file.text.split('\r\n').slice(0, 3).join('\r\n'));
+  assert.deepEqual([headerOnly.layout, headerOnly.rows.length, headerOnly.lineCount, headerOnly.suggestedName], ['5.0', 0, 3, file.fileName]);
 
   // 3.1 (120 posições): código com 2 dígitos em 29, data+hora em 31 e texto livre em 45.
   const fixed = (parts) => parts.reduce((line, [pos, value]) => line.slice(0, pos - 1) + value + line.slice(pos - 1 + value.length), ' '.repeat(OCOREN_31_SIZE));
@@ -121,8 +126,12 @@ test('parseOcoren: lê o 5.0 gerado e um 3.1 com a espera em texto livre', () =>
   assert.equal(parsedOld.layout, '3.1');
   assert.deepEqual(parsedOld.rows.map((row) => [row.code, row.occurredAt, row.freeText, row.arrival]), [['001', { date: '22/11/2026', time: '08:20' }, 'ESPERA 11H40', null]]);
   assert.equal(parsedOld.carrierCnpj, '12345678000195');
+  // Sem data e hora no 000 não dá para refazer o nome; com elas, o 3.1 usa as mesmas posições do 5.0.
+  assert.equal(parsedOld.suggestedName, null);
+  const dated = parseOcoren(old.replace(old.slice(0, OCOREN_31_SIZE), fixed([[1, '000'], [4, 'TRANSPORTADORA ROTA SUL LTDA'], [39, 'DISTRIBUIDORA ABC LTDA'], [74, '281126'], [80, '0243']])));
+  assert.equal(dated.suggestedName, 'OCOREN_12345678000195_28110243.txt');
   assert.equal(parsedOld.wrongSizeLines, 0);
-  assert.deepEqual(parseOcoren(''), { layout: null, sender: '', recipient: '', carrierCnpj: '', rows: [], lineCount: 0, wrongSizeLines: 0 });
+  assert.deepEqual(parseOcoren(''), { layout: null, sender: '', recipient: '', carrierCnpj: '', suggestedName: null, rows: [], lineCount: 0, wrongSizeLines: 0 });
 });
 
 test('todo código conhecido tem descrição nos dois idiomas, e os que a Demo emite são conhecidos', () => {
@@ -154,11 +163,11 @@ test('API: lista parceiros e baixa o OCOREN com um caractere por byte, sem repet
   assert.equal(file.text.charCodeAt(3), 0xc7);
   assert.deepEqual(urls, ['https://backend.fixture.invalid/api/edi/parceiros', 'https://backend.fixture.invalid/api/rotas/7/ocoren?parceiro=1']);
 
-  // Entre origens o navegador pode esconder o Content-Disposition: o nome sai da rota.
+  // Entre origens o navegador pode esconder o Content-Disposition: sem nome confiável, o cliente devolve null e o cartão refaz o nome pelo conteúdo.
   const hidden = new ApiClient('/api', { fetch: async () => new Response('000', { status: 200, headers: { 'Content-Type': 'text/plain' } }) });
-  assert.equal((await hidden.downloadOcoren(7, 1)).fileName, 'OCOREN_rota-7.txt');
+  assert.equal((await hidden.downloadOcoren(7, 1)).fileName, null);
   const unsafe = new ApiClient('/api', { fetch: async () => new Response('000', { status: 200, headers: { 'Content-Type': 'text/plain', 'Content-Disposition': 'attachment; filename="../x.txt"' } }) });
-  assert.equal((await unsafe.downloadOcoren(7, 1)).fileName, 'OCOREN_rota-7.txt');
+  assert.equal((await unsafe.downloadOcoren(7, 1)).fileName, null);
 });
 
 test('API: recusa resposta que não é texto, parceiro inválido e IDs que mudariam o caminho', async () => {

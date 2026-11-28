@@ -204,6 +204,11 @@ export interface ParsedOcoren {
   sender: string;
   recipient: string;
   carrierCnpj: string;
+  /**
+   * `OCOREN_<CNPJ>_<DDMMHHMM>.txt`, refeito do CNPJ da transportadora e da data e hora do registro 000.
+   * Entre origens o navegador esconde o nome que o backend manda; este sai do próprio arquivo.
+   */
+  suggestedName: string | null;
   rows: OcorenRow[];
   lineCount: number;
   /** Linhas com tamanho diferente do layout; o arquivo é mostrado mesmo assim. */
@@ -241,8 +246,12 @@ export function parseOcoren(text: string): ParsedOcoren {
     arrival: null, unloadStart: null, unloadEnd: null, exit: null,
     freeText: cut(line, 45, 70).trim(), raw: line,
   });
+  const carrierCnpj = cut(carrier, 4, 14).trim();
+  // Registro 000, igual nos dois layouts: data DDMMAA em 74 e hora HHMM em 80.
+  const generated = cut(header, 74, 4) + cut(header, 80, 4);
   return {
-    layout, sender: cut(header, 4, 35).trim(), recipient: cut(header, 39, 35).trim(), carrierCnpj: cut(carrier, 4, 14).trim(),
+    layout, sender: cut(header, 4, 35).trim(), recipient: cut(header, 39, 35).trim(), carrierCnpj,
+    suggestedName: /^\d{14}$/.test(carrierCnpj) && /^\d{8}$/.test(generated) ? `OCOREN_${carrierCnpj}_${generated}.txt` : null,
     rows, lineCount: lines.length, wrongSizeLines: layout ? lines.filter((line) => line.length !== size).length : 0,
   };
 }

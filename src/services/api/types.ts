@@ -389,7 +389,8 @@ export interface BackendEdiPartner {
 
 /** Arquivo OCOREN devolvido por `GET /rotas/{id}/ocoren`. O texto preserva um caractere por byte (cp1252). */
 export interface BackendOcorenFile {
-  fileName: string;
+  /** Nome do `Content-Disposition`. `null` quando o navegador não o expõe (CORS sem `expose_headers`) ou ele não é seguro. */
+  fileName: string | null;
   text: string;
 }
 

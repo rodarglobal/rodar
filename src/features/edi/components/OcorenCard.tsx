@@ -73,8 +73,11 @@ function ApiOcoren({ trip }: { trip: Trip }) {
     busy.current = true; setPending(true); setError(null);
     try {
       const next = await client.downloadOcoren(trip.backendId, partnerId);
-      setFile(next);
-      saveFile(next);
+      const parsed = parseOcoren(next.text);
+      const named = { fileName: next.fileName ?? parsed.suggestedName ?? `OCOREN_rota-${trip.backendId}.txt`, text: next.text };
+      setFile(named);
+      // Viagem sem ocorrência: o backend devolve só o cabeçalho. Não há o que mandar ao embarcador, então não baixa.
+      if (parsed.rows.length > 0) saveFile(named);
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status ?? 0 : 0;
       setError(status === 409 ? 'missingData' : [401, 403].includes(status) ? 'forbidden' : [404, 405].includes(status) ? 'unsupported' : 'failed');
@@ -95,7 +98,7 @@ function ApiOcoren({ trip }: { trip: Trip }) {
         </button>
       </div>
     );
-  return <OcorenView file={file} notice={t('edi.apiNotice')} emptyText={t('edi.emptyApi')} hint={null} action={action} error={error ? t(`edi.errors.${error}`) : null} />;
+  return <OcorenView file={file} notice={t('edi.apiNotice')} emptyText={t(file ? 'edi.generatedEmpty' : 'edi.emptyApi')} hint={null} action={action} error={error ? t(`edi.errors.${error}`) : null} />;
 }
 
 function OcorenView({ file, notice, emptyText, hint, action, error = null }: {
@@ -151,7 +154,7 @@ function OcorenView({ file, notice, emptyText, hint, action, error = null }: {
             <pre tabIndex={0}>{file?.text}</pre>
           </details>
         </>
-      ) : <p className="trv-empty">{emptyText}</p>}
+      ) : <p role="status" className="trv-empty">{emptyText}</p>}
       {hint && <p className="edi-hint">{hint}</p>}
       {action && <div className="edi-actions">{action}</div>}
     </section>
