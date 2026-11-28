@@ -1,6 +1,7 @@
 """Demo pública: voz ao vivo como no app e a ligação do agente ao recebedor no celular do visitante.
 
-`POST /demo/sessao` abre uma sessão de motorista de verdade na rota de demonstração (reiniciada antes):
+`POST /demo/tour` abre uma sala só do visitante com o agente no modo guia: ele pede o celular e narra o
+tour que a tela manda. `POST /demo/sessao` abre uma sessão de motorista de verdade na rota de demonstração (reiniciada antes):
 o agente tem as ferramentas do app, e o painel acompanha o `/cco/stream` da rota para mexer no celular
 simulado (abrir mapa, documentos, mensagens; retirada, chegada, descarga).
 
@@ -11,6 +12,8 @@ digitado pode ser de outra pessoa. O número só é usado para discar: no banco 
 import asyncio
 import hashlib
 import re
+import secrets
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -19,7 +22,7 @@ from ..dominio.enums import Papel
 from ..infra import auth
 from ..infra.db import sessao
 from ..infra.models import SessaoAgente
-from ..servicos import consultas, ligacoes, sessoes
+from ..servicos import consultas, ligacoes, livekit, sessoes
 from . import rotas
 from .agentes import _publica
 from .deps import c, erro_http, exigir_login
@@ -28,6 +31,16 @@ from .schemas import SessaoOut
 router = APIRouter()
 
 CELULAR_BR = re.compile(r"^\+55[1-9][0-9]9[0-9]{8}$")
+
+
+class PedidoTourDemo(BaseModel):
+    idioma: Literal["pt-BR", "en"] = "pt-BR"
+
+
+class TourDemoOut(BaseModel):
+    url: str
+    token: str
+    sala: str
 
 
 class PedidoLigacaoDemo(BaseModel):
@@ -82,6 +95,27 @@ async def encerrar_sessao_demo(sessao_id: int, ct=Depends(c)):
     if not sa or sa.rota_id != ct.settings.demo_rota_id or sa.papel != Papel.MOTORISTA:
         raise HTTPException(404, "sessão de demonstração não encontrada")
     return SessaoOut(**(await sessoes.encerrar(ct, sessao_id)).model_dump())
+
+
+@router.post("/demo/tour", response_model=TourDemoOut, dependencies=[Depends(exigir_login)])
+async def tour_demo(body: PedidoTourDemo, request: Request, ct=Depends(c)):
+    """Guia por voz do tour: sala própria com o agente no modo tour, sem rota, ferramentas ou registro.
+
+    A tela fala com o agente pelo canal de controle da sala. O agente encerra a sala em `demo_tour_max_s`.
+    """
+    s = ct.settings
+    if not (s.livekit_configurada() and s.livekit_agent_name):
+        raise HTTPException(503, "a voz ao vivo não está configurada neste servidor")
+    if not auth.limite_chamadas.permitir(f"demo:tour:{_ip(request)}", s.demo_tours_por_ip, 3600):
+        raise HTTPException(429, "limite de tours com voz por hora atingido")
+    sufixo = secrets.token_hex(6)
+    sala = f"rodar-tour-{sufixo}"
+    try:
+        token = livekit.token_participante(s, f"visitante-{sufixo}", sala, nome="Visitante",
+                                           metadata_agente={"modo": "tour", "idioma": body.idioma})
+    except Exception as e:  # noqa: BLE001
+        raise erro_http(e) from None
+    return TourDemoOut(url=s.livekit_url, token=token, sala=sala)
 
 
 @router.post("/demo/ligar", dependencies=[Depends(exigir_login)])

@@ -3,6 +3,7 @@
 Formato documentado pelo LiveKit: `iss` = API key, `sub` = identidade, grants em `video` e,
 opcionalmente, despacho explícito de agente em `roomConfig.agents`.
 """
+import json
 import re
 import secrets
 import time
@@ -42,7 +43,7 @@ def sala_para(identidade: str, sala: Optional[str]) -> str:
 
 
 def token_participante(s: Settings, identidade: str, sala: str, nome: Optional[str] = None,
-                       agora: Optional[float] = None) -> str:
+                       agora: Optional[float] = None, metadata_agente: Optional[dict] = None) -> str:
     if not s.livekit_configurada():
         raise LiveKitNaoConfigurado("LiveKit não configurado (LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET)")
     t = int(agora if agora is not None else time.time())
@@ -55,5 +56,8 @@ def token_participante(s: Settings, identidade: str, sala: str, nome: Optional[s
         "video": {"room": sala, "roomJoin": True, "canPublish": True, "canSubscribe": True, "canPublishData": True},
     }
     if s.livekit_agent_name:
-        claims["roomConfig"] = {"agents": [{"agentName": s.livekit_agent_name}]}
+        despacho: dict = {"agentName": s.livekit_agent_name}
+        if metadata_agente:
+            despacho["metadata"] = json.dumps(metadata_agente, ensure_ascii=False)
+        claims["roomConfig"] = {"agents": [despacho]}
     return jwt.encode(claims, s.livekit_api_secret, algorithm="HS256")

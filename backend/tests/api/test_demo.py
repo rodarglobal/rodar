@@ -74,3 +74,35 @@ async def test_demo_nao_encerra_sessao_de_outra_rota(client, demo, container, ro
     outra = await sessoes.iniciar_motorista(container, rota_id)
     demo.demo_rota_id = 999
     assert (await client.delete(f"/demo/sessao/{outra.id}")).status_code == 404
+
+
+async def test_tour_abre_sala_propria_com_o_agente_no_modo_guia(client, container):
+    import json
+
+    import jwt
+    s = container.settings
+    s.livekit_agent_name = "avisai"
+    r = await client.post("/demo/tour", json={"idioma": "en"})
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert corpo["sala"].startswith("rodar-tour-") and corpo["url"] == s.livekit_url
+    claims = jwt.decode(corpo["token"], s.livekit_api_secret, algorithms=["HS256"])
+    assert claims["video"]["room"] == corpo["sala"] and claims["video"]["canPublishData"] is True
+    despacho = claims["roomConfig"]["agents"][0]
+    assert despacho["agentName"] == "avisai"
+    assert json.loads(despacho["metadata"]) == {"modo": "tour", "idioma": "en"}
+    # Cada tour é uma sala nova: um visitante não cai na conversa de outro.
+    assert (await client.post("/demo/tour", json={})).json()["sala"] != corpo["sala"]
+
+
+async def test_tour_sem_agente_configurado_nao_abre(client, container):
+    container.settings.livekit_agent_name = ""
+    assert (await client.post("/demo/tour", json={})).status_code == 503
+
+
+async def test_tour_tem_teto_por_ip_e_recusa_idioma_desconhecido(client, container):
+    container.settings.livekit_agent_name = "avisai"
+    container.settings.demo_tours_por_ip = 1
+    assert (await client.post("/demo/tour", json={"idioma": "pt-BR"})).status_code == 200
+    assert (await client.post("/demo/tour", json={})).status_code == 429
+    assert (await client.post("/demo/tour", json={"idioma": "fr"})).status_code == 422

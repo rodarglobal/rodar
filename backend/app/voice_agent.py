@@ -92,6 +92,91 @@ async def accept_job(req: agents.JobRequest) -> None:
     await req.accept(name="RODAR", identity=identity)
 
 
+MAX_FALA_TOUR = 600
+
+
+def _instrucao_fala(texto: str, idioma: str = "pt-BR") -> str:
+    if idioma == "en":
+        return ("Say to the user exactly the text between the <mensagem> tags, in English. "
+                f"Do not add explanations or change the content. <mensagem>{texto}</mensagem>")
+    return ("Diga ao usuário exatamente o texto entre as tags <mensagem>, em português do Brasil. "
+            f"Não acrescente explicações nem altere o conteúdo. <mensagem>{texto}</mensagem>")
+
+
+def _comando_fala(packet: rtc.DataPacket, limite: int | None = None) -> dict[str, Any] | None:
+    """Pedido de fala válido no canal de controle da sala (`rodar.control`), ou None."""
+    if packet.topic != "rodar.control":
+        return None
+    try:
+        command = json.loads(packet.data.decode())
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(command, dict) or command.get("action") != "speak" or not isinstance(command.get("text"), str):
+        return None
+    text = command["text"].strip()
+    if not text or (limite is not None and len(text) > limite):
+        return None
+    return {"text": text, "priority": str(command.get("priority", "APPEND")).upper()}
+
+
+def _ouvir_falas(ctx: agents.JobContext, session: AgentSession, idioma: str = "pt-BR", limite: int | None = None) -> None:
+    """Fala proativa: o backend (ou, no tour, a tela) pede e o agente diz o texto, na fila ou interrompendo."""
+    speech_lock = asyncio.Lock()
+
+    def on_data(packet: rtc.DataPacket) -> None:
+        command = _comando_fala(packet, limite)
+        if command is None:
+            if packet.topic == "rodar.control":
+                log.warning("comando de sala inválido: room=%s", ctx.room.name)
+            return
+
+        async def speak() -> None:
+            async with speech_lock:
+                if command["priority"] == "INTERRUPT":
+                    await session.interrupt(force=True)
+                elif session.current_speech is not None:
+                    await session.current_speech.wait_for_playout()
+                await session.generate_reply(instructions=_instrucao_fala(command["text"], idioma), allow_interruptions=True)
+
+        asyncio.create_task(speak())
+
+    ctx.room.on("data_received", on_data)
+
+
+async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
+    """Tour da Demo web (POST /demo/tour): pede o celular, narra o roteiro que a tela manda e tira dúvidas curtas.
+
+    Sem rota, ferramentas nem sincronização com o backend: nada da conversa (nem o número) é gravado.
+    """
+    idioma = "en" if metadata.get("idioma") == "en" else "pt-BR"
+    instructions, greeting = prompts.tour_demo(idioma)
+    session = AgentSession(
+        llm=inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice),
+        user_away_timeout=None,
+    )
+    await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
+    _ouvir_falas(ctx, session, idioma, limite=MAX_FALA_TOUR)
+
+    async def encerrar_no_limite() -> None:
+        # Uma aba esquecida aberta não fica gastando: a sala fecha para todos no teto do tour.
+        await asyncio.sleep(settings.demo_tour_max_s)
+        log.info("tour atingiu o tempo máximo: room=%s", ctx.room.name)
+        try:
+            await ctx.delete_room()
+        finally:
+            ctx.shutdown(reason="tempo máximo do tour")
+
+    asyncio.create_task(encerrar_no_limite())
+    await ctx.wait_for_participant()
+    await session.generate_reply(
+        instructions=(
+            "Cumprimente o usuário dizendo exatamente o texto entre as tags <mensagem>. "
+            f"Não acrescente nem altere palavras. <mensagem>{greeting}</mensagem>"
+        ),
+        allow_interruptions=True,
+    )
+
+
 async def demo_ao_vivo(ctx: agents.JobContext) -> None:
     """Sala do teste ao vivo (POST /livekit/token): conversa sem rota, sem ferramentas e sem sincronizar com o backend."""
     instructions, greeting = prompts.demo_ao_vivo()
@@ -113,6 +198,11 @@ async def demo_ao_vivo(ctx: agents.JobContext) -> None:
 @server.rtc_session(agent_name=settings.livekit_agent_name, on_request=accept_job)
 async def voice_agent(ctx: agents.JobContext) -> None:
     metadata = _metadata(ctx.job.metadata)
+    if metadata.get("modo") == "tour":
+        log.info("tour guiado da demo na sala %s", ctx.room.name)
+        await ctx.connect()
+        await tour_guiado(ctx, metadata)
+        return
     if "session_id" not in metadata:
         log.info("despacho sem sessão do backend: modo demo na sala %s", ctx.room.name)
         await ctx.connect()
@@ -169,38 +259,7 @@ async def voice_agent(ctx: agents.JobContext) -> None:
         asyncio.create_task(sync_turn())
 
     session.on("conversation_item_added", on_conversation_item)
-    speech_lock = asyncio.Lock()
-
-    def on_data(packet: rtc.DataPacket) -> None:
-        if packet.topic != "rodar.control":
-            return
-        try:
-            command = json.loads(packet.data.decode())
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            log.warning("comando de sala inválido: room=%s", ctx.room.name)
-            return
-        if command.get("action") != "speak" or not command.get("text"):
-            return
-
-        async def speak() -> None:
-            async with speech_lock:
-                priority = str(command.get("priority", "APPEND")).upper()
-                if priority == "INTERRUPT":
-                    await session.interrupt(force=True)
-                elif session.current_speech is not None:
-                    await session.current_speech.wait_for_playout()
-                await session.generate_reply(
-                    instructions=(
-                        "Diga ao usuário exatamente o texto entre as tags <mensagem>, em português do Brasil. "
-                        "Não acrescente explicações nem altere o conteúdo. "
-                        f"<mensagem>{command['text']}</mensagem>"
-                    ),
-                    allow_interruptions=True,
-                )
-
-        asyncio.create_task(speak())
-
-    ctx.room.on("data_received", on_data)
+    _ouvir_falas(ctx, session)
     await ctx.wait_for_participant()
     greeting = str(metadata.get("greeting", "")).strip()
     if greeting:

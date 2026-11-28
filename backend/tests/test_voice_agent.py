@@ -88,3 +88,34 @@ async def test_ferramenta_com_gateway_fora_do_ar_devolve_erro_sem_derrubar_a_con
 def test_metadata_informa_identidade_do_agente_ou_usa_a_sala_como_fallback():
     assert va._metadata('{"agent_identity": "rodar-agente-9"}')["agent_identity"] == "rodar-agente-9"
     assert va._metadata("{}").get("agent_identity") is None
+
+
+class _Pacote:
+    def __init__(self, data: bytes, topic: str = "rodar.control"):
+        self.data = data
+        self.topic = topic
+
+
+def test_comando_de_fala_valido_e_os_recusados():
+    fala = va._comando_fala(_Pacote(json.dumps({"action": "speak", "text": " Oi ", "priority": "interrupt"}).encode()))
+    assert fala == {"text": "Oi", "priority": "INTERRUPT"}
+    assert va._comando_fala(_Pacote(b'{"action": "speak", "text": "oi"}', topic="outro")) is None
+    assert va._comando_fala(_Pacote(b"nao e json")) is None
+    assert va._comando_fala(_Pacote(b'{"action": "speak", "text": ""}')) is None
+    assert va._comando_fala(_Pacote(b'{"action": "speak", "text": 3}')) is None
+    # No tour, a tela é quem pede a fala: texto longo demais não vira áudio.
+    longo = json.dumps({"action": "speak", "text": "a" * (va.MAX_FALA_TOUR + 1)}).encode()
+    assert va._comando_fala(_Pacote(longo), va.MAX_FALA_TOUR) is None
+
+
+def test_instrucao_de_fala_no_idioma_do_tour():
+    assert "português do Brasil" in va._instrucao_fala("Oi")
+    assert "in English" in va._instrucao_fala("Hi", "en") and "<mensagem>Hi</mensagem>" in va._instrucao_fala("Hi", "en")
+
+
+def test_roteiro_do_tour_pede_o_celular_nos_dois_idiomas():
+    from app.dominio import prompts
+    prompt, saudacao = prompts.tour_demo()
+    assert "celular" in saudacao and "recebedor" in prompt and "5 horas" in prompt
+    prompt_en, saudacao_en = prompts.tour_demo("en")
+    assert "mobile number" in saudacao_en and "receiver" in prompt_en

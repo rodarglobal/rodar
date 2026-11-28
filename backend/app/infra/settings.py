@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     demo_ligacoes_por_ip: int = 3
     demo_ligacoes_por_dia: int = 20
     demo_ligacao_max_s: float = 180
+    demo_tours_por_ip: int = 10
+    demo_tour_max_s: float = 900
 
     # O agente usa este gateway para executar ferramentas e registrar eventos no backend.
     llm_api_key: str = ""

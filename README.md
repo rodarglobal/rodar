@@ -381,6 +381,7 @@ de campos e o que ainda falta (SFTP/fila, De-Para homologado) em [`docs/edi/ocor
 | GET / POST | `/cco/chamados`<br>`/cco/chamados/{id}/responder` | — / `{resposta, respondido_por?}` | lista e responde chamados persistidos; resposta é enviada ao agente |
 | GET / POST | `/cco/chamadas-agente`<br>`/cco/rotas/{id}/ligar` | — / `{motivo?}` | acompanha ou inicia a cascata Twilio → LiveKit RTC para operador |
 | POST / DELETE | `/demo/sessao`<br>`/demo/sessao/{id}` | — | Demo pública: reinicia a rota de demonstração (`DEMO_ROTA_ID`) e abre uma sessão de motorista com o agente e as ferramentas do app; o painel acompanha o `/cco/stream` da rota. O DELETE só encerra sessões dessa rota |
+| POST | `/demo/tour` | `{idioma}` | Demo pública: sala LiveKit própria do visitante com o agente no modo guia (pede o celular e narra o tour que a tela manda pelo canal `rodar.control`). Sem rota, ferramentas nem registro da conversa; `DEMO_TOURS_POR_IP` por hora e a sala fecha em `DEMO_TOUR_MAX_S` |
 | POST | `/demo/ligar` | `{telefone, aceite}` | Demo pública: o agente liga por SIP para o celular do visitante, que faz o papel do recebedor. Só celular BR, aceite obrigatório, 1 ligação por número a cada 10 min, `DEMO_LIGACOES_POR_IP` por hora e `DEMO_LIGACOES_POR_DIA`; o número fica mascarado no banco |
 | GET | `/cco/stream?rota_id=` | — | SSE: `snapshot`, `evento`, `task`, `posicao`, `fala`, `contador`, `reset`, `chamado` e alertas |
 | WS | `/ws?rota_id=` ou `?motorista_id=` | — | atualizações da rota e novas atribuições ao motorista |
