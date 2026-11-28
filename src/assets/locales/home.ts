@@ -13,7 +13,7 @@ export const homePt = {
     subtitle: 'A RODAR avisa o recebedor da chegada, ouve do motorista o motivo da espera e deixa o registro pronto para a central e para o embarcador. Ninguém digita.',
     primary: 'Ver a demo',
     secondary: 'Ver como funciona',
-    note: 'Demo com dados fictícios. Um clique para entrar, sem cadastro e sem senha.',
+    note: 'Demo com dados fictícios. Entra direto, sem cadastro e sem senha.',
     scroll: 'Role para explorar',
     record: {
       title: 'Registro da viagem',
@@ -254,7 +254,7 @@ export const homeEn: typeof homePt = {
     subtitle: 'RODAR tells the receiver the truck is arriving, hears the reason for the wait from the driver and leaves the record ready for the operations center and the shipper. Nobody types.',
     primary: 'See the demo',
     secondary: 'See how it works',
-    note: 'Demo with fictitious data. One click to enter, no sign-up and no password.',
+    note: 'Demo with fictitious data. It opens straight away, with no sign-up and no password.',
     scroll: 'Scroll to explore',
     record: {
       title: 'Trip record',

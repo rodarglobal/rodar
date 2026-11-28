@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { BUSINESS } from '../../../lib/config';
+import { DEMO_ENTRY } from '../../../lib/routes';
 import { clockLabel, durationLabel, heroRecord } from '../model';
 import './home.css';
 
@@ -31,7 +32,7 @@ export function HomeHero({ ready }: { ready: boolean }) {
           <h1 className="home-hero-title">{t('home.hero.title', { wait })}</h1>
           <p className="home-hero-subtitle">{t('home.hero.subtitle')}</p>
           <div className="home-hero-actions">
-            <Link to="/login" className="home-button home-button-primary">{t('home.hero.primary')}</Link>
+            <Link to={DEMO_ENTRY} className="home-button home-button-primary">{t('home.hero.primary')}</Link>
             <a href="#como-funciona" className="home-button home-button-secondary">{t('home.hero.secondary')}</a>
           </div>
           <p className="home-hero-note">{t('home.hero.note')}</p>

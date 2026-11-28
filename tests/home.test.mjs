@@ -242,3 +242,21 @@ test('primeira tela: a página fica com um único título principal, o da primei
   assert.equal((hero.match(/<h1[\s>]/g) ?? []).length, 1);
   assert.equal((experience.match(/<h1[\s>]/g) ?? []).length, 0);
 });
+
+test('home: os botões de demo entram direto, sem passar pela tela de login', () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  for (const file of ['HomeHero', 'HomeNav', 'HomeFooter', 'HomePlatform']) {
+    const source = read(`../src/features/home/components/${file}.tsx`);
+    assert.doesNotMatch(source, /to="\/login"/, file);
+    assert.match(source, /to=\{DEMO_ENTRY\}/, file);
+  }
+  const router = read('../src/app/router.tsx');
+  assert.match(router, /<Route path=\{DEMO_ENTRY\} element=\{<DemoEntryRoute \/>\} \/>/);
+  // A tela de login continua existindo, para quem vai conectar à API.
+  assert.match(router, /<Route path="\/login" element=\{<LoginRoute \/>\} \/>/);
+  assert.match(read('../src/lib/routes.ts'), /DEMO_ENTRY = '\/demo'/);
+  // A raiz do endereço e os caminhos desconhecidos abrem a home para quem não entrou, não o login.
+  assert.match(router, /<Route path="\/" element=\{<RootRoute \/>\} \/>/);
+  assert.match(router, /<Route path="\*" element=\{<RootRoute \/>\} \/>/);
+  assert.match(router, /session \? APP_ROUTES\.dashboard : '\/home'/);
+});

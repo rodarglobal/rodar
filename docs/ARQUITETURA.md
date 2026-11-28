@@ -34,7 +34,7 @@ Dependência: `pages → features → components/services/lib/utils/types`. O `i
 
 ## Home pública
 
-`/home` fica fora da guarda de sessão e não consome API, Demo ou motor. `features/home` concentra:
+`/home` fica fora da guarda de sessão e não consome API, Demo ou motor. A raiz do endereço (`/`) e os caminhos desconhecidos abrem a home para quem não entrou; com sessão aberta, seguem para o painel. A primeira tela (`HomeHero`) diz o que o produto faz, mostra o registro de uma viagem de exemplo e leva à Demo; a história 3D vem em seguida. Os botões de demo apontam para `/demo`, que faz o SSO simulado e abre o painel sem passar por `/login`; a tela de login continua para quem vai conectar à API. `features/home` concentra:
 
 - `model.ts`: regras puras do carregamento, testadas em `tests/home.test.mjs`. O contador segue o progresso **real** (fontes e imagens da abertura) limitado por um tempo mínimo de 1,8 s; só chega a 100 quando os arquivos terminam, com limite de segurança de 8 s. Falhas de imagem contam como concluídas.
 - `hooks/useHomeIntro.ts`: pré-carregamento, contador, saída do loader e rolagem.

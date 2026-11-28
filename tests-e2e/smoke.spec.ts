@@ -23,3 +23,26 @@ test('login na Demo abre o painel, troca de idioma funciona e logout volta ao lo
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('a raiz do endereço abre a home, não a tela de login', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('na doca');
+
+  // Endereço que não existe também cai na apresentação.
+  await page.goto('/endereco-que-nao-existe');
+  await expect(page).toHaveURL(/\/home$/);
+});
+
+test('a home leva direto à Demo, sem passar pela tela de login', async ({ page }) => {
+  // O link direto faz o SSO simulado sozinho e abre a simulação.
+  await page.goto('/demo');
+  await expect(page).toHaveURL(/\/dashboard\/mobile-demo$/);
+
+  // Nova visita (a sessão não sobrevive a recarregar): a primeira tela da home diz o que o produto faz
+  // e o botão principal entra na Demo.
+  await page.goto('/home');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('na doca');
+  await page.getByRole('link', { name: 'Ver a demo', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard\/mobile-demo$/);
+});
