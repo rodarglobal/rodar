@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RodarLogo } from '../../../components/RodarLogo';
+import { DEMO_ENTRY } from '../../../lib/routes';
 
 /** CTA final e rodapé. */
 export function HomeFooter() {
@@ -19,7 +20,7 @@ export function HomeFooter() {
         <nav aria-labelledby="home-footer-tech">
           <h3 id="home-footer-tech">{t('home.footer.columns.tech.title')}</h3>
           <Link to="/mobile-web">{t('home.footer.columns.tech.app')}</Link>
-          <Link to="/login">{t('home.footer.columns.tech.cco')}</Link>
+          <Link to={DEMO_ENTRY}>{t('home.footer.columns.tech.cco')}</Link>
           <a href="#calculadora">{t('home.footer.columns.tech.calculator')}</a>
         </nav>
         <nav aria-labelledby="home-footer-company">
@@ -30,7 +31,7 @@ export function HomeFooter() {
         </nav>
         <nav aria-labelledby="home-footer-talk">
           <h3 id="home-footer-talk">{t('home.footer.columns.talk.title')}</h3>
-          <Link to="/login">{t('home.footer.columns.talk.demo')}</Link>
+          <Link to={DEMO_ENTRY}>{t('home.footer.columns.talk.demo')}</Link>
         </nav>
       </div>
       <div className="home-footer-legal">

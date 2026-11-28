@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { DEMO_ENTRY } from '../../../lib/routes';
 
 const MODULES = ['road', 'receiver', 'cco', 'numbers'] as const;
 type Module = (typeof MODULES)[number];
@@ -66,7 +67,7 @@ export function HomePlatform() {
             <h3>{t(`home.platform.items.${module}.title`)}</h3>
             <p>{t(`home.platform.items.${module}.body`)}</p>
             <span className="home-platform-card-art" aria-hidden="true" />
-            <Link className="home-card-button" to="/login">{t('home.platform.viewScreen')}</Link>
+            <Link className="home-card-button" to={DEMO_ENTRY}>{t('home.platform.viewScreen')}</Link>
           </article>
         ))}
       </div>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loaderTarget, nextDisplayed, loaderStage, formatCounter, tickDashArray, fleetRecovery, LOADER_MIN_MS, LOADER_MAX_MS } from '../.cache/tests/features/home/model.js';
+import { loaderTarget, nextDisplayed, loaderStage, formatCounter, tickDashArray, fleetRecovery, heroRecord, clockLabel, durationLabel, LOADER_MIN_MS, LOADER_MAX_MS } from '../.cache/tests/features/home/model.js';
 import { CABIN_FIT, sampleHomeTimeline, storyLineAt } from '../.cache/tests/features/home/three/timeline.js';
 
 const HOME_GLB_ASSETS = [
@@ -215,4 +215,48 @@ test('calculadora da home usa a regra de estadia (R5) e 22 dias úteis', () => {
   assert.equal(result.monthly, 25410);
   assert.equal(result.yearly, 304920);
   assert.equal(fleetRecovery({ trucks: 10, deliveriesPerDay: 1, lateShare: 0, extraHours: 3, loadTons: 20 }).monthly, 0);
+});
+
+test('primeira tela: o registro de exemplo usa a regra de estadia (R5) e bate com o IER de 11h40', () => {
+  const record = heroRecord();
+  // 30 t, 11h40 de espera: 6h40 além da franquia, cobradas como 7 h × 30 t × R$ 2,50.
+  assert.equal(record.stay, 525);
+  assert.equal(durationLabel(record.waitedMin), '11h40');
+  assert.equal(durationLabel(record.excessMin), '6h40');
+  assert.equal(record.insideWindow, true);
+  // Chegou às 20:40 e descarregou às 08:20 do dia seguinte.
+  assert.deepEqual([clockLabel(record.arrivedAtMin), clockLabel(record.unloadedAtMin), record.unloadedNextDay], ['20:40', '08:20', true]);
+});
+
+test('primeira tela: espera dentro da franquia não gera estadia, e chegada fora da janela é dita como tal', () => {
+  const record = heroRecord({ capacityTons: 30, noticeAtMin: 600, windowStartMin: 660, windowEndMin: 720, arrivedAtMin: 780, waitedMin: 240 });
+  assert.deepEqual([record.stay, record.excessMin, record.insideWindow, record.unloadedNextDay], [0, 0, false, false]);
+  assert.equal(clockLabel(record.unloadedAtMin), '17:00');
+  assert.deepEqual([clockLabel(0), clockLabel(1439), clockLabel(1440), durationLabel(0), durationLabel(65)], ['00:00', '23:59', '00:00', '0h00', '1h05']);
+});
+
+test('primeira tela: a página fica com um único título principal, o da primeira tela', () => {
+  // A paridade de textos entre pt-BR e en é garantida pelo tipo (`homeEn: typeof homePt`), no typecheck.
+  const hero = readFileSync(new URL('../src/features/home/components/HomeHero.tsx', import.meta.url), 'utf8');
+  const experience = readFileSync(new URL('../src/features/home/components/HomeExperience.tsx', import.meta.url), 'utf8');
+  assert.equal((hero.match(/<h1[\s>]/g) ?? []).length, 1);
+  assert.equal((experience.match(/<h1[\s>]/g) ?? []).length, 0);
+});
+
+test('home: os botões de demo entram direto, sem passar pela tela de login', () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  for (const file of ['HomeHero', 'HomeNav', 'HomeFooter', 'HomePlatform']) {
+    const source = read(`../src/features/home/components/${file}.tsx`);
+    assert.doesNotMatch(source, /to="\/login"/, file);
+    assert.match(source, /to=\{DEMO_ENTRY\}/, file);
+  }
+  const router = read('../src/app/router.tsx');
+  assert.match(router, /<Route path=\{DEMO_ENTRY\} element=\{<DemoEntryRoute \/>\} \/>/);
+  // A tela de login continua existindo, para quem vai conectar à API.
+  assert.match(router, /<Route path="\/login" element=\{<LoginRoute \/>\} \/>/);
+  assert.match(read('../src/lib/routes.ts'), /DEMO_ENTRY = '\/demo'/);
+  // A raiz do endereço e os caminhos desconhecidos abrem a home para quem não entrou, não o login.
+  assert.match(router, /<Route path="\/" element=\{<RootRoute \/>\} \/>/);
+  assert.match(router, /<Route path="\*" element=\{<RootRoute \/>\} \/>/);
+  assert.match(router, /session \? APP_ROUTES\.dashboard : '\/home'/);
 });

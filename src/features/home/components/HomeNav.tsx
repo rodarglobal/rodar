@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RodarLogo } from '../../../components/RodarLogo';
+import { DEMO_ENTRY } from '../../../lib/routes';
 import './home.css';
 import './landing.css';
 
@@ -32,7 +33,7 @@ export function HomeNav({ ready }: { ready: boolean }) {
           ))}
         </div>
         <Link className="home-nav-product" to="/mobile-web">{t('mobileWeb.navLabel')}</Link>
-        <Link className="home-nav-demo" to="/login">{t('home.story.nav.demo')}</Link>
+        <Link className="home-nav-demo" to={DEMO_ENTRY}>{t('home.story.nav.demo')}</Link>
       </div>
     </header>
   );

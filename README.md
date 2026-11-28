@@ -29,7 +29,7 @@
 |---|---|
 | **Trilha** | Logística & automação |
 | **Em uma frase** | Um agente de voz que avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
-| **Demo no ar** | [rodar-web-beta.vercel.app/home](https://rodar-web-beta.vercel.app/home): site e painel do CCO no modo Demo, com deploy automático na Vercel (clique em **Entrar com SSO**) · [app do motorista no navegador](https://rodar-web-beta.vercel.app/mobile-web) |
+| **Demo no ar** | [rodar-web-beta.vercel.app/home](https://rodar-web-beta.vercel.app/home): site e painel do CCO no modo Demo, com deploy automático na Vercel (o botão **Ver a demo** entra direto, sem tela de login; o link direto é `/demo`) · [app do motorista no navegador](https://rodar-web-beta.vercel.app/mobile-web) |
 | **Ver sem instalar nada** | [tour em vídeo de 1 min](https://github.com/rodarglobal/rodar-web/blob/main/docs/assets/readme/tour.mp4) do site e do painel · [tour do app do motorista (1 min)](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a api real: 33 de 33 etapas](https://github.com/rodarglobal/rodar-backend/blob/main/evidence/validacao.md) · [telas do app](https://github.com/rodarglobal/rodar-mobile#telas-do-aplicativo) |
 | **Repositórios** | [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-web](https://github.com/rodarglobal/rodar-web) (este) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) |
 | **Qualidade** | CI configurado neste repositório (lint, typecheck, testes e build a cada push/PR na `main`, veja o badge no topo) · deploy contínuo na Vercel · 745 testes automatizados: 453 no backend, 152 no web, 140 no mobile · [teste ponta a ponta no celular](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/E2E-CELULAR.md) (app nativo + voz LiveKit real + este backend + CCO, 20 de 20 etapas) |
@@ -315,7 +315,7 @@ No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, n
 - **Histórico:** 63 entregas fictícias (nove por dia em sete dias), com seed 42. Os indicadores não representam desempenho real.
 - **Dossiê:** carga, notas fiscais e mensagens são fictícias.
 - **Cobrança:** marca fictícia em cerca de 15% das entregas com estadia positiva.
-- **Home:** os formulários da calculadora e de contato validam no navegador e não enviam dados.
+- **Home:** os formulários da calculadora e de contato validam no navegador e não enviam dados. O **Registro da viagem** da primeira tela é um exemplo com dados fictícios (`LANDING_EXAMPLE` em `src/lib/config.ts`): a espera de 11h40 é o tempo médio em centros de distribuição do IER 2025, e a estadia sai da mesma regra da Demo.
 - **Solicitações e mensagens:** a terceira tela do Monitoramento traz três chamados fictícios de motorista. Responder tira o chamado da fila; a mensagem ao motorista passa por enviada → falada (2 s) → respondida (6 s) com uma resposta fixa. Nada é enviado à API.
 - **Cadastros:** em Motoristas e viagens, a Demo cadastra motoristas e operadores do CCO só em memória (oito motoristas e um operador fictícios iniciais, e-mails `.test`). Operadores novos aparecem no login da Demo; nada é enviado à API. A tela tem os mesmos cards, colunas e ações da API; os status que a Demo não simula ficam em zero.
 

@@ -1,8 +1,9 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useSession } from '../features/auth';
 import { Layout } from '../components/Layout';
-import { lazy, Suspense, type ReactNode } from 'react';
-import { useMode } from '../services/operations';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DEMO_OPERATOR_EMAIL, setMode, useMode } from '../services/operations';
 
 /* Cada página vira um chunk: o painel não baixa o three.js da home e do login, e vice-versa. */
 const HomePage = lazy(() => import('../pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -20,12 +21,44 @@ const MobileWebDemoPage = lazy(() => import('../pages/MobileWebDemoPage').then((
 function Page({ children }: { children: ReactNode }) {
   return <Suspense fallback={<div className="page-loading" role="status" aria-busy="true" />}>{children}</Suspense>;
 }
-import { APP_ROUTES, DASHBOARD_BASE } from '../lib/routes';
+import { APP_ROUTES, DASHBOARD_BASE, DEMO_ENTRY } from '../lib/routes';
 
 function RequireSession() {
   const session = useSession((s) => s.session);
   const location = useLocation();
   return session ? <Outlet /> : <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+}
+
+/**
+ * Entrada direta na Demo, para quem vem da home ou de um link: faz o mesmo SSO simulado do login, com o
+ * operador padrão, e abre a simulação. Na Demo o login não tem o que perguntar; a tela continua em /login
+ * para quem vai conectar à API, que é escolha explícita do operador. Com sessão aberta, só encaminha.
+ */
+function DemoEntryRoute() {
+  const { t } = useTranslation();
+  const session = useSession((s) => s.session);
+  const login = useSession((s) => s.login);
+  const mode = useMode();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (session) return;
+    let active = true;
+    setMode('demo');
+    void login(DEMO_OPERATOR_EMAIL, 'demo').catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [session, login]);
+  if (session) return <Navigate to={mode === 'api' ? APP_ROUTES.dashboard : APP_ROUTES.mobileDemo} replace />;
+  if (failed) return <Navigate to="/login" replace />;
+  return <div className="page-loading" role="status" aria-busy="true"><span className="sr-only">{t('auth.loading')}</span></div>;
+}
+
+/**
+ * Raiz do endereço e caminhos desconhecidos: quem não entrou vê a home, que é a apresentação do produto.
+ * Antes caíam no painel e, sem sessão, na tela de login. Com sessão aberta, seguem para o painel.
+ */
+function RootRoute() {
+  const session = useSession((s) => s.session);
+  return <Navigate to={session ? APP_ROUTES.dashboard : '/home'} replace />;
 }
 
 function LoginRoute() {
@@ -48,9 +81,11 @@ export function AppRouter() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <Routes>
+        <Route path="/" element={<RootRoute />} />
         <Route path="/home" element={<Page><HomePage /></Page>} />
         <Route path="/mobile-web" element={<Page><MobileWebDemoPage /></Page>} />
         <Route path="/login" element={<LoginRoute />} />
+        <Route path={DEMO_ENTRY} element={<DemoEntryRoute />} />
         <Route path={DASHBOARD_BASE} element={<RequireSession />}>
           <Route element={<Layout />}>
             <Route index element={<Page><DashboardPage /></Page>} />
@@ -72,7 +107,7 @@ export function AppRouter() {
         <Route path="/dispatch" element={<Navigate to={APP_ROUTES.dispatch} replace />} />
         <Route path="/operator" element={<Navigate to={APP_ROUTES.operator} replace />} />
         <Route path="/trips/:id" element={<LegacyTripRedirect />} />
-        <Route path="*" element={<Navigate to={APP_ROUTES.dashboard} replace />} />
+        <Route path="*" element={<RootRoute />} />
       </Routes>
     </BrowserRouter>
   );
