@@ -195,9 +195,9 @@ export function HomeExperience({ ready, reducedMotion }: { ready: boolean; reduc
 
         <div className="home-story-copy" data-stage={stage}>
           <p>{kicker}</p>
-          <h1>
+          <h2>
             <TypedHeadline text={title} reveal={typed.reveal} />
-          </h1>
+          </h2>
         </div>
 
         <div className="home-story-stage-index" aria-hidden="true">

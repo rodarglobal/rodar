@@ -7,6 +7,7 @@ import {
   HomeExperience,
   HomeFaq,
   HomeFooter,
+  HomeHero,
   HomeHowItWorks,
   HomeLoader,
   HomeNav,
@@ -32,6 +33,7 @@ export function HomePage() {
       <HomeLoader progress={progress} phase={phase} />
       <HomeNav ready={phase !== 'loading'} />
       <main aria-busy={phase === 'loading'}>
+        <HomeHero ready={phase !== 'loading'} />
         <HomeExperience ready={phase !== 'loading'} reducedMotion={reducedMotion} />
         <HomeStart />
         <HomeCalculator />

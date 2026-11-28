@@ -1,4 +1,4 @@
-import { BUSINESS, LANDING_CALCULATOR } from '../../lib/config.js';
+import { BUSINESS, LANDING_CALCULATOR, LANDING_EXAMPLE } from '../../lib/config.js';
 import { stayValue } from '../../utils/stay.js';
 
 export type LoaderPhase = 'loading' | 'exit' | 'done';
@@ -75,4 +75,43 @@ export function fleetRecovery(inputs: FleetInputs) {
   const perDelivery = stayValue((BUSINESS.franchiseHours + inputs.extraHours) * 60, inputs.loadTons);
   const monthly = lateDeliveries * perDelivery;
   return { lateDeliveries, stoppedHours, perDelivery, monthly, yearly: monthly * 12 };
+}
+
+const DAY_MIN = 24 * 60;
+
+/** "20:40" a partir de minutos desde 00:00; passa da meia-noite sem quebrar. */
+export function clockLabel(minutes: number): string {
+  const inDay = ((Math.round(minutes) % DAY_MIN) + DAY_MIN) % DAY_MIN;
+  return `${String(Math.floor(inDay / 60)).padStart(2, '0')}:${String(inDay % 60).padStart(2, '0')}`;
+}
+
+/** "11h40" a partir de minutos. */
+export function durationLabel(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  return `${Math.floor(total / 60)}h${String(total % 60).padStart(2, '0')}`;
+}
+
+export type HeroExample = {
+  capacityTons: number;
+  noticeAtMin: number;
+  windowStartMin: number;
+  windowEndMin: number;
+  arrivedAtMin: number;
+  waitedMin: number;
+};
+
+/**
+ * Registro da viagem de exemplo da primeira tela da home. Tudo o que é número derivado sai daqui:
+ * fim da descarga, se chegou na janela, tempo além da franquia e a estadia pela regra R5 (`stayValue`).
+ */
+export function heroRecord(example: HeroExample = LANDING_EXAMPLE) {
+  const unloadedAtMin = example.arrivedAtMin + example.waitedMin;
+  return {
+    ...example,
+    unloadedAtMin,
+    unloadedNextDay: unloadedAtMin >= DAY_MIN,
+    insideWindow: example.arrivedAtMin >= example.windowStartMin && example.arrivedAtMin <= example.windowEndMin,
+    excessMin: Math.max(0, example.waitedMin - BUSINESS.franchiseHours * 60),
+    stay: stayValue(example.waitedMin, example.capacityTons),
+  };
 }

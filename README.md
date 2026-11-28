@@ -315,7 +315,7 @@ No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, n
 - **Histórico:** 63 entregas fictícias (nove por dia em sete dias), com seed 42. Os indicadores não representam desempenho real.
 - **Dossiê:** carga, notas fiscais e mensagens são fictícias.
 - **Cobrança:** marca fictícia em cerca de 15% das entregas com estadia positiva.
-- **Home:** os formulários da calculadora e de contato validam no navegador e não enviam dados.
+- **Home:** os formulários da calculadora e de contato validam no navegador e não enviam dados. O **Registro da viagem** da primeira tela é um exemplo com dados fictícios (`LANDING_EXAMPLE` em `src/lib/config.ts`): a espera de 11h40 é o tempo médio em centros de distribuição do IER 2025, e a estadia sai da mesma regra da Demo.
 - **Solicitações e mensagens:** a terceira tela do Monitoramento traz três chamados fictícios de motorista. Responder tira o chamado da fila; a mensagem ao motorista passa por enviada → falada (2 s) → respondida (6 s) com uma resposta fixa. Nada é enviado à API.
 - **Cadastros:** em Motoristas e viagens, a Demo cadastra motoristas e operadores do CCO só em memória (oito motoristas e um operador fictícios iniciais, e-mails `.test`). Operadores novos aparecem no login da Demo; nada é enviado à API. A tela tem os mesmos cards, colunas e ações da API; os status que a Demo não simula ficam em zero.
 
