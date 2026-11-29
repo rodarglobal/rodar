@@ -119,8 +119,8 @@ Em `/dashboard/dispatch`, o CCO vê os motoristas cadastrados e suas viagens. A 
 
 O AI roda no celular do motorista. Retirada, chegada, descarga e ocorrências são confirmadas por voz, e o motorista pode perguntar sobre os documentos da rota. O GPS do caminhão é a prova forte da posição. Com sinal, a voz vai direto ao agente, sem gravação; sem sinal, o app grava cada fala e envia quando a rede volta, e o AvisAI responde depois. O app mobile fica em outro repositório, com as [telas do app](https://github.com/rodarglobal/rodar-mobile#telas-do-aplicativo); o contrato está em [CONTRATO-MOBILE.md](docs/CONTRATO-MOBILE.md).
 
-<img src="docs/assets/readme/home-phone.jpg" alt="Home: o AI cabe no celular do motorista, na cabine do caminhão" width="49%" />
-<img src="docs/assets/readme/home-truck.jpg" alt="Home: cada caminhão vira dado vivo" width="49%" />
+<img src="docs/assets/readme/home-phone.jpg" alt="Home: o agente avisa o recebedor que o caminhão vai chegar" width="49%" />
+<img src="docs/assets/readme/home-truck.jpg" alt="Home: o agente ouve do motorista por que o caminhão está parado" width="49%" />
 </details>
 
 <details>
@@ -164,9 +164,9 @@ A descarga, confirmada por voz ou pelo CCO, encerra o contador. Em `/dashboard/m
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/assets/readme/home-chip.jpg" alt="Home: tudo começa num chip de inteligência" /><br /><sub><b>Home</b> · <code>/home</code>: história 3D guiada pela rolagem</sub></td>
-    <td width="33%"><img src="docs/assets/readme/home-map.jpg" alt="Home: cada rota do Brasil, ao vivo, num só mapa" /><br /><sub>Cada rota do Brasil num só mapa</sub></td>
-    <td width="33%"><img src="docs/assets/readme/home-globe.jpg" alt="Home: do motorista ao CCO, do Brasil para o mundo" /><br /><sub>Do motorista ao CCO, do Brasil para o mundo</sub></td>
+    <td width="33%"><img src="docs/assets/readme/home-hero.jpg" alt="Home: primeira tela com a frase do produto e o registro de uma viagem de exemplo" /><br /><sub><b>Home</b> · <code>/home</code>: primeira tela; abaixo, a história 3D e, no fim, as fontes dos números</sub></td>
+    <td width="33%"><img src="docs/assets/readme/home-map.jpg" alt="Home: a central vê cada espera, num só mapa" /><br /><sub>A central vê cada espera, num só mapa</sub></td>
+    <td width="33%"><img src="docs/assets/readme/home-globe.jpg" alt="Home: do motorista ao embarcador, o mesmo registro" /><br /><sub>Do motorista ao embarcador, o mesmo registro</sub></td>
   </tr>
   <tr>
     <td><img src="docs/assets/readme/home-calculator.jpg" alt="Home: calculadora de quanto a espera custa para a frota" /><br /><sub>Calculadora de estadia (MOCK, não envia dados)</sub></td>
@@ -315,7 +315,7 @@ No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, n
 - **Histórico:** 63 entregas fictícias (nove por dia em sete dias), com seed 42. Os indicadores não representam desempenho real.
 - **Dossiê:** carga, notas fiscais e mensagens são fictícias.
 - **Cobrança:** marca fictícia em cerca de 15% das entregas com estadia positiva.
-- **Home:** os formulários da calculadora e de contato validam no navegador e não enviam dados. O **Registro da viagem** da primeira tela é um exemplo com dados fictícios (`LANDING_EXAMPLE` em `src/lib/config.ts`): a espera de 11h40 é o tempo médio em centros de distribuição do IER 2025, e a estadia sai da mesma regra da Demo.
+- **Home:** a seção **Fontes** (`#fontes`) lista os documentos públicos de onde vêm os números da página, com link para o original; a lista fica em `HOME_SOURCES` (`src/features/home/model.ts`) e foi conferida em 28/11/2026. Os formulários da calculadora e de contato validam no navegador e não enviam dados. O **Registro da viagem** da primeira tela é um exemplo com dados fictícios (`LANDING_EXAMPLE` em `src/lib/config.ts`): a espera de 11h40 é o tempo médio em centros de distribuição do IER 2025, e a estadia sai da mesma regra da Demo.
 - **Solicitações e mensagens:** a terceira tela do Monitoramento traz três chamados fictícios de motorista. Responder tira o chamado da fila; a mensagem ao motorista passa por enviada → falada (2 s) → respondida (6 s) com uma resposta fixa. Nada é enviado à API.
 - **Cadastros:** em Motoristas e viagens, a Demo cadastra motoristas e operadores do CCO só em memória (oito motoristas e um operador fictícios iniciais, e-mails `.test`). Operadores novos aparecem no login da Demo; nada é enviado à API. A tela tem os mesmos cards, colunas e ações da API; os status que a Demo não simula ficam em zero.
 
