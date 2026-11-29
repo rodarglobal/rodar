@@ -36,6 +36,9 @@ export function HomeHero({ ready }: { ready: boolean }) {
             <a href="#como-funciona" className="home-button home-button-secondary">{t('home.hero.secondary')}</a>
           </div>
           <p className="home-hero-note">{t('home.hero.note')}</p>
+          <p className="home-hero-source">
+            {t('home.hero.source', { wait })} <a href="#fontes">{t('home.hero.sourceLink')}</a>
+          </p>
         </div>
 
         <section className="home-hero-record" aria-labelledby="home-hero-record-title">

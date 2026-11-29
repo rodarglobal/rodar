@@ -29,6 +29,11 @@ test('a raiz do endereço abre a home, não a tela de login', async ({ page }) =
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('na doca');
 
+  // O número do título tem fonte, e o link leva à seção com os documentos originais.
+  await page.getByRole('link', { name: 'Ver as fontes' }).click();
+  await expect(page.getByRole('heading', { name: 'De onde vêm os números' })).toBeVisible();
+  await expect(page.locator('#fontes a[target="_blank"]')).toHaveCount(6);
+
   // Endereço que não existe também cai na apresentação.
   await page.goto('/endereco-que-nao-existe');
   await expect(page).toHaveURL(/\/home$/);

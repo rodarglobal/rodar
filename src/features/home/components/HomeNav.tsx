@@ -17,6 +17,7 @@ export function HomeNav({ ready }: { ready: boolean }) {
         <a href="#como-funciona">{t('home.story.nav.how')}</a>
         <a href="#calculadora">{t('home.story.nav.calculator')}</a>
         <a href="#perguntas">{t('home.story.nav.faq')}</a>
+        <a className="home-nav-wide" href="#fontes">{t('home.story.nav.sources')}</a>
       </nav>
       <div className="home-nav-actions">
         <div className="home-nav-language" role="group" aria-label={t('app.language')}>

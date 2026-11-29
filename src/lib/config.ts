@@ -14,7 +14,7 @@ export const LANDING_CALCULATOR = {
 
 /**
  * Viagem de exemplo da primeira tela da home (dados FICTÍCIOS). Horários em minutos desde 00:00 do dia
- * da chegada. A espera de 11h40 é o tempo médio de descarga em centros de distribuição no IER 2025.
+ * da chegada. A espera de 11h40 é o tempo de descarga em centros de distribuição no IER 2025 (IPTC/SETCESP).
  */
 export const LANDING_EXAMPLE = {
   capacityTons: 30,

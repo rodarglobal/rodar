@@ -4,14 +4,20 @@ import { stayValue } from '../../utils/stay.js';
 export type LoaderPhase = 'loading' | 'exit' | 'done';
 export type LoaderStage = 'routes' | 'fleet' | 'cco' | 'ready';
 
-/** Tempo mínimo do contador: evita um salto direto de 0 para 100 quando os arquivos já estão em cache. */
-export const LOADER_MIN_MS = 1800;
-/** Limite de segurança: um arquivo lento não prende o visitante na tela de carregamento. */
-export const LOADER_MAX_MS = 8000;
+/**
+ * Tempo mínimo do contador: evita um salto direto de 0 para 100 quando os arquivos já estão em cache.
+ * Era 1800 ms: quem chegava ficava mais de dois segundos olhando o logo antes de ler qualquer coisa.
+ */
+export const LOADER_MIN_MS = 600;
+/**
+ * Limite de segurança: um arquivo lento não prende o visitante na tela de carregamento. A primeira tela não
+ * depende dos modelos 3D; se eles demorarem, a história mostra o símbolo plano até a cena ficar pronta.
+ */
+export const LOADER_MAX_MS = 2500;
 /** Pausa em 100 antes da saída. */
-export const LOADER_HOLD_MS = 350;
+export const LOADER_HOLD_MS = 120;
 /** Duração da saída (o anel encolhe até o símbolo RODAR da abertura). */
-export const LOADER_EXIT_MS = 1000;
+export const LOADER_EXIT_MS = 550;
 /** Intervalo mínimo entre atualizações visíveis do contador. */
 export const LOADER_STEP_MS = 60;
 /** Marcações do anel. */
@@ -115,3 +121,20 @@ export function heroRecord(example: HeroExample = LANDING_EXAMPLE) {
     stay: stayValue(example.waitedMin, example.capacityTons),
   };
 }
+
+/**
+ * Fontes públicas dos números da home, conferidas uma a uma no documento original em 28/11/2026.
+ * `page`: números que a própria página usa. `deeper`: contexto para quem quer ir mais fundo.
+ * Os textos de cada fonte ficam em `home.sources.items.<key>` (pt-BR e en).
+ */
+export const HOME_SOURCES = [
+  { key: 'ier', group: 'page', url: 'https://setcesp.org.br/noticias/a-demora-que-compromete-a-eficiencia-2/' },
+  { key: 'law', group: 'page', url: 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/lei/l11442.htm' },
+  { key: 'antt', group: 'page', url: 'https://www.gov.br/antt/pt-br/assuntos/cargas/carga-descarga' },
+  { key: 'cnta', group: 'deeper', url: 'https://mundologistica.com.br/noticias/caminhoneiros-autonomos-aceitam-frete-abaixo-do-piso-por-necessidade' },
+  { key: 'ntc', group: 'deeper', url: 'https://www.portalntc.org.br/relatorio-mensal-do-indice-nacional-de-custos-do-transporte-inctf-e-inctl-agosto-26/' },
+  { key: 'stf', group: 'deeper', url: 'https://noticias.stf.jus.br/?p=58525' },
+] as const;
+
+export type HomeSourceGroup = (typeof HOME_SOURCES)[number]['group'];
+export const HOME_SOURCE_GROUPS: readonly HomeSourceGroup[] = ['page', 'deeper'];

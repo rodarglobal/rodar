@@ -12,6 +12,7 @@ import {
   HomeLoader,
   HomeNav,
   HomePlatform,
+  HomeSources,
   HomeStart,
   HomeVoice,
   useHomeIntro,
@@ -43,6 +44,7 @@ export function HomePage() {
         <HomeVoice />
         <HomeContact />
         <HomeFaq />
+        <HomeSources />
       </main>
       <HomeFooter />
     </div>
