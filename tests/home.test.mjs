@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loaderTarget, nextDisplayed, loaderStage, formatCounter, tickDashArray, fleetRecovery, heroRecord, clockLabel, durationLabel, LOADER_MIN_MS, LOADER_MAX_MS } from '../.cache/tests/features/home/model.js';
+import { loaderTarget, nextDisplayed, loaderStage, formatCounter, tickDashArray, fleetRecovery, heroRecord, clockLabel, durationLabel, HOME_SOURCES, HOME_SOURCE_GROUPS, LOADER_MIN_MS, LOADER_MAX_MS, LOADER_HOLD_MS, LOADER_EXIT_MS } from '../.cache/tests/features/home/model.js';
 import { CABIN_FIT, sampleHomeTimeline, storyLineAt } from '../.cache/tests/features/home/three/timeline.js';
 
 const HOME_GLB_ASSETS = [
@@ -259,4 +259,42 @@ test('home: os botões de demo entram direto, sem passar pela tela de login', ()
   assert.match(router, /<Route path="\/" element=\{<RootRoute \/>\} \/>/);
   assert.match(router, /<Route path="\*" element=\{<RootRoute \/>\} \/>/);
   assert.match(router, /session \? APP_ROUTES\.dashboard : '\/home'/);
+});
+
+test('fontes: cada número da home aponta para um documento público, com texto nos dois idiomas', () => {
+  const keys = HOME_SOURCES.map((source) => source.key);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const source of HOME_SOURCES) {
+    assert.match(source.url, /^https:\/\/[a-z0-9.-]+\//, source.key);
+    assert.ok(HOME_SOURCE_GROUPS.includes(source.group), source.key);
+  }
+  for (const group of HOME_SOURCE_GROUPS) assert.ok(HOME_SOURCES.some((source) => source.group === group), group);
+  // Os textos ficam em home.sources.items.<key>, em pt-BR e en.
+  const locale = readFileSync(new URL('../src/assets/locales/home.ts', import.meta.url), 'utf8');
+  for (const key of keys) {
+    const blocks = locale.match(new RegExp(`\\n      ${key}: \\{\\n        fact: '[^']+',\\n        detail: '[^']+',\\n        name: '[^']+',`, 'g')) ?? [];
+    assert.equal(blocks.length, 2, key);
+  }
+  // A página leva às fontes pelo menu e pela primeira tela.
+  const read = (file) => readFileSync(new URL(`../src/features/home/components/${file}.tsx`, import.meta.url), 'utf8');
+  assert.match(read('HomeNav'), /href="#fontes"/);
+  assert.match(read('HomeHero'), /href="#fontes"/);
+  assert.match(read('HomeSections'), /id="fontes"/);
+});
+
+test('home: a tela de carregamento é curta e não prende a primeira tela aos modelos 3D', () => {
+  // Menos de um segundo e meio até a página aparecer com tudo em cache; no máximo ~3 s com arquivo lento.
+  assert.ok(LOADER_MIN_MS + LOADER_HOLD_MS + LOADER_EXIT_MS <= 1500);
+  assert.ok(LOADER_MAX_MS <= 3000 && LOADER_MAX_MS > LOADER_MIN_MS * 2);
+});
+
+test('home: os cartões de por onde começar listam o que entra, sem bloco decorativo vazio', () => {
+  const sections = readFileSync(new URL('../src/features/home/components/HomeSections.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/features/home/components/landing.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(`${sections}\n${css}`, /home-start-art/);
+  assert.match(sections, /home-start-includes/);
+  const locale = readFileSync(new URL('../src/assets/locales/home.ts', import.meta.url), 'utf8');
+  assert.equal((locale.match(/includes: \[[^\]]+\]/g) ?? []).length, 6);
+  // A calculadora não promete recuperar dinheiro: mostra a estadia que a espera gera.
+  assert.doesNotMatch(locale, /sua frota recupera|your fleet recovers/);
 });

@@ -261,18 +261,10 @@ html:has(.home-page) { scroll-padding-top: 96px; }
 .home-start-card .home-card-tag { color: var(--color-paper-600); }
 .home-start-card h3 { margin: 4px 0 0; font-family: var(--font-sans); font-size: clamp(21px, 1.7vw, 32px); font-weight: 400; line-height: 1.2; letter-spacing: -.015em; }
 .home-start-card p:not(.home-card-tag) { margin: 0; color: var(--color-paper-600); font-size: clamp(14px, .95vw, 18px); line-height: 1.5; }
-.home-start-art {
-  height: clamp(150px, 14vw, 270px); margin: 8px 0 6px; border-radius: 10px; background-color: var(--color-paper-200);
-  background-image: repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--color-paper-600) 22%, transparent) 31px 32px);
-}
-.home-start-card[data-plan='growing'] .home-start-art {
-  background-color: var(--color-forest-950);
-  background-image:
-    repeating-linear-gradient(90deg, transparent 0 31px, color-mix(in srgb, var(--color-ink-50) 70%, transparent) 31px 32px),
-    repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--color-rodar-mark) 22%, transparent) 31px 32px);
-  animation: home-start-grid 6s linear infinite;
-}
-@keyframes home-start-grid { to { background-position: 32px 0, 0 32px; } }
+/* O que entra em cada ponto de partida. Antes havia aqui um bloco decorativo vazio, que parecia conteúdo faltando. */
+.home-start-includes { display: grid; gap: 10px; margin: 8px 0 6px; padding: 16px 0 0; border-top: 1px solid var(--color-paper-200); list-style: none; }
+.home-start-includes li { position: relative; padding-left: 24px; color: var(--color-forest-950); font-size: clamp(14px, .95vw, 17px); line-height: 1.45; }
+.home-start-includes li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--color-rodar-600); font-weight: 600; }
 .home-start-cta {
   margin-top: auto; display: grid; place-items: center; min-height: 52px; border-radius: 4px; background: var(--color-paper-200); color: var(--color-forest-950);
   font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
@@ -294,6 +286,22 @@ html:has(.home-page) { scroll-padding-top: 96px; }
 .home-faq-list button span { color: var(--color-paper-600); }
 .home-faq-list button:focus-visible { outline: 2px solid var(--color-rodar-600); outline-offset: 2px; }
 .home-faq-list p { margin: 0 0 24px; max-width: 860px; color: var(--color-paper-600); font-size: clamp(15px, 1vw, 19px); line-height: 1.6; }
+
+/* --------------------------------------------------------------- fontes */
+.home-sources { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(24px, 5vw, 120px); }
+.home-sources h2 { margin: 0 0 16px; font-family: var(--font-sans); font-size: clamp(30px, 2.6vw, 50px); font-weight: 400; letter-spacing: -.02em; }
+.home-sources .home-light-eyebrow { margin-bottom: 12px; }
+.home-sources > div > p:not(.home-light-eyebrow) { margin: 0 0 12px; max-width: 46ch; color: var(--color-paper-600); font-size: clamp(14px, 1vw, 17px); line-height: 1.6; }
+.home-sources > div > p.home-sources-note { font-size: 13px; }
+.home-sources-group + .home-sources-group { margin-top: clamp(28px, 3vw, 48px); }
+.home-sources-group h3 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--color-paper-600); }
+.home-sources-group ul { margin: 0; padding: 0; list-style: none; }
+.home-sources-group li { display: grid; gap: 6px; padding: 20px 0; border-bottom: 1px solid var(--color-paper-200); }
+.home-sources-group strong { font-family: var(--font-sans); font-size: clamp(18px, 1.35vw, 24px); font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.home-sources-group li p { margin: 0; max-width: 70ch; color: var(--color-paper-600); font-size: clamp(14px, 1vw, 17px); line-height: 1.6; }
+.home-sources-group a { justify-self: start; color: var(--color-forest-950); font-size: clamp(13px, .9vw, 15px); text-decoration: underline; text-underline-offset: 3px; }
+.home-sources-group a:hover { color: var(--color-rodar-600); }
+.home-sources-group a:focus-visible { outline: 2px solid var(--color-rodar-600); outline-offset: 2px; }
 
 /* -------------------------------------------------------------- contato */
 .home-contact { padding: clamp(88px, 10vw, 180px) clamp(16px, 3.4vw, 65px); background: var(--color-ink-50); color: var(--color-forest-950); }
@@ -354,7 +362,7 @@ html:has(.home-page) { scroll-padding-top: 96px; }
   .home-platform-card, .home-platform-card[data-active='true'] { flex-basis: 86vw; height: auto; min-height: 460px; }
   .home-platform-card p:not(.home-card-tag), .home-card-button { opacity: 1; transform: none; }
   .home-calculator-result { clip-path: none; }
-  .home-calculator, .home-faq, .home-contact-body { grid-template-columns: 1fr; }
+  .home-calculator, .home-faq, .home-sources, .home-contact-body { grid-template-columns: 1fr; }
   .home-start-grid { grid-template-columns: 1fr; }
 }
 
@@ -372,7 +380,7 @@ html:has(.home-page) { scroll-padding-top: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
   .home-how-panel { position: relative; }
-  .home-how-badge, .home-start-card[data-plan='growing'] .home-start-art { animation: none; }
+  .home-how-badge { animation: none; }
   .home-platform-card, .home-audience-grid li::before, .home-audience-grid li::after { transition: none; }
 }
 

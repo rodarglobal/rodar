@@ -68,6 +68,9 @@
 .home-hero-subtitle { margin: 0; max-width: 600px; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.5; color: var(--color-ink-300); }
 .home-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .home-hero-note { margin: 0; max-width: 600px; font-size: 13px; line-height: 1.5; color: var(--color-ink-300); }
+/* De onde vem o número do título, com o caminho para a seção de fontes. */
+.home-hero-source { margin: 0; max-width: 600px; padding-top: 14px; border-top: 1px solid var(--color-ink-700); font-size: 12px; line-height: 1.5; color: var(--color-ink-300); }
+.home-hero-source a { color: var(--color-rodar-400); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .home-button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px;
   border-radius: var(--radius-input); font-weight: 600; font-size: 14px; text-decoration: none;
@@ -76,7 +79,7 @@
 .home-button-primary:hover { background: color-mix(in srgb, var(--color-rodar-400) 85%, var(--color-ink-50)); }
 .home-button-secondary { border: 1px solid var(--color-ink-700); color: var(--color-ink-50); }
 .home-button-secondary:hover { border-color: var(--color-rodar-400); }
-.home-button:focus-visible, .home-scroll-hint:focus-visible { outline: 2px solid var(--color-ink-50); outline-offset: 3px; }
+.home-button:focus-visible, .home-scroll-hint:focus-visible, .home-hero-source a:focus-visible { outline: 2px solid var(--color-ink-50); outline-offset: 3px; }
 
 /* Registro da viagem de exemplo. A borda tracejada do selo marca conteúdo ilustrativo, como no resto da Demo. */
 .home-hero-record {
@@ -157,7 +160,7 @@
 }
 .home-nav {
   position: fixed; z-index: 50; top: clamp(16px, 2vw, 28px); left: 50%;
-  display: flex; width: min(980px, calc(100% - 32px)); min-height: 56px; align-items: center; gap: 24px;
+  display: flex; width: min(1060px, calc(100% - 32px)); min-height: 56px; align-items: center; gap: 24px;
   border: 1px solid color-mix(in srgb, var(--color-ink-50) 15%, transparent); border-radius: 14px;
   background: color-mix(in srgb, var(--color-ink-950) 69%, transparent); padding: 9px 12px 9px 14px;
   backdrop-filter: blur(18px) saturate(135%);
@@ -169,6 +172,10 @@
 .home-nav nav { display: flex; gap: clamp(14px, 2vw, 26px); margin-right: auto; }
 .home-nav a { color: var(--color-ink-300); font-size: 13px; text-decoration: none; white-space: nowrap; }
 .home-nav nav a:hover { color: var(--color-rodar-mark); }
+/* O quinto link só cabe na moldura em telas largas; abaixo disso a seção continua acessível pela primeira tela. */
+@media (max-width: 1139px) { .home-nav .home-nav-wide { display: none; } }
+/* Entre o celular e o computador os links não cabem ao lado dos botões: estouravam a moldura e criavam rolagem lateral. */
+@media (max-width: 1023px) { .home-nav nav { display: none; } .home-nav-actions { margin-left: auto; } }
 .home-nav-actions { display: flex; align-items: center; gap: 10px; }
 .home-nav-language {
   display: inline-flex; padding: 3px; border: 1px solid color-mix(in srgb, var(--color-ink-50) 18%, transparent); border-radius: 8px;
