@@ -307,6 +307,8 @@ html:has(.home-page) { scroll-padding-top: 96px; }
 .home-contact { padding: clamp(88px, 10vw, 180px) clamp(16px, 3.4vw, 65px); background: var(--color-ink-50); color: var(--color-forest-950); }
 .home-contact h2 { margin: 0 auto clamp(48px, 6vw, 110px); max-width: 1500px; text-align: center; font-family: var(--font-sans); font-size: clamp(32px, 4vw, 76px); font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
 .home-contact-title-muted { display: block; color: var(--color-paper-400); }
+.home-contact-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.home-contact-link:focus-visible { outline: 2px solid var(--color-rodar-mark); outline-offset: 2px; }
 .home-contact-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 120px); }
 .home-contact-body > div p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
 .home-contact-body ul { display: grid; gap: 8px; margin: 0; padding: 0 0 0 14px; list-style: none; border-left: 2px solid var(--color-rodar-400); font-size: 15px; }

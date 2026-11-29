@@ -23,22 +23,31 @@ function Page({ children }: { children: ReactNode }) {
 }
 import { APP_ROUTES, DASHBOARD_BASE, DEMO_ENTRY } from '../lib/routes';
 
+/**
+ * Painel sem sessão: quem recarrega a página ou chega por um link reabre a Demo e volta ao mesmo endereço
+ * (a sessão vive só na memória da aba). A tela de login aparece para quem saiu pelo botão.
+ */
 function RequireSession() {
   const session = useSession((s) => s.session);
+  const signedOut = useSession((s) => s.signedOut);
   const location = useLocation();
-  return session ? <Outlet /> : <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+  if (session) return <Outlet />;
+  return <Navigate to={signedOut ? '/login' : DEMO_ENTRY} state={{ from: location.pathname + location.search }} replace />;
 }
 
 /**
  * Entrada direta na Demo, para quem vem da home ou de um link: faz o mesmo SSO simulado do login, com o
  * operador padrão, e abre a simulação. Na Demo o login não tem o que perguntar; a tela continua em /login
  * para quem vai conectar à API, que é escolha explícita do operador. Com sessão aberta, só encaminha.
+ * Quem veio de um endereço do painel (recarregou a página, abriu um link) volta para ele.
  */
 function DemoEntryRoute() {
   const { t } = useTranslation();
   const session = useSession((s) => s.session);
   const login = useSession((s) => s.login);
   const mode = useMode();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (session) return;
@@ -47,7 +56,7 @@ function DemoEntryRoute() {
     void login(DEMO_OPERATOR_EMAIL, 'demo').catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [session, login]);
-  if (session) return <Navigate to={mode === 'api' ? APP_ROUTES.dashboard : APP_ROUTES.mobileDemo} replace />;
+  if (session) return <Navigate to={from?.startsWith(DASHBOARD_BASE) ? from : mode === 'api' ? APP_ROUTES.dashboard : APP_ROUTES.mobileDemo} replace />;
   if (failed) return <Navigate to="/login" replace />;
   return <div className="page-loading" role="status" aria-busy="true"><span className="sr-only">{t('auth.loading')}</span></div>;
 }

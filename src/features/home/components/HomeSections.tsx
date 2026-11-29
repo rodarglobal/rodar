@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { LANDING_EXAMPLE } from '../../../lib/config';
+import { APP_ROUTES, DEMO_ENTRY } from '../../../lib/routes';
 import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_GROUPS, fieldReportStay } from '../model';
 
 /** Citação do princípio de produto, em faixa escura com recortes. */
@@ -38,6 +40,13 @@ export function HomeAudience() {
 
 const PLANS = ['quick', 'growing', 'network'] as const;
 
+/** Cada cartão abre a parte da Demo que ele descreve: o app do motorista, a fila de alertas e as análises. */
+const PLAN_DEMO: Record<(typeof PLANS)[number], string> = {
+  quick: DEMO_ENTRY,
+  growing: APP_ROUTES.dashboard,
+  network: APP_ROUTES.metrics,
+};
+
 /** Por onde começar: três tamanhos de operação. */
 export function HomeStart() {
   const { t } = useTranslation();
@@ -57,7 +66,7 @@ export function HomeStart() {
             <ul className="home-start-includes">
               {(t(`home.start.plans.${plan}.includes`, { returnObjects: true }) as string[]).map((item) => <li key={item}>{item}</li>)}
             </ul>
-            <a className="home-start-cta" href="#contato">{t(`home.start.plans.${plan}.cta`)}</a>
+            <Link className="home-start-cta" to={PLAN_DEMO[plan]}>{t(`home.start.plans.${plan}.cta`)}</Link>
           </li>
         ))}
       </ol>

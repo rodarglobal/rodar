@@ -197,9 +197,10 @@
   "auth": {
     "title": "Every waiting hour tells a story.",
     "subtitle": "The RODAR control center turns arrival alerts and conversations into visibility for your operation.",
-    "sso": "Sign in with SSO",
+    "enterDemo": "Enter the demo",
+    "enterApi": "Sign in",
     "loading": "Signing in…",
-    "mockNotice": "Simulated SSO. Local access, no password or credentials.",
+    "mockNotice": "Demo with fictional data. There is no account or password: the button just opens the panel.",
     "logout": "Sign out",
     "operator": "Operations operator",
     "eyebrow": "Road transportation",

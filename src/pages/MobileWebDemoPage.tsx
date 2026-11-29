@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
+import { APP_ROUTES } from '../lib/routes';
 import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
 import { Icon } from '../components/Icon';
@@ -1121,7 +1122,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
   };
 
   return <div className={`mobile-web-page${embedded ? ' mw-embedded' : ''}`}>
-    {!embedded && <header className="mw-topbar"><Link to="/home" aria-label={t('app.name')}><RodarLogo size={34} /></Link><div className="mw-topbar-actions"><Link to="/home" className="mw-top-link">{t('mobileWeb.back')}</Link><Link to="/login" className="mw-top-cco"><Icon name="dashboard" />{t('mobileWeb.dashboard')}</Link><select value={isEn ? 'en' : 'pt-BR'} onChange={(event) => void i18n.changeLanguage(event.target.value)} aria-label={t('app.language')}><option value="pt-BR">PT</option><option value="en">EN</option></select></div></header>}
+    {!embedded && <header className="mw-topbar"><Link to="/home" aria-label={t('app.name')}><RodarLogo size={34} /></Link><div className="mw-topbar-actions"><Link to="/home" className="mw-top-link">{t('mobileWeb.back')}</Link><Link to={APP_ROUTES.dashboard} className="mw-top-cco"><Icon name="dashboard" />{t('mobileWeb.dashboard')}</Link><select value={isEn ? 'en' : 'pt-BR'} onChange={(event) => void i18n.changeLanguage(event.target.value)} aria-label={t('app.language')}><option value="pt-BR">PT</option><option value="en">EN</option></select></div></header>}
     <main className={`mw-main${embedded ? ' mw-main-embedded' : ''}`}>
       {embedded ? <h1 className="sr-only">{t('mobileWeb.title')}</h1> : <section className="mw-intro"><p className="mw-eyebrow"><span />{t('mobileWeb.eyebrow')}</p><h1>{t('mobileWeb.title')}</h1><p className="mw-intro-copy">{t('mobileWeb.intro')}</p><span className="mw-demo-badge">◉ {t('mobileWeb.mockNote')}</span></section>}
       {tourVisible && createPortal(<>
@@ -1197,7 +1198,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
       </>, document.body)}
       {guided && tourDismissed && <button type="button" className="mw-tour-replay" onClick={restartTour}>{t('mobileDemo.tour.replay')}</button>}
       <div className={`mw-demo-grid${embedded ? ' mw-demo-grid-embedded' : ''}`}>
-        {!embedded && <aside className="mw-guide-panel"><p className="mw-guide-label">{t('mobileWeb.systemTitle')}</p><ul>{(t('mobileWeb.systemItems', { returnObjects: true }) as string[]).map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>)}</ul><p className="mw-guide-foot">{t('mobileWeb.systemFoot')}</p><Link to="/login" className="mw-guide-link">{t('mobileWeb.ccoLink')} ↗</Link></aside>}
+        {!embedded && <aside className="mw-guide-panel"><p className="mw-guide-label">{t('mobileWeb.systemTitle')}</p><ul>{(t('mobileWeb.systemItems', { returnObjects: true }) as string[]).map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>)}</ul><p className="mw-guide-foot">{t('mobileWeb.systemFoot')}</p><Link to={APP_ROUTES.dashboard} className="mw-guide-link">{t('mobileWeb.ccoLink')} ↗</Link></aside>}
         <section className="mw-phone-column" aria-label={t('mobileWeb.phoneLabel')}>
           <div className="mw-phone-frame" data-tour-target="mobile-phone"><div className="mw-phone-camera" /><div className="mw-phone-screen da-app" ref={phoneScreenRef}>
           <div className="mw-phone-status"><span>{integrated ? currentClock : '9:41'}</span><span>●●●　◖　▰</span></div>
