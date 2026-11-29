@@ -119,3 +119,63 @@ def test_roteiro_do_tour_pede_o_celular_nos_dois_idiomas():
     assert "celular" in saudacao and "recebedor" in prompt and "5 horas" in prompt
     prompt_en, saudacao_en = prompts.tour_demo("en")
     assert "mobile number" in saudacao_en and "receiver" in prompt_en
+
+
+GATEWAY_REALTIME = "https://agent-gateway.livekit.cloud/v1/realtime"
+
+
+def _credenciais(monkeypatch, llm_api_key: str = "sk-teste") -> None:
+    monkeypatch.delenv("LIVEKIT_INFERENCE_URL", raising=False)
+    for nome, valor in {"LIVEKIT_URL": "wss://teste.livekit.cloud", "LIVEKIT_API_KEY": "chave",
+                        "LIVEKIT_API_SECRET": "segredo-de-teste-com-tamanho-suficiente"}.items():
+        monkeypatch.setenv(nome, valor)
+    monkeypatch.setattr(va, "settings", Settings(
+        livekit_api_key="chave", livekit_api_secret="segredo-de-teste-com-tamanho-suficiente",
+        livekit_model="google/gemini-3.8-live", livekit_reserva_modelo="gpt-realtime",
+        livekit_reserva_voz="cedar", llm_api_key=llm_api_key,
+    ))
+
+
+@respx.mock
+async def test_sem_credito_no_livekit_inference_a_voz_vai_para_o_gpt_realtime(monkeypatch):
+    _credenciais(monkeypatch)
+    consulta = respx.get(GATEWAY_REALTIME).mock(return_value=httpx.Response(
+        429, json={"type": "inference_quota_exceeded"},
+        headers={"x-livekit-inference-quota-message": "Realtime (sts) credit quota exhausted."},
+    ))
+
+    modelo = await va._modelo_voz()
+
+    assert isinstance(modelo, va.openai_plugin.realtime.RealtimeModel)
+    assert modelo.model == "gpt-realtime"
+    pedido = consulta.calls.last.request
+    assert pedido.url.params["model"] == "google/gemini-3.8-live"
+    assert pedido.headers["authorization"].startswith("Bearer ")
+    assert "upgrade" not in pedido.headers  # consulta simples: não abre sessão de voz no gateway
+
+
+@respx.mock
+async def test_com_credito_no_livekit_inference_segue_no_gemini(monkeypatch):
+    _credenciais(monkeypatch)
+    respx.get(GATEWAY_REALTIME).mock(return_value=httpx.Response(400))
+
+    modelo = await va._modelo_voz()
+
+    assert isinstance(modelo, va.inference.RealtimeModel)
+
+
+@respx.mock
+async def test_falha_na_consulta_de_cota_nao_troca_o_modelo(monkeypatch):
+    _credenciais(monkeypatch)
+    respx.get(GATEWAY_REALTIME).mock(side_effect=httpx.ConnectError("sem rede"))
+
+    assert isinstance(await va._modelo_voz(), va.inference.RealtimeModel)
+
+
+@respx.mock
+async def test_sem_chave_da_openai_nem_consulta_e_segue_no_gemini(monkeypatch):
+    _credenciais(monkeypatch, llm_api_key="")
+    consulta = respx.get(GATEWAY_REALTIME).mock(return_value=httpx.Response(429))
+
+    assert isinstance(await va._modelo_voz(), va.inference.RealtimeModel)
+    assert not consulta.called

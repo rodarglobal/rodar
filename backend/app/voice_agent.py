@@ -1,4 +1,4 @@
-"""LiveKit worker com Gemini Live e ferramentas auditadas pelo gateway RODAR."""
+"""LiveKit worker com Gemini Live (reserva GPT realtime) e ferramentas auditadas pelo gateway RODAR."""
 import asyncio
 import json
 import logging
@@ -8,6 +8,7 @@ import httpx
 from livekit import agents, rtc
 from livekit.agents import Agent, AgentSession, RunContext, function_tool, inference
 from livekit.agents.llm import ChatMessage
+from livekit.plugins import openai as openai_plugin  # plugins registram no import, na thread principal
 
 from .dominio import prompts
 from .infra.settings import Settings
@@ -85,6 +86,42 @@ def _metadata(raw: str | None) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+async def _inference_sem_credito() -> bool:
+    """O gateway do LiveKit Inference recusa o modelo realtime por cota (429)?
+
+    Um GET simples, sem upgrade para WebSocket: não abre sessão de voz nem gasta crédito. Qualquer outra
+    resposta, ou falha na consulta, mantém o modelo principal (a reserva só entra com a recusa explícita).
+    """
+    try:
+        from livekit.agents.inference._utils import create_access_token, get_default_inference_url
+
+        token = create_access_token(settings.livekit_api_key, settings.livekit_api_secret)
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get(
+                f"{get_default_inference_url().rstrip('/')}/realtime",
+                params={"model": settings.livekit_model},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+    except Exception:  # noqa: BLE001
+        log.warning("não foi possível consultar a cota do LiveKit Inference; seguindo com %s", settings.livekit_model)
+        return False
+    if response.status_code != 429:
+        return False
+    log.warning("LiveKit Inference recusou %s (429): %s", settings.livekit_model,
+                response.headers.get("x-livekit-inference-quota-message", "cota de realtime esgotada"))
+    return True
+
+
+async def _modelo_voz():
+    """Gemini Live pelo LiveKit Inference; sem crédito lá, o GPT realtime direto na OpenAI com a chave do LLM."""
+    if settings.livekit_reserva_modelo and settings.llm_api_key and await _inference_sem_credito():
+        log.info("voz pela reserva: %s (OpenAI)", settings.livekit_reserva_modelo)
+        return openai_plugin.realtime.RealtimeModel(
+            model=settings.livekit_reserva_modelo, voice=settings.livekit_reserva_voz, api_key=settings.llm_api_key,
+        )
+    return inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice)
+
+
 async def accept_job(req: agents.JobRequest) -> None:
     metadata = _metadata(req.job.metadata)
     # Sessões do backend mandam a identidade; o despacho pelo token do teste ao vivo vem sem metadata.
@@ -151,7 +188,7 @@ async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
     idioma = "en" if metadata.get("idioma") == "en" else "pt-BR"
     instructions, greeting = prompts.tour_demo(idioma)
     session = AgentSession(
-        llm=inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice),
+        llm=await _modelo_voz(),
         user_away_timeout=None,
     )
     await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
@@ -181,7 +218,7 @@ async def demo_ao_vivo(ctx: agents.JobContext) -> None:
     """Sala do teste ao vivo (POST /livekit/token): conversa sem rota, sem ferramentas e sem sincronizar com o backend."""
     instructions, greeting = prompts.demo_ao_vivo()
     session = AgentSession(
-        llm=inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice),
+        llm=await _modelo_voz(),
         user_away_timeout=None,
     )
     await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
@@ -224,7 +261,7 @@ async def voice_agent(ctx: agents.JobContext) -> None:
     utterance = {"text": ""}
     agent = Agent(instructions=instructions, tools=_model_tools(role, session_id, utterance))
     session = AgentSession(
-        llm=inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice),
+        llm=await _modelo_voz(),
         user_away_timeout=None,
     )
     await session.start(room=ctx.room, agent=agent)

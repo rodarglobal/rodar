@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     livekit_llm_url: str = "http://api:8000/v1"
     livekit_model: str = "google/gemini-3.8-live"
     livekit_voice: str = "Charon"
+    # Reserva quando o LiveKit Inference fica sem crédito de realtime (429 do gateway): o GPT realtime direto
+    # na OpenAI, com a mesma `llm_api_key`. Modelo vazio (ou sem chave) desliga a reserva.
+    livekit_reserva_modelo: str = "gpt-realtime"
+    livekit_reserva_voz: str = "cedar"
     # Validade do token curto que o painel pede em POST /livekit/token (teste de voz ao vivo).
     livekit_token_validade_min: float = Field(default=60, gt=0, le=24 * 60)
     # Vocabulário da operação incluído nas instruções do modelo realtime.
