@@ -85,6 +85,9 @@ def health():
         "llm_upstream": bool(s.llm_api_key),
         "public_url": url_publica(s),
         "recebedor_modo": s.recebedor_modo,
+        # sem trunk SIP não há telefone: POST /demo/ligar responde 503 e a ligação ao recebedor segue por sala
+        "sip_configurado": bool(s.livekit_sip_trunk_id),
+        "demo_ligacao": bool(s.livekit_sip_trunk_id) and s.livekit_configurada(),
         "auth_obrigatoria": s.auth_obrigatoria,
         # declarado no README: liga pro recebedor avisando a chegada antes do caminhão passar a
         # geocerca (abertura do pitch). A demo pública precisa mostrar se essa ligação na aproximação

@@ -87,8 +87,12 @@ async def _resposta_recebedor(c, sa: SessaoAgente, args: dict, fala: str) -> dic
         doca_extraida, previsao_extraida, _ = contingencia.extrair_doca_previsao(texto)
         doca = doca if doca is not None else doca_extraida
         previsao = previsao if previsao is not None else previsao_extraida
-    await ligacoes.registrar_resposta(c, sa.id, previsao, doca, contingencia.normalizar_motivo(args.get("motivo")),
-                                      args.get("resumo") or fala, recebe_hoje=None if recebe is None else bool(recebe))
+    motivo = contingencia.normalizar_motivo(args.get("motivo"))
+    # Demo pública: o resumo sai só dos campos extraídos; a frase de quem atendeu não é gravada.
+    resumo = (ligacoes.resumo_sem_fala(previsao, doca, motivo) if ligacoes.da_demo_publica(sa.ligacao_id)
+              else args.get("resumo") or fala)
+    await ligacoes.registrar_resposta(c, sa.id, previsao, doca, motivo,
+                                      resumo, recebe_hoje=None if recebe is None else bool(recebe))
     return {"ok": True, "mensagem": "Resposta registrada e repassada ao motorista e ao CCO."}
 
 

@@ -106,3 +106,159 @@ async def test_tour_tem_teto_por_ip_e_recusa_idioma_desconhecido(client, contain
     assert (await client.post("/demo/tour", json={"idioma": "pt-BR"})).status_code == 200
     assert (await client.post("/demo/tour", json={})).status_code == 429
     assert (await client.post("/demo/tour", json={"idioma": "fr"})).status_code == 422
+
+
+# ---------------------------------------------------------------- blindagem da demo pública
+def _de(visitante: str, forjado: str = "198.51.100.77") -> dict:
+    """Cabeçalho como chega na AWS: o que o cliente mandou, depois o CloudFront (visitante) e o ALB (borda)."""
+    return {"X-Forwarded-For": f"{forjado}, {visitante}, 130.176.0.1"}
+
+
+def test_ip_do_visitante_vem_do_fim_do_cabecalho_e_nao_do_que_o_cliente_mandou():
+    from types import SimpleNamespace
+
+    from app.infra.settings import Settings
+    from app.servicos import uso_demo
+
+    def pedido(xff=None, peer="10.0.0.5"):
+        return SimpleNamespace(headers={"x-forwarded-for": xff} if xff else {}, client=SimpleNamespace(host=peer))
+
+    s = Settings(proxies_confiaveis=2)
+    assert uso_demo.ip_do_visitante(pedido("1.1.1.1, 203.0.113.9, 130.176.0.1"), s) == "203.0.113.9"
+    assert uso_demo.ip_do_visitante(pedido("203.0.113.9, 130.176.0.1"), s) == "203.0.113.9"
+    # Pedido que não passou pela borda inteira: vale o valor mais antigo que existir, ou o par da conexão.
+    assert uso_demo.ip_do_visitante(pedido("203.0.113.9"), s) == "203.0.113.9"
+    assert uso_demo.ip_do_visitante(pedido(), s) == "10.0.0.5"
+    # IPv6: o mesmo assinante troca de endereço dentro do /64.
+    a = uso_demo.ip_do_visitante(pedido("2001:db8:1:2:aaaa::1, 130.176.0.1"), s)
+    b = uso_demo.ip_do_visitante(pedido("2001:db8:1:2:bbbb::9, 130.176.0.1"), s)
+    assert a == b == "2001:db8:1:2::"
+    # Sem proxy nosso na frente, o cabeçalho inteiro é do cliente e não vale nada.
+    assert uso_demo.ip_do_visitante(pedido("1.1.1.1, 2.2.2.2"), Settings(proxies_confiaveis=0)) == "10.0.0.5"
+
+
+async def test_forjar_o_primeiro_ip_do_cabecalho_nao_fura_o_teto_por_visitante(client, demo):
+    demo.demo_ligacoes_por_ip = 1
+    primeira = await client.post("/demo/ligar", json={"telefone": "31 99157-0001", "aceite": True},
+                                 headers=_de("203.0.113.9", forjado="1.1.1.1"))
+    assert primeira.status_code == 200, primeira.text
+    segunda = await client.post("/demo/ligar", json={"telefone": "31 99157-0002", "aceite": True},
+                                headers=_de("203.0.113.9", forjado="2.2.2.2"))
+    assert segunda.status_code == 429
+
+
+async def test_tetos_da_ligacao_sobrevivem_a_reinicio_e_ao_reset_da_rota(client, demo):
+    from app.infra.auth import limite_chamadas
+    from app.infra.models import UsoDemo
+
+    assert (await client.post("/demo/ligar", json=PEDIDO)).status_code == 200
+    limite_chamadas.limpar()  # o que um reinício do servidor fazia com os tetos em memória
+    assert (await client.post("/demo/sessao")).status_code == 200  # reinicia a rota: apaga as ligações dela
+    with sessao() as s:
+        assert s.exec(select(LigacaoRecebedor)).all() == []
+        usos = s.exec(select(UsoDemo).where(UsoDemo.tipo == "ligacao")).all()
+    again = await client.post("/demo/ligar", json=PEDIDO)
+    assert again.status_code == 429 and "há pouco" in again.json()["detail"]
+    # O livro não guarda IP nem telefone: só o hash do visitante e o número mascarado.
+    assert len(usos) == 1 and usos[0].alvo == "+55•••••0000" and "127.0.0.1" not in usos[0].visitante
+
+
+async def test_teto_global_de_ligacoes_por_hora_soma_todos_os_visitantes(client, demo, relogio):
+    demo.demo_ligacoes_por_hora = 2
+    for n in (1, 2):
+        r = await client.post("/demo/ligar", json={"telefone": f"31 99157-000{n}", "aceite": True},
+                              headers=_de(f"203.0.113.{n}"))
+        assert r.status_code == 200, r.text
+    barrada = await client.post("/demo/ligar", json={"telefone": "31 99157-0003", "aceite": True},
+                                headers=_de("203.0.113.3"))
+    assert barrada.status_code == 429 and "por hora" in barrada.json()["detail"]
+    relogio.avancar(hours=1)
+    liberada = await client.post("/demo/ligar", json={"telefone": "31 99157-0003", "aceite": True},
+                                 headers=_de("203.0.113.3"))
+    assert liberada.status_code == 200, liberada.text
+
+
+async def test_tours_simultaneos_tem_teto_global(client, container, relogio):
+    s = container.settings
+    s.livekit_agent_name = "avisai"
+    s.demo_tours_simultaneos = 2
+    for n in (1, 2):
+        assert (await client.post("/demo/tour", json={}, headers=_de(f"203.0.113.{n}"))).status_code == 200
+    cheio = await client.post("/demo/tour", json={}, headers=_de("203.0.113.3"))
+    assert cheio.status_code == 429 and "ao mesmo tempo" in cheio.json()["detail"]
+    relogio.avancar(seconds=s.demo_tour_max_s)  # os tours abertos já terminaram
+    assert (await client.post("/demo/tour", json={}, headers=_de("203.0.113.3"))).status_code == 200
+
+
+async def test_sessao_ao_vivo_nao_reinicia_a_rota_enquanto_outro_visitante_usa(client, demo, relogio):
+    de_a = await client.post("/demo/sessao", headers=_de("203.0.113.1"))
+    assert de_a.status_code == 200, de_a.text
+    de_b = await client.post("/demo/sessao", headers=_de("203.0.113.2"))
+    assert de_b.status_code == 429 and "em uso" in de_b.json()["detail"]
+    # Quem abriu pode recomeçar a própria demonstração.
+    de_novo = await client.post("/demo/sessao", headers=_de("203.0.113.1"))
+    assert de_novo.status_code == 200, de_novo.text
+    # Sessão encerrada libera a rota na hora; sessão esquecida aberta libera depois da reserva.
+    assert (await client.delete(f"/demo/sessao/{de_novo.json()['id']}")).status_code == 200
+    de_b = await client.post("/demo/sessao", headers=_de("203.0.113.2"))
+    assert de_b.status_code == 200, de_b.text
+    assert (await client.post("/demo/sessao", headers=_de("203.0.113.3"))).status_code == 429
+    relogio.avancar(seconds=demo.demo_sessao_reserva_s)
+    assert (await client.post("/demo/sessao", headers=_de("203.0.113.3"))).status_code == 200
+
+
+async def test_ligacao_da_demo_se_apresenta_e_nao_grava_a_fala_de_quem_atende(client, demo, container, fake_livekit):
+    from app.dominio.enums import TipoEvento
+    from app.infra.models import Evento, SessaoAgente
+    from app.servicos import conversa, ligacoes
+
+    r = await client.post("/demo/ligar", json=PEDIDO)
+    assert r.status_code == 200, r.text
+    despacho = fake_livekit.dispatches[-1]["metadata"]
+    assert despacho["greeting"].startswith("Olá! Esta é uma ligação de demonstração da RODAR")
+    assert "encerre na hora" in despacho["instructions"]
+
+    with sessao() as s:
+        lig = s.get(LigacaoRecebedor, r.json()["ligacao_id"])
+        sa = s.get(SessaoAgente, lig.sessao_id)
+    assert lig.demo_publica is True
+    dito = "Aqui é o João Pereira, pode mandar na doca 4 às 15h"
+    conversa.registrar_turno(container, sa, "user", dito)
+    resultado = await conversa.executar_ferramenta(container, sa, "registrar_resposta_recebedor",
+                                                   {"resumo": "João Pereira pediu a doca 4 às 15h"}, dito)
+    assert resultado["ok"] is True
+
+    with sessao() as s:
+        lig = s.get(LigacaoRecebedor, lig.id)
+        eventos = s.exec(select(Evento).where(Evento.rota_id == lig.rota_id)).all()
+    gravado = " ".join([e.mensagem for e in eventos] + [linha["texto"] for linha in lig.transcricao]
+                       + [lig.resposta_resumo or ""])
+    assert "João" not in gravado and "Pereira" not in gravado
+    falas = [e.mensagem for e in eventos if e.tipo == TipoEvento.FALA_RECEBEDOR]
+    assert falas == [conversa.FALA_DEMO_OMITIDA]
+    # A doca e o horário continuam saindo da fala, que ficou só na memória enquanto a ligação durava.
+    assert lig.atendida and lig.doca == "4" and lig.previsao and "doca 4" in lig.resposta_resumo
+    assert lig.id not in ligacoes._falas_demo
+
+
+async def test_ligacao_fora_da_demo_continua_gravando_a_resposta_do_recebedor(client, container, rota_id):
+    from app.dominio.enums import TipoEvento
+    from app.infra.models import Evento, SessaoAgente
+    from app.servicos import conversa, ligacoes
+
+    lig = await ligacoes.ligar(container, rota_id, "aproximacao")
+    with sessao() as s:
+        sa = s.get(SessaoAgente, lig.sessao_id)
+    assert lig.demo_publica is False
+    conversa.registrar_turno(container, sa, "user", "Pode mandar na doca 4 às 15h")
+    with sessao() as s:
+        falas = [e.mensagem for e in s.exec(select(Evento).where(Evento.tipo == TipoEvento.FALA_RECEBEDOR)).all()]
+    assert falas == ["Pode mandar na doca 4 às 15h"]
+
+
+async def test_health_diz_se_a_ligacao_telefonica_esta_configurada(client, container):
+    corpo = (await client.get("/health")).json()
+    assert corpo["sip_configurado"] is False and corpo["demo_ligacao"] is False
+    container.settings.livekit_sip_trunk_id = "ST_teste"
+    corpo = (await client.get("/health")).json()
+    assert corpo["sip_configurado"] is True and corpo["demo_ligacao"] is True

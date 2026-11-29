@@ -10,7 +10,7 @@ from ..dominio import contingencia, prompts
 from ..dominio.enums import Papel, TipoEvento
 from ..infra.db import sessao
 from ..infra.models import Evento, LigacaoRecebedor, SessaoAgente
-from . import alertas, central, consultas, ferramentas, mensagens, reportes
+from . import alertas, central, consultas, ferramentas, ligacoes, mensagens, reportes
 
 log = logging.getLogger("avisai.conversa")
 MAX_PASSADAS = 4
@@ -115,11 +115,21 @@ def _transcrever(sa: SessaoAgente, quem: str, texto: str) -> None:
         s.commit()
 
 
+FALA_DEMO_OMITIDA = "Resposta ouvida. A fala de quem atende não é gravada na demo pública."
+
+
 def registrar_turno(c, sa: SessaoAgente, papel: str, texto: str) -> None:
-    """Registra falas do modelo realtime com os mesmos eventos do gateway de conversa."""
+    """Registra falas do modelo realtime com os mesmos eventos do gateway de conversa.
+
+    Na ligação da Demo pública quem atende é o visitante (ou alguém cujo número foi digitado por engano):
+    o que ele diz não entra em evento, transcrição nem stream; fica só a marca de que respondeu.
+    """
     texto = texto.strip()
     if not texto:
         return
+    if papel == "user" and sa.papel == Papel.RECEBEDOR and ligacoes.da_demo_publica(sa.ligacao_id):
+        ligacoes.lembrar_fala_demo(sa.ligacao_id, texto)
+        texto = FALA_DEMO_OMITIDA
     if papel == "user":
         if sa.papel == Papel.RECEBEDOR:
             c.eventos.registrar(TipoEvento.FALA_RECEBEDOR, texto, sa.rota_id, sessao_id=sa.id)

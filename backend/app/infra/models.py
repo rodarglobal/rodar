@@ -215,6 +215,20 @@ class LigacaoRecebedor(SQLModel, table=True):
     erro: Optional[str] = None
     enviada_cco_em: Optional[datetime] = None
     enviada_motorista_em: Optional[datetime] = None
+    # Ligação pedida na Demo pública para o celular do visitante: o que ele fala não é gravado (servicos/conversa.py).
+    demo_publica: bool = False
+
+
+class UsoDemo(SQLModel, table=True):
+    """Livro de uso da Demo pública (servicos/uso_demo.py). Não guarda IP nem telefone."""
+
+    __tablename__ = "uso_demo"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    tipo: str = Field(index=True)  # tour | sessao | ligacao
+    visitante: str = ""  # HMAC do IP com o segredo do servidor
+    alvo: str = ""  # ligação: número já mascarado (+55•••••1234); vazio nos outros
+    em: datetime = Field(default_factory=agora, index=True)
 
 
 class Estadia(SQLModel, table=True):

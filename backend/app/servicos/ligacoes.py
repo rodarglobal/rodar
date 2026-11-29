@@ -74,13 +74,17 @@ def mascarar(numero: Optional[str]) -> Optional[str]:
 
 async def ligar(c, rota_id: int, motivo: str, task_id: Optional[int] = None, detalhe: Optional[str] = None,
                 numero: Optional[str] = None) -> LigacaoRecebedor:
-    """`numero` (Demo pública) disca para esse telefone por SIP, sem plano B, e grava só a versão mascarada."""
+    """`numero` (Demo pública) disca para esse telefone por SIP, sem plano B, e grava só a versão mascarada.
+
+    A ligação fica marcada como `demo_publica`: abre dizendo que é uma demonstração e a fala de quem atende
+    não entra em evento nem na transcrição.
+    """
     r, nome_mot, empresa = consultas.contexto_rota(rota_id)
     modo = ModoLigacao.SIP if numero or c.settings.recebedor_modo == ModoLigacao.SIP else ModoLigacao.RTC
     with sessao() as s:
         lig = LigacaoRecebedor(task_id=task_id, rota_id=rota_id, motivo=motivo, modo=modo,
                                numero=mascarar(numero) if numero else r.recebedor_telefone_e164,
-                               iniciada_em=c.relogio.agora())
+                               demo_publica=bool(numero), iniciada_em=c.relogio.agora())
         s.add(lig)
         s.commit()
         s.refresh(lig)
@@ -103,6 +107,8 @@ async def ligar(c, rota_id: int, motivo: str, task_id: Optional[int] = None, det
         parado = falar_horas(consultas.resumo_estadia(c, e).horas_paradas)
     try:
         prompt, abertura = prompts.recebedor(r, nome_mot, empresa, motivo, parado, detalhe)
+        if numero:
+            prompt, abertura = prompts.demo_publica(prompt, abertura)
         termos = [r.recebedor_empresa, r.placa, empresa, "doca", "previsão"]
         sa = await sessoes._iniciar(c, sa, prompt, abertura, termos)
         sip_identity = f"sip-recebedor-{lig.id}"
@@ -182,9 +188,12 @@ async def _fechar(c, ligacao_id: int) -> None:
 
         doca, previsao, nao_recebe = contingencia.extrair_doca_previsao(dito)
         if doca or previsao or nao_recebe:
-            await registrar_resposta(c, lig.sessao_id, previsao, doca, None, dito,
+            # Demo pública: o resumo sai só dos campos extraídos; a frase de quem atendeu não é gravada.
+            resumo = resumo_sem_fala(previsao, doca, None) if lig.demo_publica else dito
+            await registrar_resposta(c, lig.sessao_id, previsao, doca, None, resumo,
                                      recebe_hoje=False if nao_recebe else None)
             return
+    esquecer_fala_demo(ligacao_id)
     lig = _atualizar(LigacaoRecebedor, ligacao_id, status=StatusLigacao.NAO_ATENDIDA, encerrada_em=c.relogio.agora())
     if dito:
         texto_cco = (f"Recebedor atendeu a ligação das {lig.iniciada_em:%H:%M} UTC para {lig.numero}, mas não deu doca, "
@@ -213,11 +222,49 @@ def _frase_motorista(previsao: Optional[str], doca: Optional[str], motivo: Optio
     return texto
 
 
+# Fala de quem atende a ligação da Demo pública: fica só na memória do processo, enquanto a ligação dura, para
+# a regra achar doca e previsão. Nunca vai para o banco, para evento nem para o stream.
+_falas_demo: dict[int, list[str]] = {}
+_MAX_LIGACOES_DEMO_EM_MEMORIA = 32
+
+
+def lembrar_fala_demo(ligacao_id: int, texto: str) -> None:
+    while len(_falas_demo) >= _MAX_LIGACOES_DEMO_EM_MEMORIA and ligacao_id not in _falas_demo:
+        _falas_demo.pop(next(iter(_falas_demo)))
+    _falas_demo.setdefault(ligacao_id, []).append(texto[:500])
+
+
+def esquecer_fala_demo(ligacao_id: Optional[int]) -> None:
+    _falas_demo.pop(ligacao_id, None)
+
+
+def da_demo_publica(ligacao_id: Optional[int]) -> bool:
+    if not ligacao_id:
+        return False
+    with sessao() as s:
+        lig = s.get(LigacaoRecebedor, ligacao_id)
+    return bool(lig and lig.demo_publica)
+
+
+def resumo_sem_fala(previsao: Optional[str], doca: Optional[str], motivo: Optional[str]) -> str:
+    """Resumo da resposta na Demo pública: só os campos que o agente extraiu, nunca a frase de quem atendeu."""
+    partes = []
+    if doca:
+        partes.append(str(doca) if str(doca).lower().startswith("doca") else f"doca {doca}")
+    if previsao:
+        partes.append(f"previsão {previsao}")
+    if motivo:
+        partes.append(f"motivo: {motivo}")
+    return ", ".join(partes) if partes else "resposta ouvida na demonstração"
+
+
 def transcricao_recebedor(ligacao_id: Optional[int]) -> str:
     """Tudo o que o recebedor disse nesta ligação, numa frase só — para extrair doca/previsão por
     regra quando o LLM chama registrar_resposta_recebedor sem preencher os campos (ver ferramentas.py)."""
     if not ligacao_id:
         return ""
+    if ligacao_id in _falas_demo:
+        return " ".join(_falas_demo[ligacao_id])
     with sessao() as s:
         lig = s.get(LigacaoRecebedor, ligacao_id)
     if not lig or not lig.transcricao:
@@ -253,6 +300,7 @@ async def registrar_resposta(c, sessao_id: int, previsao: Optional[str], doca: O
             s.add(t)
         s.commit()
         s.refresh(lig)
+    esquecer_fala_demo(lig.id)
     c.eventos.registrar(TipoEvento.RESPOSTA_RECEBEDOR, f"Recebedor respondeu: {resumo}", lig.rota_id,
                         ligacao_id=lig.id, task_id=lig.task_id, previsao=previsao, doca=doca, motivo=motivo)
     if lig.task_id:
