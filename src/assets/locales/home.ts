@@ -191,8 +191,8 @@ export const homePt = {
       },
     },
     verdict: {
-      fact: 'A causa é a falta de aviso.',
-      detail: 'Nos dois lugares, todos disseram que o projeto é viável e faz sentido: a espera longa vem da falta de planejamento antecipado da chegada, e é isso que o aviso da RODAR ao recebedor resolve.',
+      fact: 'A causa apontada: falta de aviso.',
+      detail: 'Nos dois lugares, o motivo dado para a espera longa foi o mesmo: falta de planejamento antecipado da chegada. É esse o ponto que o aviso da RODAR ao recebedor ataca. Todos os ouvidos disseram que a proposta faz sentido.',
     },
     link: 'Ver o registro das conversas',
   },
@@ -501,8 +501,8 @@ export const homeEn: typeof homePt = {
       },
     },
     verdict: {
-      fact: 'The cause is the missing notice.',
-      detail: 'In both places, everyone said the project is viable and makes sense: the long wait comes from not planning the arrival ahead, and that is what RODAR’s notice to the receiver fixes.',
+      fact: 'The cause they point to: no notice.',
+      detail: 'In both places, the reason given for the long wait was the same: the arrival is not planned ahead. That is the point RODAR’s notice to the receiver goes after. Everyone we heard said the proposal makes sense.',
     },
     link: 'See the record of the conversations (in Portuguese)',
   },
