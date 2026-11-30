@@ -21,3 +21,15 @@ export function spokenSpeechId(payload: Uint8Array): string | null {
     return null;
   }
 }
+
+/** Atributo que o agente publica quando a voz cai sem volta, logo antes de sair da sala. */
+export const VOICE_UNAVAILABLE_ATTRIBUTE = 'rodar.voz_indisponivel';
+export type AgentVoiceFailure = 'no_credit' | 'agent_failed';
+
+/** Motivo da voz indisponível anunciado por algum agente da sala, ou null. */
+export function agentVoiceFailure(participants: Iterable<{ kind: ParticipantKind; attributes: Readonly<Record<string, string>> }>): AgentVoiceFailure | null {
+  const agent = Array.from(participants).find((participant) =>
+    participant.kind === ParticipantKind.AGENT && participant.attributes[VOICE_UNAVAILABLE_ATTRIBUTE]);
+  if (!agent) return null;
+  return agent.attributes[VOICE_UNAVAILABLE_ATTRIBUTE] === 'sem_credito' ? 'no_credit' : 'agent_failed';
+}

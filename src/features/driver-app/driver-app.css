@@ -276,6 +276,7 @@
 .da-cabin-agent-tag { margin-top: 10px; color: var(--color-ok-500); font-size: 15px; font-weight: 700; }
 .da-cabin-caption { font-size: 21px; line-height: 1.35; }
 .da-cabin-driver { color: var(--color-ink-300); font-size: 13px; }
+.da-cabin-notice { max-width: 30ch; border: 1px solid var(--color-alert-500); border-radius: 12px; background: color-mix(in srgb, var(--color-alert-500) 12%, transparent); padding: 8px 12px; font-size: 13px; line-height: 1.4; }
 .da-cabin-bottom { display: grid; gap: 10px; }
 .da-cabin-suggestions { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .da-cabin-suggestions button { flex: none; border: 1px solid var(--color-ink-700); border-radius: 999px; background: var(--color-ink-900); padding: 8px 12px; font-size: 12px; font-weight: 700; }

@@ -174,7 +174,9 @@
         "unavailable": "A voz do guia não está disponível neste servidor.",
         "rate_limited": "Muitos tours com voz por agora. Tente mais tarde.",
         "connection": "Não consegui chamar o AvisAI.",
-        "ended": "A voz do guia encerrou. O tour segue em texto."
+        "ended": "A voz do guia encerrou. O tour segue em texto.",
+        "no_credit": "O serviço de voz do AvisAI está sem crédito agora. O tour segue em texto.",
+        "agent_failed": "A voz do AvisAI caiu por um erro do serviço de voz. O tour segue em texto."
       },
       "say": {
         "start": "Fechado! Agora presta atenção no celular aqui do lado, que eu vou te mostrando tudo.",
