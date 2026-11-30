@@ -75,8 +75,9 @@ Os frontends devem conservar essa distinção. Não use um campo ausente da API 
 - **Infra:** Postgres 16 e cloudflared (túnel público), ambos via `docker-compose.yml`.
 - **Serviços externos:**
   - LiveKit Cloud (URL, API key e secret): salas WebRTC, Agents, Inference para o modelo de voz `google/gemini-3.8-live` e SIP para a telefonia;
+  - OpenAI Realtime, como reserva da voz: quando o LiveKit Inference responde 429 (crédito de realtime esgotado), a sessão usa `LIVEKIT_RESERVA_MODELO` (`gpt-live-1`) direto na OpenAI, com a mesma `LLM_API_KEY`. Nesse caso o áudio da conversa, inclusive o de quem atende uma ligação, é processado pela OpenAI. Modelo vazio desliga a reserva;
   - LLM compatível com OpenAI (opcional para os endpoints de conversa e avaliação; a voz usa o modelo LiveKit configurado);
-  - OpenAI Audio Transcriptions (reconhecimento de fala), só para transcrever falas offline gravadas sem sinal (`POST /rotas/{id}/falas-offline`); a conversa de voz em tempo real não passa por essa API, só pelo LiveKit Inference;
+  - OpenAI Audio Transcriptions (reconhecimento de fala), só para transcrever falas offline gravadas sem sinal (`POST /rotas/{id}/falas-offline`); a conversa de voz em tempo real não passa por essa API: vai pelo LiveKit Inference ou, na reserva, pela API realtime da OpenAI;
   - Nominatim (OpenStreetMap), para a busca de endereço no cadastro de rota (`GET /geocodificacao`); opcional, pode ser desligado (`GEOCODIFICACAO_PROVEDOR=`) ou trocado por instância própria;
   - Twilio, opcional, em dois papéis: o Elastic SIP Trunk para onde o trunk de saída do LiveKit aponta (ligação ao recebedor em `RECEBEDOR_MODO=sip` e ligação da Demo pública, `POST /demo/ligar`) e a ligação PSTN direta, que é a segunda tentativa na cascata do operador. Sem trunk não há telefone: o recebedor entra por sala no navegador e a ligação da demo responde 503.
 

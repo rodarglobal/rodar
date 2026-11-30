@@ -262,3 +262,27 @@ async def test_health_diz_se_a_ligacao_telefonica_esta_configurada(client, conta
     container.settings.livekit_sip_trunk_id = "ST_teste"
     corpo = (await client.get("/health")).json()
     assert corpo["sip_configurado"] is True and corpo["demo_ligacao"] is True
+
+
+async def test_ligacao_da_demo_que_cai_na_despedida_tambem_nao_grava_a_fala(client, demo, container):
+    """O modelo de voz às vezes desliga sem chamar a ferramenta: a resposta sai da fala guardada na memória,
+    e o resumo gravado continua só com os campos extraídos."""
+    from app.infra.models import Evento, SessaoAgente
+    from app.servicos import conversa, ligacoes
+
+    r = await client.post("/demo/ligar", json=PEDIDO)
+    assert r.status_code == 200, r.text
+    with sessao() as s:
+        lig = s.get(LigacaoRecebedor, r.json()["ligacao_id"])
+        sa = s.get(SessaoAgente, lig.sessao_id)
+    conversa.registrar_turno(container, sa, "user", "Aqui é o João Pereira, pode mandar na doca 4 às 15h")
+    await ligacoes.encerrar_por_despedida(container, sa.id)
+
+    with sessao() as s:
+        lig = s.get(LigacaoRecebedor, lig.id)
+        eventos = s.exec(select(Evento).where(Evento.rota_id == lig.rota_id)).all()
+    gravado = " ".join([e.mensagem for e in eventos] + [linha["texto"] for linha in lig.transcricao]
+                       + [lig.resposta_resumo or ""])
+    assert "João" not in gravado and "Pereira" not in gravado
+    assert lig.status == "respondida" and lig.doca == "4" and "doca 4" in lig.resposta_resumo
+    assert lig.id not in ligacoes._falas_demo
