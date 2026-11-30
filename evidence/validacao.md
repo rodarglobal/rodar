@@ -272,7 +272,7 @@ publicada direto contra o ambiente público da AWS** (`https://d3fy4m7zwukr3x.cl
 não `localhost`), já com `LIGAR_RECEBEDOR_NA_APROXIMACAO=true` aplicado em
 [`infra/envs/dev/ecs.tf`](../infra/envs/dev/ecs.tf) e exposto em `GET /health` — a demo pública
 precisa mostrar se a ligação na aproximação está ativa, em vez de deixar esse fluxo desligado
-sem avisar. LLM e LiveKit são os de verdade da conta da Rumo, nenhuma chave de teste/mock.
+sem avisar. LLM e LiveKit são os de verdade da conta do time, nenhuma chave de teste/mock.
 
 Esta rodada também traz o conserto determinístico pedido para a etapa 3d (`fila`↔`atraso`):
 `corrigir_tipo_por_estado()` em [`app/dominio/ocorrencias.py`](../backend/app/dominio/ocorrencias.py),

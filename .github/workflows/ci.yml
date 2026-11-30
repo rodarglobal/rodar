@@ -42,7 +42,7 @@ jobs:
       - name: Testes (pytest + Postgres)
         run: pytest -q
 
-  # Publica a imagem nova e atualiza a api + o voice-agent na conta AWS dev da Rumo.
+  # Publica a imagem nova e atualiza a api + o voice-agent na conta AWS de desenvolvimento.
   # Só na main (nunca em PR) e só depois do job `backend` passar. Credencial é uma
   # access key de um usuário IAM dedicado (rumolog-dev-ci-deploy, sem OIDC, política
   # restrita em infra/envs/dev/ci.tf — só este ECR, só este cluster). Detalhe da

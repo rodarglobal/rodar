@@ -13,7 +13,8 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "tf-state-rodar-backend-140147589257"
+    # bucket: passado no init, para o ID da conta não ficar versionado:
+    #   tofu init -backend-config="bucket=tf-state-rodar-backend-<ACCOUNT_ID>"
     key          = "envs/dev/terraform.tfstate"
     region       = "us-east-1"
     use_lockfile = true # lock nativo do S3 — sem DynamoDB (cdk-manager não tem permissão pra criar tabela)

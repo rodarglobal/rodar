@@ -1,13 +1,13 @@
 # Infra do rodar-backend (AWS, OpenTofu)
 
-Infra do rodar-backend/RumoLog na conta AWS dev da Rumo (`140147589257`,
+Infra do rodar-backend numa conta AWS de desenvolvimento (`<ACCOUNT_ID>`,
 `us-east-1`, perfil `cdk-manager-dev`). Usa OpenTofu, não CDK — essa app não
 faz parte do `sginfra-adm-operacoes`, só reaproveita a VPC compartilhada dessa
 conta.
 
 ## Estrutura
 
-- `bootstrap/` — cria o bucket S3 (`tf-state-rodar-backend-140147589257`) que
+- `bootstrap/` — cria o bucket S3 (`tf-state-rodar-backend-<ACCOUNT_ID>`) que
   guarda o state remoto. Lock é o lockfile nativo do backend `s3`
   (`use_lockfile = true`, sem tabela DynamoDB — o usuário `cdk-manager` não
   tem permissão `dynamodb:CreateTable` nessa conta). Roda uma vez só, com
@@ -171,7 +171,7 @@ for SERVICO in api voice-agent; do
     --profile cdk-manager-dev --query 'services[0].taskDefinition' --output text)"
   NOVA_ARN="$(aws ecs describe-task-definition --task-definition "$TD_ATUAL" \
     --profile cdk-manager-dev --query 'taskDefinition' \
-    | jq --arg img "140147589257.dkr.ecr.us-east-1.amazonaws.com/rumolog-backend:$SHA_BOM" '
+    | jq --arg img "<ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/rumolog-backend:$SHA_BOM" '
         .containerDefinitions[0].image = $img
         | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions,
            volumes, placementConstraints, requiresCompatibilities, cpu, memory}
@@ -221,9 +221,8 @@ compartilhada da VPC).
 
 ## O que existia antes e foi decomissionado
 
-O banco original (`rumologpipelinedevstack-dashboarddatabasef93c7646-...`)
-era gerenciado por uma stack CloudFormation solta (`RumologPipelineDevStack`,
-definida em `contigency_analisys_backend/infra`). Ele foi renomeado/redimensionado
+O banco original
+era gerenciado por uma stack CloudFormation solta, definida fora deste repositório. Ele foi renomeado/redimensionado
 na mão (virou `rumolog-dev-db`, `db.t4g.small`), o que quebrou o rastreamento
 do CloudFormation. Em vez de tentar reconciliar isso, decidimos:
 
@@ -264,12 +263,14 @@ manual do snapshot pra uma instância separada.
 ## Como aplicar
 
 ```bash
+export TF_VAR_account_id=<ACCOUNT_ID>   # ID da conta AWS; não fica versionado
+
 cd infra/bootstrap
 tofu init
 tofu apply   # cria o bucket de state + tabela de lock (só na primeira vez)
 
 cd ../envs/dev
-tofu init
+tofu init -backend-config="bucket=tf-state-rodar-backend-$TF_VAR_account_id"
 tofu plan
 tofu apply
 ```
