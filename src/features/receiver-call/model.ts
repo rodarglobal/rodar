@@ -1,8 +1,27 @@
-/** Celular brasileiro com DDD (11 dígitos, começando com 9 depois do DDD), com ou sem +55. Devolve E.164 ou null. */
+/**
+ * Celular brasileiro com DDD (11 dígitos, começando com 9 depois do DDD), com ou sem +55 e com ou sem o 0 antes
+ * do DDD. Devolve sempre +55DDDNUMERO (E.164), ou null.
+ */
 export function normalizeBrazilianMobile(input: string): string | null {
   let digits = input.replace(/\D/g, '');
   if (digits.length === 13 && digits.startsWith('55')) digits = digits.slice(2);
+  if (digits.length === 12 && digits.startsWith('0')) digits = digits.slice(1);
   return /^[1-9][0-9]9[0-9]{8}$/.test(digits) ? `+55${digits}` : null;
+}
+
+/**
+ * Máscara do campo de celular, com o +55 fixo fora dele: só DDD + número, até 11 dígitos, formatado enquanto
+ * digita ("15991949763" → "(15) 99194-9763"). Colar "+55 15 …" ou "015…" tira o país e o 0. O separador só
+ * aparece com o dígito seguinte, então apagar nunca trava num parêntese ou hífen.
+ */
+export function formatMobileInput(input: string) {
+  let digits = input.replace(/\D/g, '');
+  if (digits.length > 11 && digits.startsWith('55')) digits = digits.slice(2);
+  digits = digits.replace(/^0+/, '').slice(0, 11);
+  if (!digits) return '';
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
 const UNITS: Record<string, string> = {
@@ -54,4 +73,17 @@ export function extractBrazilianMobile(heard: string): string | null {
 export function formatBrazilianMobile(e164: string) {
   const digits = e164.replace(/\D/g, '').replace(/^55/, '');
   return digits.length === 11 ? `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}` : e164;
+}
+
+/** O que o recebedor disse na ligação do tour (falas da transcrição e o resultado registrado). */
+export interface ReceiverCallHeard { lines: string[]; dock: string | null; time: string | null; noAnswer: boolean }
+
+/**
+ * Partes do resumo que o AvisAI fala depois da ligação: as palavras do recebedor (cortadas numa palavra
+ * inteira, para caber na fala) e o que ficou registrado. `noAnswer` só quando ele não disse nada.
+ */
+export function receiverCallRecap(heard: ReceiverCallHeard, maxChars = 280) {
+  const said = heard.lines.map((line) => line.trim()).filter(Boolean).join(' ');
+  const quoted = said.length > maxChars ? `${said.slice(0, maxChars).replace(/\s+\S*$/, '')}…` : said;
+  return { noAnswer: heard.noAnswer && !said, said: quoted || null, dock: heard.dock, time: heard.time };
 }

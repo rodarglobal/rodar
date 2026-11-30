@@ -6,7 +6,7 @@ import Lenis from 'lenis';
 import { Icon } from '../components/Icon';
 import { RodarLogo, RodarMark } from '../components/RodarLogo';
 import { AppIcon, AvisaiDock, CabinConversation, type OrbState, type Utterance } from '../features/driver-app';
-import { RealCallCard, ReceiverCallPhone, extractBrazilianMobile, formatBrazilianMobile, normalizeBrazilianMobile, requestRealCall, type RealCallError } from '../features/receiver-call';
+import { RealCallCard, ReceiverCallPhone, extractBrazilianMobile, formatBrazilianMobile, formatMobileInput, normalizeBrazilianMobile, receiverCallRecap, requestRealCall, type RealCallError, type ReceiverCallHeard } from '../features/receiver-call';
 import { applyMobileDemoAction, useOps, useReceivers } from '../services/operations';
 import { connectLiveVoice, disconnectLiveVoice, toggleLiveMute, useLiveVoice } from '../services/livekit/liveVoice';
 import type { DemoBridgeEffect } from '../services/livekit/demoBridge';
@@ -35,7 +35,8 @@ type TourCursorPosition = { top: number; left: number; visible: boolean; clickin
 type TourSpotlight = { top: number; left: number; width: number; height: number };
 /** Tour com voz: escolha (voz ou texto), celular para a ligação final e as etapas narradas pelo AvisAI. */
 type TourStage = 'choose' | 'voice' | 'steps';
-type TourCallState = { kind: 'calling'; masked: string } | { kind: 'error'; error: RealCallError } | null;
+type TourCallState = { kind: 'calling'; masked: string } | { kind: 'heard'; text: string } | { kind: 'error'; error: RealCallError } | null;
+
 
 const profiles = ['Carlos Andrade', 'Marina Souza', 'João Pereira'];
 /** Placa fictícia usada fora do modo integrado (tour público e aviso da API). */
@@ -197,6 +198,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
   /** Narrações em fila (uma por etapa, nunca repetida quando o efeito roda de novo) e a ligação real, uma por tour. */
   const narrationRef = useRef<{ index: number; done: Promise<void> } | null>(null);
   const tourRealCallRef = useRef<{ state: 'idle' | 'calling' | 'done'; promise: Promise<void> | null; skip: boolean }>({ state: 'idle', promise: null, skip: false });
+  const tourCallHeardRef = useRef<ReceiverCallHeard>({ lines: [], dock: null, time: null, noAnswer: false });
   /** Depois da ligação real do tour, a ligação simulada do escalonamento não abre por cima. */
   const realCallUsedRef = useRef(false);
   const tourHelpersRef = useRef<{ narrateStep: (step: MobileTourStep) => Promise<void>; narrateDone: () => Promise<void>; realCall: () => Promise<void> }>({
@@ -786,12 +788,17 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
         void disconnectLiveVoice();
         break;
       case 'receiver_line':
+        if (tourRealCallRef.current.state === 'calling' && effect.who === 'receiver') tourCallHeardRef.current.lines.push(effect.text);
         if (!receiverCallLive) return;
         setReceiverCallLog((log) => log && { ...log, answered: true, transcript: [...log.transcript, { who: effect.who, text: effect.text }] });
         setReceiverCallOpen(true);
         break;
       case 'receiver_answer':
       case 'receiver_no_answer':
+        if (tourRealCallRef.current.state === 'calling') {
+          const heard = tourCallHeardRef.current;
+          if (effect.kind === 'receiver_answer') { heard.dock = effect.dock; heard.time = effect.time; } else heard.noAnswer = true;
+        }
         if (!receiverCallLive) return;
         setReceiverCallLog((log) => log && (effect.kind === 'receiver_answer'
           ? { ...log, answered: true, resultCode: 'dock_confirmed', dock: effect.dock ?? '—', result: [effect.dock, effect.time].filter(Boolean).join(' · '), status: 'ended' }
@@ -818,6 +825,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
     call.promise = (async () => {
       const wasMuted = tourVoiceStore.getState().muted;
       await setTourMuted(true);
+      tourCallHeardRef.current = { lines: [], dock: null, time: null, noAnswer: false };
       const result = await requestRealCall(phone, true);
       if (result.ok) {
         realCallUsedRef.current = true;
@@ -826,8 +834,11 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
         realCallRouteRef.current = result.routeId;
         // A ligação acaba quando o recebedor responde ou não atende (o stream da rota avisa) ou no teto.
         await waitUntil(() => realCallRouteRef.current === null || tourRealCallRef.current.skip, REAL_CALL_WAIT_MS);
+        // Antes de seguir, o AvisAI conta o que o recebedor disse no celular (e o que ficou registrado).
+        const recap = tourCallRecap(tourCallHeardRef.current);
+        setTourCall(recap ? { kind: 'heard', text: recap } : null);
+        await sayTour([recap, t('mobileDemo.voiceTour.say.callDone')].filter(Boolean).join(' '));
         setTourCall(null);
-        await sayTour(t('mobileDemo.voiceTour.say.callDone'));
       } else {
         setTourCall({ kind: 'error', error: result.error });
         await sayTour(t('mobileDemo.voiceTour.say.callFailed'));
@@ -836,6 +847,14 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
       call.state = 'done';
     })();
     return call.promise;
+  };
+  /** O que o AvisAI fala depois da ligação: as palavras do recebedor e o que ficou registrado. */
+  const tourCallRecap = (heard: ReceiverCallHeard) => {
+    const recap = receiverCallRecap(heard);
+    if (recap.noAnswer) return t('mobileDemo.voiceTour.say.callNoAnswer');
+    const registered = [recap.dock && t('mobileDemo.voiceTour.say.callDock', { dock: recap.dock }), recap.time].filter(Boolean).join(', ');
+    return [recap.said && t('mobileDemo.voiceTour.say.callHeard', { said: recap.said }),
+      registered && t('mobileDemo.voiceTour.say.callRegistered', { result: registered })].filter(Boolean).join(' ');
   };
   tourHelpersRef.current = {
     narrateStep: (step) => sayTour([
@@ -1122,8 +1141,11 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
             {tourVoiceStatus === 'live' && tourAgentCaption && <p className="mw-tour-caption">{t('mobileDemo.voiceTour.agentSays', { text: tourAgentCaption })}</p>}
             <form className="mw-tour-phone" onSubmit={(event) => { event.preventDefault(); confirmTourPhone(); }}>
               <label><span>{t('mobileDemo.voiceTour.phoneLabel')}</span>
-                <input type="tel" inputMode="tel" autoComplete="tel" value={tourPhone} placeholder={t('driverApp.realCall.phonePlaceholder')}
-                  aria-invalid={Boolean(tourPhone) && !tourPhoneValid} onChange={(event) => { setTourPhone(event.target.value); setTourPhoneEdited(true); }} />
+                <span className="mw-tour-phone-field">
+                  <span className="mw-tour-phone-country">+55</span>
+                  <input type="tel" inputMode="numeric" autoComplete="tel-national" value={tourPhone} placeholder={t('driverApp.realCall.phonePlaceholder')}
+                    aria-invalid={Boolean(tourPhone) && !tourPhoneValid} onChange={(event) => { setTourPhone(formatMobileInput(event.target.value)); setTourPhoneEdited(true); }} />
+                </span>
               </label>
               {tourPhoneHeard && <output>{t('mobileDemo.voiceTour.phoneHeard')}</output>}
               <small>{t('mobileDemo.voiceTour.consent')}</small>
@@ -1133,6 +1155,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
             <h2>{tourDone || !currentTourStep ? t('mobileDemo.tour.doneTitle') : t(`mobileDemo.tour.steps.${tourStepKey(currentTourStep)}.title`)}</h2>
             <p>{tourDone || !currentTourStep ? t('mobileDemo.tour.doneBody') : t(`mobileDemo.tour.steps.${tourStepKey(currentTourStep)}.body`)}</p>
             {tourCall?.kind === 'calling' && <p className="mw-tour-status" role="status">{t('mobileDemo.voiceTour.calling', { phone: tourCall.masked })}</p>}
+            {tourCall?.kind === 'heard' && <p className="mw-tour-status" role="status">{tourCall.text}</p>}
             {tourCall?.kind === 'error' && <p className="mw-tour-status" role="alert">{t(`driverApp.realCall.errors.${tourCall.error}`)}</p>}
             {tourVoiceStatus === 'ended' && <p className="mw-tour-status" role="status">{t('mobileDemo.voiceTour.errors.ended')}</p>}
           </>}

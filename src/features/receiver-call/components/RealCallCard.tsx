@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type RealCallError, requestRealCall } from '../api/realCall';
+import { formatMobileInput } from '../model';
 
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'ringing'; masked: string } | { kind: 'error'; error: RealCallError };
 
@@ -27,8 +28,11 @@ export function RealCallCard({ onCallStarted }: { onCallStarted?: (routeId: numb
       <h3 id={`${id}-title`}>{t('driverApp.realCall.title')}</h3>
       <p className="rc-real-hint">{t('driverApp.realCall.hint')}</p>
       <label htmlFor={`${id}-phone`}>{t('driverApp.realCall.phoneLabel')}</label>
-      <input id={`${id}-phone`} type="tel" inputMode="tel" autoComplete="tel" placeholder={t('driverApp.realCall.phonePlaceholder')}
-        value={phone} onChange={(event) => setPhone(event.target.value)} aria-invalid={state.kind === 'error' && state.error === 'invalid_phone'} />
+      <span className="rc-real-phone">
+        <span className="rc-real-country">+55</span>
+        <input id={`${id}-phone`} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder={t('driverApp.realCall.phonePlaceholder')}
+          value={phone} onChange={(event) => setPhone(formatMobileInput(event.target.value))} aria-invalid={state.kind === 'error' && state.error === 'invalid_phone'} />
+      </span>
       <label className="rc-real-consent">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
         <span>{t('driverApp.realCall.consent')}</span>

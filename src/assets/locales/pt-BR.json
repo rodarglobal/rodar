@@ -180,6 +180,10 @@
         "start": "Fechado! Agora presta atenção no celular aqui do lado, que eu vou te mostrando tudo.",
         "startNoCall": "Sem problema, seguimos sem a ligação. Presta atenção no celular aqui do lado, que eu vou te mostrando tudo.",
         "callNow": "E essa ligação é de verdade: tô ligando agora pro seu celular. Atende como se fosse o recebedor da carga e me fala a doca e o horário.",
+        "callHeard": "No celular, o recebedor disse: “{{said}}”.",
+        "callRegistered": "Ficou registrado: {{result}}.",
+        "callDock": "doca {{dock}}",
+        "callNoAnswer": "O recebedor não respondeu, e a tentativa ficou registrada como prova pra estadia.",
         "callDone": "Valeu! Foi assim que o recebedor fica sabendo da chegada. Vamos continuar.",
         "callFailed": "Não consegui completar a ligação agora, mas o tour segue.",
         "done": "Pronto, esse é o RODAR! Fica à vontade pra explorar o app e o painel. Se quiser me perguntar algo, é só ligar o microfone."

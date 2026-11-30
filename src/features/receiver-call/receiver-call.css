@@ -44,8 +44,12 @@
 .rc-real-tag { margin: 0; color: var(--color-brand-500); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .rc-real-hint, .rc-real-privacy { margin: 0; color: var(--color-ink-300); font-size: 12px; line-height: 1.45; }
 .rc-real label { font-size: 12px; font-weight: 600; }
-.rc-real input[type='tel'] { border: 1px solid var(--color-ink-700); border-radius: 10px; background: var(--color-ink-950); padding: 9px 11px; color: var(--color-ink-50); font-size: 14px; }
-.rc-real input[aria-invalid='true'] { border-color: var(--color-alert-500); }
+.rc-real-phone { display: flex; align-items: center; border: 1px solid var(--color-ink-700); border-radius: 10px; background: var(--color-ink-950); }
+.rc-real-phone:has(input[aria-invalid='true']) { border-color: var(--color-alert-500); }
+.rc-real-phone:focus-within { outline: 2px solid var(--color-rodar-mark); outline-offset: 2px; }
+.rc-real-country { padding-left: 11px; color: var(--color-ink-300); font-size: 14px; font-weight: 600; }
+.rc-real input[type='tel'] { flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 11px 9px 6px; color: var(--color-ink-50); font-size: 14px; }
+.rc-real input[type='tel']:focus-visible { outline: none; }
 .rc-real-consent { display: flex; align-items: flex-start; gap: 8px; font-weight: 400 !important; line-height: 1.4; }
 .rc-real-consent input { margin-top: 2px; accent-color: var(--color-brand-500); }
 .rc-real button { border-radius: 10px; background: var(--color-brand-500); padding: 10px 12px; color: var(--color-on-accent); font-size: 13px; font-weight: 700; }

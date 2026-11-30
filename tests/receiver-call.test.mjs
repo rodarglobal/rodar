@@ -1,11 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractBrazilianMobile, formatBrazilianMobile, normalizeBrazilianMobile } from '../.cache/tests/features/receiver-call/model.js';
+import { extractBrazilianMobile, formatBrazilianMobile, formatMobileInput, normalizeBrazilianMobile, receiverCallRecap } from '../.cache/tests/features/receiver-call/model.js';
 
 test('aceita celular brasileiro com DDD, com ou sem +55, e devolve E.164', () => {
   assert.equal(normalizeBrazilianMobile('(31) 99157-0000'), '+5531991570000');
   assert.equal(normalizeBrazilianMobile('+55 11 91234-5678'), '+5511912345678');
   assert.equal(normalizeBrazilianMobile('5511912345678'), '+5511912345678');
+  // Como o visitante costuma digitar: só DDD + número, tudo junto; ou com o 0 antes do DDD.
+  assert.equal(normalizeBrazilianMobile('11912345678'), '+5511912345678');
+  assert.equal(normalizeBrazilianMobile('011912345678'), '+5511912345678');
+});
+
+test('campo de celular: +55 fixo fora, máscara enquanto digita e nada além de 11 dígitos', () => {
+  const typed = [...'11912345678'].reduce((value, digit) => formatMobileInput(value + digit), '');
+  assert.equal(typed, '(11) 91234-5678');
+  assert.equal(normalizeBrazilianMobile(typed), '+5511912345678');
+  assert.equal(formatMobileInput('1'), '(1');
+  assert.equal(formatMobileInput('(11) 9'), '(11) 9');
+  assert.equal(formatMobileInput('(11) '), '(11', 'apagar o dígito depois do DDD não trava no espaço');
+  assert.equal(formatMobileInput('(11) 91234-'), '(11) 91234', 'nem no hífen');
+  assert.equal(formatMobileInput('+55 11 91234-5678'), '(11) 91234-5678');
+  assert.equal(formatMobileInput('011912345678'), '(11) 91234-5678');
+  assert.equal(formatMobileInput('(11) 91234-56789'), '(11) 91234-5678');
+  assert.equal(formatMobileInput('abc'), '');
 });
 
 test('recusa fixo, celular sem o 9, DDD inválido e número estrangeiro', () => {
@@ -35,4 +52,15 @@ test('sem celular válido na fala não inventa número', () => {
 
 test('formata o celular para conferir na tela', () => {
   assert.equal(formatBrazilianMobile('+5531991570000'), '(31) 99157-0000');
+});
+
+test('depois da ligação do tour, o resumo traz as palavras do recebedor e o que ficou registrado', () => {
+  assert.deepEqual(receiverCallRecap({ lines: ['Doca um que pode ser daqui a uma hora'], dock: '1', time: 'daqui a uma hora', noAnswer: false }),
+    { noAnswer: false, said: 'Doca um que pode ser daqui a uma hora', dock: '1', time: 'daqui a uma hora' });
+  assert.equal(receiverCallRecap({ lines: [' Pode chegar ', 'Doca 1'], dock: null, time: null, noAnswer: false }).said, 'Pode chegar Doca 1');
+  assert.equal(receiverCallRecap({ lines: [], dock: null, time: null, noAnswer: true }).noAnswer, true);
+  // Falou e depois caiu: conta o que ele disse, não "não respondeu".
+  assert.equal(receiverCallRecap({ lines: ['Doca 2'], dock: null, time: null, noAnswer: true }).noAnswer, false);
+  const long = receiverCallRecap({ lines: ['palavra '.repeat(60)], dock: null, time: null, noAnswer: false }, 40).said;
+  assert.ok(long.endsWith('…') && long.length <= 41 && !long.includes('palavr…'));
 });
