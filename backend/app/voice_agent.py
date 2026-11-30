@@ -157,6 +157,71 @@ ID_FALA_VALIDO = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 ATRIBUTO_CONFIRMA_FALA = "rodar.fala_confirmada"
 
 
+# Despedida no fim da fala: "Obrigada, até mais!", "Tchau, bom trabalho". Depois dela só podem vir palavras de
+# cortesia; "recebo até mais ou menos às 3" ou "ocupada até a próxima semana" não encerram a ligação.
+_DESPEDIDA = re.compile(
+    r"(?:\bat[eé]\s+(?:mais|logo|breve|j[aá]|a\s+pr[oó]xima)|\btchau(?:zinho)?|\badeus|\bgood\s*bye|\bbye|\bsee\s+you)\b"
+    r"(?:[\W_]*\b(?:at[eé]|mais|logo|tchau|obrigad[oa]|valeu|ent[aã]o|viu|t[aá]|ok|e|um|uma|bom|boa|dia|tarde|noite|"
+    r"trabalho|abra[cç]o|pra|voc[eê]s?|tenha|then|thanks|bye)\b)*[\W_]*$",
+    re.IGNORECASE,
+)
+DESPEDIDA_BUFFER_S = 1.5  # o fim do áudio ainda atravessa o SIP depois do playout
+DESPEDIDA_SEM_RESPOSTA_S = 8.0  # o recebedor se despediu e o agente não respondeu
+
+
+def eh_despedida(texto: str) -> bool:
+    return bool(_DESPEDIDA.search(texto.strip()))
+
+
+class _DesligaNaDespedida:
+    """Ligação ao recebedor: quando a conversa termina com despedida, a ligação cai.
+
+    O agente se despede: encerra depois de a fala terminar de tocar. O recebedor se despede: espera a resposta
+    do agente; se ela também for despedida (ou não vier em alguns segundos), encerra; se o agente seguir a
+    conversa, não. O backend fecha a ligação e tira agente e telefone da sala; se ele falhar, a sala é apagada.
+    """
+
+    def __init__(self, ctx, session, base: str, headers: dict[str, str]):
+        self.ctx, self.session, self.base, self.headers = ctx, session, base, headers
+        self.encerrando: asyncio.Task | None = None
+        self.aguardando: asyncio.Task | None = None
+
+    def ao_ouvir(self, papel: str, texto: str) -> None:
+        if self.encerrando is not None:
+            return
+        if papel == "assistant":
+            if self.aguardando is not None:
+                self.aguardando.cancel()
+                self.aguardando = None
+            if eh_despedida(texto):
+                self.encerrando = asyncio.create_task(self.encerrar())
+        elif papel == "user" and eh_despedida(texto) and self.aguardando is None:
+            self.aguardando = asyncio.create_task(self._sem_resposta())
+
+    async def _sem_resposta(self) -> None:
+        await asyncio.sleep(DESPEDIDA_SEM_RESPOSTA_S)
+        self.aguardando = None
+        if self.encerrando is None:
+            self.encerrando = asyncio.create_task(self.encerrar())
+
+    async def encerrar(self) -> None:
+        try:
+            fala = self.session.current_speech
+            if fala is not None:
+                await fala.wait_for_playout()
+        except Exception:  # noqa: BLE001  (sessão fechando: segue para o encerramento)
+            pass
+        await asyncio.sleep(DESPEDIDA_BUFFER_S)
+        log.info("despedida: encerrando a ligação na sala %s", self.ctx.room.name)
+        try:
+            async with httpx.AsyncClient(timeout=15) as client:
+                resposta = await client.post(f"{self.base}/voice/encerrar", headers=self.headers)
+                resposta.raise_for_status()
+        except Exception:  # noqa: BLE001
+            log.exception("backend não encerrou a ligação; apagando a sala %s", self.ctx.room.name)
+            await self.ctx.delete_room()
+
+
 def _instrucao_fala(texto: str, idioma: str = "pt-BR") -> str:
     if idioma == "en":
         return ("Say to the user exactly the text between the <mensagem> tags, in English. "
@@ -326,6 +391,8 @@ async def voice_agent(ctx: agents.JobContext) -> None:
     )
     await session.start(room=ctx.room, agent=agent)
 
+    desliga = _DesligaNaDespedida(ctx, session, base, headers) if role == "recebedor" else None
+
     def on_conversation_item(event) -> None:
         item = event.item
         if not isinstance(item, ChatMessage) or item.role not in ("user", "assistant"):
@@ -333,6 +400,8 @@ async def voice_agent(ctx: agents.JobContext) -> None:
         text = item.text_content.strip()
         if not text:
             return
+        if desliga is not None:
+            desliga.ao_ouvir(item.role, text)
         if item.role == "user":
             utterance["text"] = text
 

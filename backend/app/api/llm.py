@@ -6,8 +6,8 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from ..servicos import conversa
-from .deps import c
+from ..servicos import conversa, ligacoes
+from .deps import c, erro_http
 
 router = APIRouter(tags=["llm"])
 
@@ -81,3 +81,14 @@ async def voice_tool(request: Request, ct=Depends(c)):
         raise HTTPException(422, "arguments deve ser um objeto")
     fala = str(body.get("utterance") or "")[:12000]
     return await conversa.executar_ferramenta(ct, sa, nome, args, fala)
+
+
+@router.post("/v1/voice/encerrar")
+async def voice_encerrar(request: Request, ct=Depends(c)):
+    """O agente se despediu do recebedor: fecha a ligação e tira o agente e o telefone da sala."""
+    sa = _sessao_voice(request)
+    try:
+        await ligacoes.encerrar_por_despedida(ct, sa.id)
+    except Exception as e:  # noqa: BLE001
+        raise erro_http(e) from None
+    return {"ok": True}

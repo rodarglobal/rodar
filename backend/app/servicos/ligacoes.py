@@ -163,6 +163,11 @@ async def _vigiar(c, ligacao_id: int) -> None:
             break
         if estado is None and lig.modo == ModoLigacao.SIP and lig.atendida:
             break
+    await _fechar(c, ligacao_id)
+
+
+async def _fechar(c, ligacao_id: int) -> None:
+    """Fecha a ligação que ainda está em andamento: com fala do recebedor, registra a resposta; sem, a tentativa."""
     with sessao() as s:
         lig = s.get(LigacaoRecebedor, ligacao_id)
     if lig.status != StatusLigacao.EM_ANDAMENTO:
@@ -259,6 +264,21 @@ async def registrar_resposta(c, sessao_id: int, previsao: Optional[str], doca: O
         _atualizar(LigacaoRecebedor, lig.id, enviada_motorista_em=c.relogio.agora())
     c.em_segundo_plano(f"encerrar-lig-{lig.id}", _encerrar_depois(c, sessao_id, c.settings.encerrar_ligacao_apos_s))
     return lig
+
+
+async def encerrar_por_despedida(c, sessao_id: int) -> None:
+    """O agente se despediu do recebedor: a ligação cai agora, sem esperar o teto de tempo.
+
+    Se o modelo não chamou registrar_resposta_recebedor, o que o recebedor disse vira a resposta (mesma
+    regra do fim da ligação). Encerrar a sessão remove da sala o agente e o participante SIP.
+    """
+    with sessao() as s:
+        sa = s.get(SessaoAgente, sessao_id)
+    if not sa or sa.papel != Papel.RECEBEDOR:
+        raise ValueError("só a ligação ao recebedor encerra pela despedida")
+    if sa.ligacao_id:
+        await _fechar(c, sa.ligacao_id)
+    await sessoes.encerrar(c, sessao_id)
 
 
 def consultas_task(task_id: int) -> dict:

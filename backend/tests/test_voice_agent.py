@@ -332,3 +332,92 @@ async def test_outros_modelos_recebem_a_situacao_nas_instrucoes():
     for agente in (_Agente(object()), _Agente(sem_sessao=True)):
         await va._atualizar_situacao(agente, "Base.", "Na fila.")
         assert agente.instrucoes == ["Base.\n\nSITUAÇÃO ATUAL DA OPERAÇÃO:\nNa fila."]
+
+
+def test_despedida_no_fim_da_fala_encerra_e_no_meio_da_frase_nao():
+    for texto in ("Obrigada, até mais!", "Até logo, tenha um bom dia.", "tchau tchau", "Valeu, ate mais", "Ok, obrigado. Tchau!",
+                  "Até a próxima!", "Até mais tarde então.", "Thanks, bye!"):
+        assert va.eh_despedida(texto), texto
+    for texto in ("Recebo até mais ou menos às 3", "A doca fica ocupada até a próxima semana", "Boa tarde, aqui é o Marcos",
+                  "Tchau, mas antes me diz qual é a doca?", "Doca 4 em 40 minutos", ""):
+        assert not va.eh_despedida(texto), texto
+
+
+class _FalaTocando:
+    def __init__(self):
+        self.tocada = False
+
+    async def wait_for_playout(self):
+        self.tocada = True
+
+
+class _CtxLigacao:
+    def __init__(self):
+        self.room = _Sala()
+        self.sala_apagada = False
+
+    async def delete_room(self):
+        self.sala_apagada = True
+
+
+def _desliga(monkeypatch, fala=None):
+    monkeypatch.setattr(va, "DESPEDIDA_BUFFER_S", 0)
+    monkeypatch.setattr(va, "DESPEDIDA_SEM_RESPOSTA_S", 0.01)
+    sessao = _Sessao()
+    sessao.current_speech = fala
+    return va._DesligaNaDespedida(_CtxLigacao(), sessao, "http://backend/v1", {"x-avisai-sessao": "7"})
+
+
+@respx.mock
+async def test_agente_se_despede_e_a_ligacao_cai_depois_da_fala(monkeypatch):
+    import asyncio
+    rota = respx.post("http://backend/v1/voice/encerrar").mock(return_value=httpx.Response(200, json={"ok": True}))
+    fala = _FalaTocando()
+    desliga = _desliga(monkeypatch, fala)
+
+    desliga.ao_ouvir("assistant", "Então a doca 4 libera em 40 minutos. Obrigada, até mais!")
+    await desliga.encerrando
+
+    assert fala.tocada and rota.called
+    assert rota.calls[0].request.headers["x-avisai-sessao"] == "7"
+    assert not desliga.ctx.sala_apagada
+    desliga.ao_ouvir("assistant", "Tchau!")  # uma vez só
+    await asyncio.sleep(0)
+    assert rota.call_count == 1
+
+
+@respx.mock
+async def test_recebedor_se_despede_e_o_agente_nao_responde_a_ligacao_cai(monkeypatch):
+    import asyncio
+    rota = respx.post("http://backend/v1/voice/encerrar").mock(return_value=httpx.Response(200, json={"ok": True}))
+    desliga = _desliga(monkeypatch)
+
+    desliga.ao_ouvir("user", "Beleza, até mais")
+    await asyncio.sleep(0.05)
+    await desliga.encerrando
+
+    assert rota.called
+
+
+@respx.mock
+async def test_recebedor_se_despede_mas_o_agente_segue_a_conversa_e_nao_cai(monkeypatch):
+    import asyncio
+    rota = respx.post("http://backend/v1/voice/encerrar").mock(return_value=httpx.Response(200, json={"ok": True}))
+    desliga = _desliga(monkeypatch)
+
+    desliga.ao_ouvir("user", "Tá bom, tchau")
+    desliga.ao_ouvir("assistant", "Só confirmando antes: é a doca 4, certo?")
+    await asyncio.sleep(0.05)
+
+    assert desliga.encerrando is None and not rota.called
+
+
+@respx.mock
+async def test_backend_fora_do_ar_na_despedida_apaga_a_sala(monkeypatch):
+    respx.post("http://backend/v1/voice/encerrar").mock(return_value=httpx.Response(503))
+    desliga = _desliga(monkeypatch)
+
+    desliga.ao_ouvir("assistant", "Obrigada, tchau!")
+    await desliga.encerrando
+
+    assert desliga.ctx.sala_apagada

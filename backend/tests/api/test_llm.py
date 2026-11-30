@@ -313,3 +313,28 @@ async def test_detalhe_pega_tudo_o_que_a_fala_respondeu(client, fake_llm):
     with sessao() as s:
         oc = s.exec(select(Ocorrencia)).one()
     assert oc.completa and oc.detalhes["consegue_seguir"] == "sim" and "inteira" in oc.detalhes["carga"]
+
+
+async def test_despedida_do_agente_fecha_a_ligacao_com_o_que_o_recebedor_disse(client, fake_livekit, container):
+    await _sessao(client)
+    lig = await ligacoes.ligar(container, 1, "cco_sem_resposta")
+    sid_rec = obter(LigacaoRecebedor, lig.id).sessao_id
+    headers = {"X-Avisai-Sessao": str(sid_rec)}
+    r = await client.post("/v1/voice/turn", json={"role": "user", "text": "A doca 4 libera em 40 minutos, até mais"}, headers=headers)
+    assert r.status_code == 200
+
+    r = await client.post("/v1/voice/encerrar", headers=headers)
+
+    assert r.status_code == 200
+    lig = obter(LigacaoRecebedor, lig.id)
+    assert lig.status == "respondida" and lig.doca == "4" and lig.encerrada_em is not None
+    canal = lig.canal
+    assert any(room == canal for room, _identity in fake_livekit.removals)
+    # Encerrada, a sessão não aceita outra despedida nem novas falas.
+    assert (await client.post("/v1/voice/encerrar", headers=headers)).status_code == 404
+
+
+async def test_despedida_nao_encerra_a_sessao_do_motorista(client):
+    sid = await _sessao(client)
+    r = await client.post("/v1/voice/encerrar", headers={"X-Avisai-Sessao": str(sid)})
+    assert r.status_code == 400

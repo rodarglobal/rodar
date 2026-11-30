@@ -136,6 +136,8 @@ async def encerrar(c, sessao_id: int) -> SessaoAgente:
         sa = s.get(SessaoAgente, sessao_id)
     if not sa:
         raise consultas.NaoEncontrado("sessão não existe")
+    if sa.status == StatusSessao.ENCERRADA:
+        return sa  # idempotente: despedida, resposta registrada e teto de tempo podem chegar aqui em sequência
     if sa.status == StatusSessao.ATIVA:
         try:
             await c.livekit.remove(sa.canal, identidade_agente(sa))
