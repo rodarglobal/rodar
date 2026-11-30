@@ -3,7 +3,7 @@ import { createStore } from 'zustand/vanilla';
 import { ParticipantKind, Room, RoomEvent, Track, type Participant, type RemoteTrack, type TranscriptionSegment } from 'livekit-client';
 import { API_BASE_URL } from '../../lib/apiConfig';
 import { ApiClient, ApiError } from '../api/client';
-import { hasLiveVoiceAgent } from './agent';
+import { agentVoiceFailure, hasLiveVoiceAgent, type AgentVoiceFailure } from './agent';
 
 /**
  * Voz ao vivo da Demo do app, como no app do motorista (porta de entrada do LIVEKIT_URL).
@@ -12,7 +12,8 @@ import { hasLiveVoiceAgent } from './agent';
  * O que o agente faz chega pelo `/cco/stream` dessa rota (`routeId`). Nada aqui repete POST sozinho.
  */
 export type LiveVoiceStatus = 'idle' | 'checking' | 'unavailable' | 'unreachable' | 'unconfigured' | 'connecting' | 'requesting_microphone' | 'waiting_agent' | 'live' | 'error';
-export type LiveVoiceError = 'microphone' | 'auth' | 'token' | 'connection' | null;
+/** `no_credit`/`agent_failed`: o agente avisou na sala que a voz caiu (sem crédito no provedor ou outro erro do modelo). */
+export type LiveVoiceError = 'microphone' | 'auth' | 'token' | 'connection' | AgentVoiceFailure | null;
 export interface LiveCaption { id: string; who: 'agent' | 'driver'; text: string; final: boolean }
 
 interface LiveVoiceState {
@@ -94,6 +95,17 @@ export async function connectLiveVoice() {
 
   const current = new Room({ adaptiveStream: true, dynacast: true });
   room = current;
+  /** O agente avisou que a voz caiu: sai da sala, encerra a sessão e mostra o motivo. */
+  const voiceFailed = (participants: Iterable<Participant>) => {
+    const failure = room === current ? agentVoiceFailure(participants) : null;
+    if (!failure) return false;
+    generation++;
+    cleanup();
+    set({ ...initial, url: liveVoiceStore.getState().url, status: 'error', error: failure });
+    void current.disconnect();
+    void endSession();
+    return true;
+  };
   current
     .on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
       if (room !== current) return;
@@ -109,8 +121,12 @@ export async function connectLiveVoice() {
     .on(RoomEvent.ParticipantConnected, () => {
       if (room === current && liveVoiceStore.getState().status === 'waiting_agent' && hasAgent(current)) set({ status: 'live' });
     })
-    .on(RoomEvent.ParticipantDisconnected, () => {
+    .on(RoomEvent.ParticipantDisconnected, (participant: Participant) => {
+      if (voiceFailed([participant])) return;
       if (room === current && liveVoiceStore.getState().status === 'live' && !hasAgent(current)) set({ status: 'waiting_agent' });
+    })
+    .on(RoomEvent.ParticipantAttributesChanged, (_changed: Record<string, string>, participant: Participant) => {
+      if (participant.kind === ParticipantKind.AGENT) voiceFailed([participant]);
     })
     .on(RoomEvent.ActiveSpeakersChanged, (speakers: Participant[]) => {
       if (room === current) set({ agentSpeaking: speakers.some((speaker) => speaker.kind === ParticipantKind.AGENT), driverSpeaking: speakers.some((speaker) => speaker.isLocal) });
@@ -156,6 +172,7 @@ export async function connectLiveVoice() {
     await current.disconnect();
     return;
   }
+  if (voiceFailed(current.remoteParticipants.values())) return;
   set({ status: hasAgent(current) ? 'live' : 'waiting_agent', url: credentials.url, room: credentials.sala });
 }
 

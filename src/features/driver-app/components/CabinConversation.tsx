@@ -14,7 +14,7 @@ export function CabinConversation({
   state: OrbState;
   stateLabel: string;
   contextPill: string;
-  live: { active: boolean; waiting: boolean; microphoneReady: boolean; muted: boolean; onToggleMute: () => void; onEnd: () => void };
+  live: { active: boolean; waiting: boolean; microphoneReady: boolean; muted: boolean; onToggleMute: () => void; onEnd: () => void; notice?: string | null };
   agentCaption: string | null;
   driverCaption: string | null;
   suggestions: Utterance[];
@@ -46,6 +46,7 @@ export function CabinConversation({
         </button>
         <p id="da-cabin-agent" className="da-cabin-agent-tag">{t('driverApp.voice.agent')}</p>
         <p className="da-cabin-caption" aria-live="polite">{agentCaption ?? t(live.active ? 'driverApp.voice.cabin.liveEmpty' : 'driverApp.voice.cabin.empty')}</p>
+        {live.notice && <p className="da-cabin-notice" role="alert">{live.notice}</p>}
         {driverCaption && <p className="da-cabin-driver">{t('driverApp.voice.you')}: “{driverCaption}”</p>}
       </div>
 

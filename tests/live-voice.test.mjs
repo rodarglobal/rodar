@@ -25,3 +25,11 @@ test('confirmação de fala lida do canal de controle', async () => {
   assert.equal(spokenSpeechId(packet({ event: 'spoken', id: 3 })), null);
   assert.equal(spokenSpeechId(packet('não é json')), null);
 });
+
+test('voz indisponível: só o agente anuncia, e sem crédito vira aviso próprio', async () => {
+  const { agentVoiceFailure, VOICE_UNAVAILABLE_ATTRIBUTE } = await import('../.cache/tests/services/livekit/agent.js');
+  assert.equal(agentVoiceFailure([{ kind: ParticipantKind.AGENT, attributes: {} }]), null);
+  assert.equal(agentVoiceFailure([{ kind: ParticipantKind.STANDARD, attributes: { [VOICE_UNAVAILABLE_ATTRIBUTE]: 'sem_credito' } }]), null);
+  assert.equal(agentVoiceFailure([{ kind: ParticipantKind.AGENT, attributes: { [VOICE_UNAVAILABLE_ATTRIBUTE]: 'sem_credito' } }]), 'no_credit');
+  assert.equal(agentVoiceFailure([{ kind: ParticipantKind.AGENT, attributes: { [VOICE_UNAVAILABLE_ATTRIBUTE]: 'erro' } }]), 'agent_failed');
+});

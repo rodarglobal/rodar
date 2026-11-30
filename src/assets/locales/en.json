@@ -174,7 +174,9 @@
         "unavailable": "The guide voice is not available on this server.",
         "rate_limited": "Too many voice tours right now. Try again later.",
         "connection": "Couldn't reach AvisAI.",
-        "ended": "The guide voice ended. The tour continues as text."
+        "ended": "The guide voice ended. The tour continues as text.",
+        "no_credit": "The AvisAI voice service is out of credit right now. The tour continues as text.",
+        "agent_failed": "The AvisAI voice dropped because of a voice service error. The tour continues as text."
       },
       "say": {
         "start": "Great! Now keep an eye on the phone right here, and I'll show you everything.",

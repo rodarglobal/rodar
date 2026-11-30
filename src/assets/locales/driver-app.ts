@@ -209,6 +209,8 @@ export const driverAppPt = {
       auth: 'O backend recusou o login de demonstração.',
       token: 'O backend não emitiu o token do LiveKit.',
       connection: 'Não foi possível conectar ao LiveKit.',
+      no_credit: 'O serviço de voz do agente está sem crédito agora. As falas simuladas continuam.',
+      agent_failed: 'A voz do agente caiu por um erro do serviço de voz. As falas simuladas continuam.',
     },
   },
 };
@@ -423,6 +425,8 @@ export const driverAppEn: typeof driverAppPt = {
       auth: 'The backend refused the demo sign-in.',
       token: 'The backend did not issue the LiveKit token.',
       connection: 'Could not connect to LiveKit.',
+      no_credit: 'The agent voice service is out of credit right now. The simulated lines still work.',
+      agent_failed: 'The agent voice dropped because of a voice service error. The simulated lines still work.',
     },
   },
 };

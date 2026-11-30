@@ -3,7 +3,7 @@ import { createStore } from 'zustand/vanilla';
 import { ParticipantKind, Room, RoomEvent, Track, type Participant, type RemoteTrack, type TranscriptionSegment } from 'livekit-client';
 import { API_BASE_URL } from '../../lib/apiConfig';
 import { ApiClient, ApiError } from '../api/client';
-import { agentConfirmsSpeech as anyAgentConfirmsSpeech, hasLiveVoiceAgent, spokenSpeechId } from './agent';
+import { agentConfirmsSpeech as anyAgentConfirmsSpeech, agentVoiceFailure, hasLiveVoiceAgent, spokenSpeechId, type AgentVoiceFailure } from './agent';
 
 /**
  * Voz do guia do tour da Demo: o agente LiveKit (LIVEKIT_MODEL) numa sala só do visitante (`POST /demo/tour`).
@@ -13,7 +13,8 @@ import { agentConfirmsSpeech as anyAgentConfirmsSpeech, hasLiveVoiceAgent, spoke
  * Sem repetição automática: erro mostra a escolha entre tentar de novo e seguir só com texto.
  */
 export type TourVoiceStatus = 'idle' | 'connecting' | 'waiting_agent' | 'live' | 'ended' | 'error';
-export type TourVoiceError = 'unavailable' | 'rate_limited' | 'connection' | null;
+/** `no_credit`/`agent_failed`: o agente avisou na sala que a voz caiu (sem crédito no provedor ou outro erro do modelo). */
+export type TourVoiceError = 'unavailable' | 'rate_limited' | 'connection' | AgentVoiceFailure | null;
 
 interface TourVoiceState {
   status: TourVoiceStatus;
@@ -91,6 +92,16 @@ export async function connectTourVoice(language: 'pt-BR' | 'en') {
   const current = new Room({ adaptiveStream: true, dynacast: true });
   room = current;
   const agentLeft = () => room === current && tourVoiceStore.getState().status === 'live' && !hasLiveVoiceAgent(current.remoteParticipants.values());
+  /** O guia avisou que a voz caiu: sai da sala e mostra o motivo; o tour segue em texto. */
+  const voiceFailed = (participants: Iterable<Participant>) => {
+    const failure = room === current ? agentVoiceFailure(participants) : null;
+    if (!failure) return false;
+    generation++;
+    cleanup();
+    set({ ...initial, status: 'error', error: failure });
+    void current.disconnect();
+    return true;
+  };
   current
     .on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
       if (room !== current || track.kind !== Track.Kind.Audio) return;
@@ -105,7 +116,8 @@ export async function connectTourVoice(language: 'pt-BR' | 'en') {
     .on(RoomEvent.ParticipantConnected, () => {
       if (room === current && tourVoiceStore.getState().status === 'waiting_agent' && hasLiveVoiceAgent(current.remoteParticipants.values())) set({ status: 'live' });
     })
-    .on(RoomEvent.ParticipantDisconnected, () => {
+    .on(RoomEvent.ParticipantDisconnected, (participant: Participant) => {
+      if (voiceFailed([participant])) return;
       // O guia saiu (teto do tour no backend): a voz acaba, o tour segue em texto.
       if (agentLeft()) { generation++; cleanup(); set({ ...initial, status: 'ended' }); void current.disconnect(); }
     })
@@ -116,7 +128,7 @@ export async function connectTourVoice(language: 'pt-BR' | 'en') {
       if (finish) window.setTimeout(finish, AUDIO_TAIL_MS);
     })
     .on(RoomEvent.ParticipantAttributesChanged, (_changed: Record<string, string>, participant: Participant) => {
-      if (room !== current || participant.kind !== ParticipantKind.AGENT) return;
+      if (room !== current || participant.kind !== ParticipantKind.AGENT || voiceFailed([participant])) return;
       speaking.attribute = participant.attributes['lk.agent.state'] === 'speaking';
       syncSpeaking();
     })
@@ -171,6 +183,7 @@ export async function connectTourVoice(language: 'pt-BR' | 'en') {
   }
   if (attempt !== generation) { await current.disconnect(); return; }
   set({ micBlocked, muted: micBlocked });
+  if (voiceFailed(current.remoteParticipants.values())) return;
   set({ status: hasLiveVoiceAgent(current.remoteParticipants.values()) ? 'live' : 'waiting_agent' });
 }
 

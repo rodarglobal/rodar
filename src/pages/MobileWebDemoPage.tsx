@@ -164,6 +164,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
   const liveMuted = useLiveVoice((state) => state.muted);
   const liveActive = liveStatus === 'live' || liveStatus === 'waiting_agent' || liveStatus === 'requesting_microphone' || liveStatus === 'connecting';
   const liveRouteId = useLiveVoice((state) => state.routeId);
+  const liveError = useLiveVoice((state) => state.error);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [transcript, setTranscript] = useState<ChatLine[]>([]);
   const [ccoAcknowledged, setCcoAcknowledged] = useState(false);
@@ -1158,6 +1159,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
             {tourCall?.kind === 'heard' && <p className="mw-tour-status" role="status">{tourCall.text}</p>}
             {tourCall?.kind === 'error' && <p className="mw-tour-status" role="alert">{t(`driverApp.realCall.errors.${tourCall.error}`)}</p>}
             {tourVoiceStatus === 'ended' && <p className="mw-tour-status" role="status">{t('mobileDemo.voiceTour.errors.ended')}</p>}
+            {tourVoiceStatus === 'error' && (tourVoiceError === 'no_credit' || tourVoiceError === 'agent_failed') && <p className="mw-tour-status" role="alert">{t(`mobileDemo.voiceTour.errors.${tourVoiceError}`)}</p>}
           </>}
         </div>
         <div className="mw-tour-actions">
@@ -1212,7 +1214,8 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
                 micLabel={t(liveActive ? 'driverApp.voice.micLive' : 'driverApp.voice.micSimulated')} liveActive={liveActive} onLive={openLive}
                 audioEnabled={audioEnabled} onToggleAudio={() => setAudioEnabled((value) => !value)} />
               {cabinOpen && <CabinConversation state={orbState} stateLabel={orbStateLabel} contextPill={contextPill}
-                live={{ active: liveActive, waiting: liveStatus !== 'live', microphoneReady: liveStatus === 'live' || liveStatus === 'waiting_agent', muted: liveMuted, onToggleMute: () => void toggleLiveMute(), onEnd: () => void disconnectLiveVoice() }}
+                live={{ active: liveActive, waiting: liveStatus !== 'live', microphoneReady: liveStatus === 'live' || liveStatus === 'waiting_agent', muted: liveMuted, onToggleMute: () => void toggleLiveMute(), onEnd: () => void disconnectLiveVoice(),
+                  notice: liveStatus === 'error' && (liveError === 'no_credit' || liveError === 'agent_failed') ? t(`driverApp.live.errors.${liveError}`) : null }}
                 agentCaption={agentCaption} driverCaption={driverCaption} suggestions={utterances} onUtter={(id) => runVoiceCommand(id as VoiceCommand)}
                 onClose={() => setCabinOpen(false)} onTalk={() => { if (!liveActive && utterances[0]) runVoiceCommand(utterances[0].id as VoiceCommand); }} />}
             </>}
