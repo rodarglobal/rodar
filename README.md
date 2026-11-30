@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>O agente de voz que conecta motorista, recebedor e central de operação (CCO).</strong><br />
+  <strong>O RODAR é uma plataforma com um agente de voz com IA que conecta motorista, recebedor e a central de operações da transportadora (CCO), para que o caminhão não fique parado de graça.</strong><br />
   Este repositório é o <strong>app do motorista</strong> (Android, Expo + React Native), com o <strong>AvisAI</strong> na cabine.
 </p>
 
