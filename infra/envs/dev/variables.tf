@@ -1,5 +1,5 @@
 variable "aws_profile" {
-  description = "Perfil AWS CLI (conta dev da Rumo)."
+  description = "Perfil AWS CLI (conta AWS de desenvolvimento)."
   type        = string
   default     = "cdk-manager-dev"
 }
@@ -17,9 +17,8 @@ variable "env" {
 }
 
 variable "account_id" {
-  description = "Account ID da conta AWS dev da Rumo."
+  description = "Account ID da conta AWS de desenvolvimento (passe por TF_VAR_account_id ou terraform.tfvars; não fica versionado)."
   type        = string
-  default     = "140147589257"
 }
 
 variable "vpc_id" {

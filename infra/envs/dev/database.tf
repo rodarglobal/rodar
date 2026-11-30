@@ -1,5 +1,5 @@
 # RDS novo, de verdade gerenciado pelo OpenTofu (o antigo, criado pela
-# CloudFormation stack RumologPipelineDevStack, foi decomissionado: tirou
+# CloudFormation stack antiga, foi decomissionado: tirou
 # snapshot final e apagou a instância antes desse apply — não tem import aqui).
 
 resource "random_password" "db_master" {

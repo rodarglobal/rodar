@@ -1,5 +1,5 @@
 variable "aws_profile" {
-  description = "Perfil AWS CLI usado para provisionar o bootstrap (conta dev da Rumo)."
+  description = "Perfil AWS CLI usado para provisionar o bootstrap (conta AWS de desenvolvimento)."
   type        = string
   default     = "cdk-manager-dev"
 }
@@ -11,9 +11,8 @@ variable "region" {
 }
 
 variable "account_id" {
-  description = "Account ID da conta AWS onde o bootstrap é criado."
+  description = "Account ID da conta AWS onde o bootstrap é criado (passe por TF_VAR_account_id ou terraform.tfvars; não fica versionado)."
   type        = string
-  default     = "140147589257"
 }
 
 variable "project" {
