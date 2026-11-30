@@ -13,9 +13,9 @@ Copiloto de voz do RODAR para transportadoras, focado no **caminhão parado**:
 
 Time RODAR (4 pessoas: Jeferson, Henry, Lucas e Eduardo) · backend e infra: Lucas.
 
-> **Histórico:** o projeto começou como *AvisAI* no hackathon UNMUTE by Agora (21–22/11/2026) e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Os repositórios foram criados em 22/11/2026 e todo o histórico de commits está neles; o AvisAI virou o nome do agente de voz do RODAR. **Nenhum código anterior a 04/11/2026 21h (abertura oficial do Hack Brasil) entrou neste repositório:** o primeiro commit é de 22/11/2026, depois da abertura. Os três primeiros commits têm o mesmo segundo (`02:42:12 -03:00`) porque o trabalho feito em 21–22/11 no UNMUTE by Agora foi organizado em commits e enviado de uma vez na criação deste repositório — não é histórico de um projeto anterior à regra.
+> **Histórico:** o projeto começou como *AvisAI*, em 21–22/11/2026, e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Os repositórios foram criados em 22/11/2026 e todo o histórico de commits está neles; o AvisAI virou o nome do agente de voz do RODAR. **Nenhum código anterior a 04/11/2026 21h (abertura oficial do Hack Brasil) entrou neste repositório:** o primeiro commit é de 22/11/2026, depois da abertura. Os três primeiros commits têm o mesmo segundo (`02:42:12 -03:00`) porque o trabalho feito em 21–22/11 foi organizado em commits e enviado de uma vez na criação deste repositório — não é histórico de um projeto anterior à regra.
 
-Licença: [MIT](LICENSE). As tags `v1.0-entrega` a `v1.3-entrega` marcam as versões entregues no UNMUTE by Agora; a versão avaliada no Hack Brasil é o último commit de `main`.
+Licença: [MIT](LICENSE). As tags `v1.0-entrega` a `v1.3-entrega` marcam versões de 22/11/2026; a versão avaliada no Hack Brasil é o último commit de `main`.
 
 **Repositórios do projeto** (todos públicos):
 | Repo | O quê | Responsável |
