@@ -5,7 +5,7 @@ from sqlmodel import select
 from app.infra.db import sessao
 from app.infra.models import LigacaoRecebedor
 
-PEDIDO = {"telefone": "(31) 99157-0000", "aceite": True}
+PEDIDO = {"telefone": "(11) 90000-0000", "aceite": True}
 
 
 @pytest.fixture
@@ -20,14 +20,14 @@ async def test_liga_para_o_celular_informado_e_guarda_so_o_numero_mascarado(clie
     r = await client.post("/demo/ligar", json=PEDIDO)
     assert r.status_code == 200, r.text
     assert r.json()["numero"] == "+55•••••0000"
-    assert fake_livekit.dial_requests[-1]["number"] == "+5531991570000"
+    assert fake_livekit.dial_requests[-1]["number"] == "+5511900000000"
     with sessao() as s:
         lig = s.exec(select(LigacaoRecebedor)).one()
     assert lig.modo == "sip" and lig.numero == "+55•••••0000"
 
 
 @pytest.mark.parametrize("pedido,erro", [
-    ({"telefone": "(31) 99157-0000", "aceite": False}, "confirme"),
+    ({"telefone": "(11) 90000-0000", "aceite": False}, "confirme"),
     ({"telefone": "(31) 3157-0000", "aceite": True}, "celular brasileiro"),
     ({"telefone": "+1 415 555 0100", "aceite": True}, "celular brasileiro"),
 ])
@@ -38,15 +38,15 @@ async def test_recusa_sem_aceite_ou_fora_de_celular_br(client, demo, pedido, err
 
 async def test_mesmo_numero_so_uma_vez_na_janela(client, demo):
     assert (await client.post("/demo/ligar", json=PEDIDO)).status_code == 200
-    again = await client.post("/demo/ligar", json={"telefone": "+55 31 99157-0000", "aceite": True})
+    again = await client.post("/demo/ligar", json={"telefone": "+55 11 90000-0000", "aceite": True})
     assert again.status_code == 429 and "há pouco" in again.json()["detail"]
 
 
 async def test_teto_por_ip(client, demo):
     demo.demo_ligacoes_por_ip = 2
     for final in ("0001", "0002"):
-        assert (await client.post("/demo/ligar", json={"telefone": f"31 99157-{final}", "aceite": True})).status_code == 200
-    r = await client.post("/demo/ligar", json={"telefone": "31 99157-0003", "aceite": True})
+        assert (await client.post("/demo/ligar", json={"telefone": f"11 90000-{final}", "aceite": True})).status_code == 200
+    r = await client.post("/demo/ligar", json={"telefone": "11 90000-0003", "aceite": True})
     assert r.status_code == 429
 
 

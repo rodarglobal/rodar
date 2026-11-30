@@ -128,7 +128,7 @@ docker compose run --rm test ruff check .   # lint (o mesmo do CI)
 ```
 
 - A api fica em `http://localhost:8000`, com a doc interativa em `/docs`. `curl localhost:8000/health` mostra a URL pública do túnel (`public_url`).
-- O worker usa a rede interna do Compose para chamar `/v1/voice/context`, `/v1/voice/turn` e `/v1/voice/tool` (contexto, transcrição e ferramentas da conversa Gemini Live); `/v1/chat/completions` é o mesmo gateway de texto, só que para os clientes HTTP (scripts de validação/avaliação e o diálogo simulado). O túnel serve aos clientes fora da rede. A URL do quick tunnel é descoberta sozinha, e pode ser fixada em `PUBLIC_URL`.
+- O worker usa a rede interna do Compose para chamar `/v1/voice/context`, `/v1/voice/turn`, `/v1/voice/tool` e `/v1/voice/encerrar`, sempre com `x-avisai-sessao` e a assinatura `x-avisai-voz` (HMAC do `AUTH_SEGREDO`, que api e worker recebem iguais) (contexto, transcrição e ferramentas da conversa Gemini Live); `/v1/chat/completions` é o mesmo gateway de texto, só que para os clientes HTTP (scripts de validação/avaliação e o diálogo simulado). O túnel serve aos clientes fora da rede. A URL do quick tunnel é descoberta sozinha, e pode ser fixada em `PUBLIC_URL`.
 - **Se o túnel reiniciar, a URL muda.** Abra uma nova sessão depois disso.
 - Para a demo, use `ESTADIA_ACELERACAO=600` (1 s real conta 10 min de estadia) e `CCO_INTERVALO_S=20`.
 
@@ -179,7 +179,7 @@ O que está acima basta para a demo, não para operar com dados reais. Falta, em
 | Dados pessoais (LGPD) | transcrições, GPS e telefones no banco e em `ARQUIVOS_DIR` | aviso ao motorista, prazo de retenção, registro de quem acessou, backup cifrado | voz e localização de trabalhador são dados pessoais |
 | Limites com várias instâncias | `infra/auth.py` (`LimiteChamadas`, em memória) | mover o limite de ligações para Redis | em memória, cada instância conta sozinha |
 | Rotas de demonstração | `POST /rotas/{id}/reset` | remover em produção | apaga o histórico da viagem |
-| Gateway do LLM sem segredo próprio | `api/llm.py` (`/v1/chat/completions`, `/v1/voice/*`) | exigir um segredo compartilhado de novo (ou mTLS) entre o worker LiveKit e a api, numa rede que hoje é só interna ao Compose | quem souber um `sessao_id`/`x-avisai-sessao` ativo chama essas rotas sem token; a proteção anterior (`LLM_SHARED_SECRET`) foi removida por ficar sempre vazia e nunca validar nada |
+| `/v1/chat/completions` sem segredo próprio | `api/llm.py` | exigir assinatura também no gateway de texto, como já fazem as rotas `/v1/voice/*` | quem souber um `sessao_id` ativo chama essa rota sem token (não há mais a "sessão mais recente" quando o id falta); as rotas `/v1/voice/*` do worker exigem `x-avisai-voz`, HMAC do `AUTH_SEGREDO` comum à api e ao worker |
 
 ## Arquitetura
 
@@ -338,6 +338,7 @@ Base local: `http://localhost:8000`. O OpenAPI vivo está em `/docs` e `/openapi
 | GET | `/v1/voice/context` | — | estado atual da operação (resumo da rota, Task, estadia); o worker LiveKit busca antes de iniciar a sessão com o Gemini Live |
 | POST | `/v1/voice/turn` | `{role, text}` | persiste cada turno transcrito da conversa de voz e devolve o estado atualizado; chamado pelo worker a cada fala |
 | POST | `/v1/voice/tool` | `{name, arguments, utterance}` | executa no backend a ferramenta chamada pelo modelo Gemini Live (mesma lógica de domínio do `/v1/chat/completions`) |
+| POST | `/v1/voice/encerrar` | — | o agente se despediu do recebedor: fecha a ligação (resposta só com doca, previsão ou recusa; senão, tentativa sem resposta) e tira agente e telefone da sala |
 
 ### Rotas, motoristas, arquivos e comunicação
 

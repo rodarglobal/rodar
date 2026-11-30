@@ -6,6 +6,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from ..infra import auth
 from ..servicos import conversa, ligacoes
 from .deps import c, erro_http
 
@@ -44,8 +45,12 @@ async def chat_completions(request: Request, ct=Depends(c)):
     return StreamingResponse(gerar(), media_type="text/event-stream")
 
 
-def _sessao_voice(request: Request):
-    sa = conversa.sessao_da_requisicao(request.headers.get("x-avisai-sessao"))
+def _sessao_voice(request: Request, ct):
+    """Gateway do worker: a sessão vem no header e a assinatura (HMAC do segredo comum) prova quem chama."""
+    sid = request.headers.get("x-avisai-sessao") or ""
+    if not sid.isdigit() or not auth.voz_valida(ct.settings, int(sid), request.headers.get("x-avisai-voz")):
+        raise HTTPException(401, "chamada ao gateway de voz sem assinatura válida")
+    sa = conversa.sessao_da_requisicao(sid)
     if not sa or sa.status != "ativa":
         raise HTTPException(404, "nenhuma sessão de agente ativa")
     return sa
@@ -54,7 +59,7 @@ def _sessao_voice(request: Request):
 @router.post("/v1/voice/turn")
 async def voice_turn(request: Request, ct=Depends(c)):
     """Persiste as transcrições do Gemini Live no mesmo fluxo de eventos do RODAR."""
-    sa = _sessao_voice(request)
+    sa = _sessao_voice(request, ct)
     body = await request.json()
     papel = body.get("role")
     texto = str(body.get("text") or "")[:12000]
@@ -66,14 +71,14 @@ async def voice_turn(request: Request, ct=Depends(c)):
 
 @router.get("/v1/voice/context")
 async def voice_context(request: Request, ct=Depends(c)):
-    sa = _sessao_voice(request)
+    sa = _sessao_voice(request, ct)
     return {"state": conversa.estado(ct, sa.rota_id)}
 
 
 @router.post("/v1/voice/tool")
 async def voice_tool(request: Request, ct=Depends(c)):
     """Executa no backend a ferramenta chamada pelo modelo Gemini realtime."""
-    sa = _sessao_voice(request)
+    sa = _sessao_voice(request, ct)
     body = await request.json()
     nome = str(body.get("name") or "")
     args = body.get("arguments") or {}
@@ -86,7 +91,7 @@ async def voice_tool(request: Request, ct=Depends(c)):
 @router.post("/v1/voice/encerrar")
 async def voice_encerrar(request: Request, ct=Depends(c)):
     """O agente se despediu do recebedor: fecha a ligação e tira o agente e o telefone da sala."""
-    sa = _sessao_voice(request)
+    sa = _sessao_voice(request, ct)
     try:
         await ligacoes.encerrar_por_despedida(ct, sa.id)
     except Exception as e:  # noqa: BLE001
