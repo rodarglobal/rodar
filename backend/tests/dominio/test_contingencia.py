@@ -245,6 +245,12 @@ def test_uma_fala_responde_varias_perguntas_da_ocorrencia():
     ("4", "4"),
     (None, None),
     ("doca", "doca"),  # só o prefixo, sem número: não há o que tirar
+    # O recebedor não disse a doca: o campo fica vazio e a doca sai da transcrição da ligação.
+    ("não informada pelo recebedor", None),
+    ("Nao informada", None),
+    ("sem doca definida", None),
+    ("desconhecida", None),
+    ("", None),
 ])
 def test_normalizar_doca_tira_o_prefixo(valor, esperado):
     assert ct.normalizar_doca(valor) == esperado
@@ -305,3 +311,16 @@ def test_resposta_livre_ocorrencia_aceita_hora_ou_duracao():
 def test_resposta_livre_ocorrencia_aceita_padrao_do_detecta_sem_numero():
     achados = ct.resposta_livre_ocorrencia("avaria", ["consegue_seguir"], "Dá pra seguir sim")
     assert achados == {"consegue_seguir": "sim"}
+
+
+@pytest.mark.parametrize("valor,esperado", [
+    ("nenhum motivo de espera informado", None),
+    ("Não informado", None),
+    ("sem motivo", None),
+    ("", None),
+    (None, None),
+    ("não tem doca livre agora", "não tem doca livre agora"),
+    ("falta a nota fiscal", "falta a nota fiscal"),
+])
+def test_normalizar_motivo_descarta_o_que_o_recebedor_nao_disse(valor, esperado):
+    assert ct.normalizar_motivo(valor) == esperado

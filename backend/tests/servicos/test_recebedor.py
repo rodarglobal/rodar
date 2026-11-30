@@ -72,6 +72,29 @@ async def test_sip_hangup_sem_resposta_marca_nao_atendida(container, rota_id, fa
     await esperar(lambda: obter(LigacaoRecebedor, call.id).status == "nao_atendida")
 
 
+async def test_sip_hangup_com_fala_sem_ferramenta_registra_a_resposta_pela_transcricao(container, rota_id, fake_livekit):
+    from app.infra.db import sessao
+
+    container.settings.recebedor_modo = "sip"
+    container.settings.livekit_sip_trunk_id = "trunk-test"
+    await sessoes.iniciar_motorista(container, rota_id)
+    call = await ligacoes.ligar(container, rota_id, motivo="aproximacao")
+    with sessao() as db:  # o recebedor falou na ligação, e o modelo não chamou a ferramenta antes de desligar
+        lig = db.get(LigacaoRecebedor, call.id)
+        lig.transcricao = [{"quem": "recebedor", "texto": "Doca um que pode ser daqui a uma hora", "ts": 0}]
+        db.add(lig)
+        db.commit()
+    fake_livekit.sip_status = "hangup"
+
+    await esperar(lambda: obter(LigacaoRecebedor, call.id).status == "respondida")
+
+    lig = obter(LigacaoRecebedor, call.id)
+    assert (lig.doca, lig.previsao, lig.atendida) == ("1", "daqui a uma hora", True)
+    assert lig.resposta_resumo == "Doca um que pode ser daqui a uma hora"
+    assert not eventos("ligacao_nao_atendida")
+    assert any("doca 1 libera daqui a uma hora" in fala for fala in fake_livekit.falas())
+
+
 async def test_falha_ao_criar_sip_faz_fallback_para_rtc(container, rota_id, fake_livekit):
     container.settings.recebedor_modo = "sip"
     container.settings.livekit_sip_trunk_id = "trunk-test"

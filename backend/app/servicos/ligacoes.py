@@ -167,6 +167,17 @@ async def _vigiar(c, ligacao_id: int) -> None:
         lig = s.get(LigacaoRecebedor, ligacao_id)
     if lig.status != StatusLigacao.EM_ANDAMENTO:
         return
+    dito = transcricao_recebedor(ligacao_id).strip()
+    if dito and lig.sessao_id:
+        # O recebedor falou, mas o modelo de voz não chamou registrar_resposta_recebedor antes de desligar
+        # (o GPT-Live às vezes só responde "vou avisar o motorista"). A resposta não se perde: doca e
+        # previsão saem da transcrição pela regra da contingência, e o resumo é o que ele disse.
+        from ..dominio import contingencia
+
+        doca, previsao, nao_recebe = contingencia.extrair_doca_previsao(dito)
+        await registrar_resposta(c, lig.sessao_id, previsao, doca, None, dito,
+                                 recebe_hoje=False if nao_recebe else None)
+        return
     lig = _atualizar(LigacaoRecebedor, ligacao_id, status=StatusLigacao.NAO_ATENDIDA, encerrada_em=c.relogio.agora())
     c.eventos.registrar(
         TipoEvento.LIGACAO_NAO_ATENDIDA,

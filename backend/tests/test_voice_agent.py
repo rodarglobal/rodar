@@ -129,20 +129,20 @@ def test_roteiro_do_tour_pede_o_celular_nos_dois_idiomas():
 GATEWAY_REALTIME = "https://agent-gateway.livekit.cloud/v1/realtime"
 
 
-def _credenciais(monkeypatch, llm_api_key: str = "sk-teste") -> None:
+def _credenciais(monkeypatch, llm_api_key: str = "sk-teste", reserva: str = "gpt-live-1") -> None:
     monkeypatch.delenv("LIVEKIT_INFERENCE_URL", raising=False)
     for nome, valor in {"LIVEKIT_URL": "wss://teste.livekit.cloud", "LIVEKIT_API_KEY": "chave",
                         "LIVEKIT_API_SECRET": "segredo-de-teste-com-tamanho-suficiente"}.items():
         monkeypatch.setenv(nome, valor)
     monkeypatch.setattr(va, "settings", Settings(
         livekit_api_key="chave", livekit_api_secret="segredo-de-teste-com-tamanho-suficiente",
-        livekit_model="google/gemini-3.8-live", livekit_reserva_modelo="gpt-realtime",
+        livekit_model="google/gemini-3.8-live", livekit_reserva_modelo=reserva,
         livekit_reserva_voz="cedar", llm_api_key=llm_api_key,
     ))
 
 
 @respx.mock
-async def test_sem_credito_no_livekit_inference_a_voz_vai_para_o_gpt_realtime(monkeypatch):
+async def test_sem_credito_no_livekit_inference_a_voz_vai_para_o_gpt_live(monkeypatch):
     _credenciais(monkeypatch)
     consulta = respx.get(GATEWAY_REALTIME).mock(return_value=httpx.Response(
         429, json={"type": "inference_quota_exceeded"},
@@ -151,12 +151,23 @@ async def test_sem_credito_no_livekit_inference_a_voz_vai_para_o_gpt_realtime(mo
 
     modelo = await va._modelo_voz()
 
-    assert isinstance(modelo, va.openai_plugin.realtime.RealtimeModel)
-    assert modelo.model == "gpt-realtime"
+    assert isinstance(modelo, va.openai_plugin.realtime.GPTLiveModel)
+    assert modelo.model == "gpt-live-1"
     pedido = consulta.calls.last.request
     assert pedido.url.params["model"] == "google/gemini-3.8-live"
     assert pedido.headers["authorization"].startswith("Bearer ")
     assert "upgrade" not in pedido.headers  # consulta simples: não abre sessão de voz no gateway
+
+
+@respx.mock
+async def test_reserva_gpt_realtime_configurada_vai_pela_api_realtime(monkeypatch):
+    _credenciais(monkeypatch, reserva="gpt-realtime")
+    respx.get(GATEWAY_REALTIME).mock(return_value=httpx.Response(429))
+
+    modelo = await va._modelo_voz()
+
+    assert isinstance(modelo, va.openai_plugin.realtime.RealtimeModel)
+    assert modelo.model == "gpt-realtime"
 
 
 @respx.mock
@@ -280,3 +291,44 @@ async def test_fala_que_falha_confirma_com_ok_false_para_a_tela_nao_esperar():
 async def test_fala_sem_id_nao_publica_confirmacao():
     ctx = await _pedir_fala(_Sessao(), {"action": "speak", "text": "Aviso do backend"})
     assert ctx.room.local_participant.publicados == []
+
+
+class _Agente:
+    def __init__(self, realtime=None, sem_sessao: bool = False):
+        self._realtime = realtime
+        self._sem_sessao = sem_sessao
+        self.instrucoes: list[str] = []
+
+    @property
+    def realtime_llm_session(self):
+        if self._sem_sessao:
+            raise RuntimeError("no active session")
+        return self._realtime
+
+    async def update_instructions(self, texto):
+        self.instrucoes.append(texto)
+
+
+class _GPTLive:
+    def __init__(self):
+        self.pensamentos: list[str] = []
+
+    def append_thinking(self, texto):
+        self.pensamentos.append(texto)
+
+
+async def test_gpt_live_recebe_a_situacao_como_contexto_sem_trocar_as_instrucoes():
+    gpt_live = _GPTLive()
+    agente = _Agente(gpt_live)
+
+    await va._atualizar_situacao(agente, "Base.", "Doca 1 liberada." + "x" * 5000)
+
+    assert agente.instrucoes == []  # o GPT-Live recusa instrução nova depois do início da sessão
+    assert gpt_live.pensamentos[0].startswith("SITUAÇÃO ATUAL DA OPERAÇÃO (atualizada):\nDoca 1 liberada.")
+    assert len(gpt_live.pensamentos[0]) <= va.MAX_SITUACAO_GPT_LIVE
+
+
+async def test_outros_modelos_recebem_a_situacao_nas_instrucoes():
+    for agente in (_Agente(object()), _Agente(sem_sessao=True)):
+        await va._atualizar_situacao(agente, "Base.", "Na fila.")
+        assert agente.instrucoes == ["Base.\n\nSITUAÇÃO ATUAL DA OPERAÇÃO:\nNa fila."]

@@ -1,4 +1,4 @@
-"""LiveKit worker com Gemini Live (reserva GPT realtime) e ferramentas auditadas pelo gateway RODAR."""
+"""LiveKit worker com Gemini Live (reserva GPT-Live) e ferramentas auditadas pelo gateway RODAR."""
 import asyncio
 import json
 import logging
@@ -114,13 +114,34 @@ async def _inference_sem_credito() -> bool:
 
 
 async def _modelo_voz():
-    """Gemini Live pelo LiveKit Inference; sem crédito lá, o GPT realtime direto na OpenAI com a chave do LLM."""
+    """Gemini Live pelo LiveKit Inference; sem crédito lá, o GPT-Live direto na OpenAI com a chave do LLM."""
     if settings.livekit_reserva_modelo and settings.llm_api_key and await _inference_sem_credito():
-        log.info("voz pela reserva: %s (OpenAI)", settings.livekit_reserva_modelo)
-        return openai_plugin.realtime.RealtimeModel(
-            model=settings.livekit_reserva_modelo, voice=settings.livekit_reserva_voz, api_key=settings.llm_api_key,
-        )
+        modelo = settings.livekit_reserva_modelo
+        log.info("voz pela reserva: %s (OpenAI)", modelo)
+        # GPT-Live (full-duplex, ferramentas delegadas) por padrão; `gpt-realtime*` segue pela API Realtime.
+        reserva = openai_plugin.realtime.GPTLiveModel if modelo.startswith("gpt-live") else openai_plugin.realtime.RealtimeModel
+        return reserva(model=modelo, voice=settings.livekit_reserva_voz, api_key=settings.llm_api_key)
     return inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice)
+
+
+# O GPT-Live recebe contexto novo por `append_thinking`, com teto de 500 tokens (~4 caracteres por token).
+MAX_SITUACAO_GPT_LIVE = 1800
+
+
+async def _atualizar_situacao(agent: Agent, base_instructions: str, estado: str) -> None:
+    """Passa ao modelo a situação atual da operação depois de cada fala.
+
+    O GPT-Live não aceita trocar instruções depois de a sessão começar; para ele a situação vai como algo que o
+    modelo deve saber sem falar. Os outros modelos recebem as instruções com a situação no fim, como antes.
+    """
+    try:
+        realtime = agent.realtime_llm_session
+    except Exception:  # noqa: BLE001  (sem modelo realtime ativo: segue pelas instruções)
+        realtime = None
+    if hasattr(realtime, "append_thinking"):
+        realtime.append_thinking(f"SITUAÇÃO ATUAL DA OPERAÇÃO (atualizada):\n{estado}"[:MAX_SITUACAO_GPT_LIVE])
+        return
+    await agent.update_instructions(f"{base_instructions}\n\nSITUAÇÃO ATUAL DA OPERAÇÃO:\n{estado}")
 
 
 async def accept_job(req: agents.JobRequest) -> None:
@@ -326,9 +347,7 @@ async def voice_agent(ctx: agents.JobContext) -> None:
                     result.raise_for_status()
                     if item.role == "user":
                         current_state = result.json().get("state", "")
-                        await agent.update_instructions(
-                            f"{base_instructions}\n\nSITUAÇÃO ATUAL DA OPERAÇÃO:\n{current_state}"
-                        )
+                        await _atualizar_situacao(agent, base_instructions, current_state)
             except Exception:  # noqa: BLE001
                 log.exception("não foi possível sincronizar a fala com o backend: session=%s", session_id)
 

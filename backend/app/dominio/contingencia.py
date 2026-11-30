@@ -348,12 +348,31 @@ def extrair_doca_previsao(fala: str) -> tuple[Optional[str], Optional[str], bool
     return doca, previsao, nao_recebe
 
 
-def normalizar_doca(valor: Optional[str]) -> Optional[str]:
-    """Só o identificador da doca: 'doca 4' ou 'Doca: 4' -> '4'. O LLM às vezes devolve o campo
-    com o prefixo, mesmo o schema da ferramenta pedindo só o valor."""
+# Texto que o modelo põe no campo quando o recebedor não disse a doca ("não informada pelo recebedor").
+_DOCA_NAO_DITA = re.compile(r"\b(nao|sem|n/a|desconhecid\w*|indefinid\w*|pendente)\b")
+
+
+_MOTIVO_NAO_DITO = re.compile(r"^(nenhum\w*|sem motivo|nao (foi )?(informad|dit)\w*|n/a)\b")
+
+
+def normalizar_motivo(valor: Optional[str]) -> Optional[str]:
+    """Motivo da espera só quando o recebedor deu um: 'nenhum motivo informado' vira None (não vai
+    para a fala ao motorista). 'Não tem doca livre' é motivo de verdade e fica."""
     if valor is None:
         return None
     v = str(valor).strip()
+    return None if not v or _MOTIVO_NAO_DITO.match(normalizar(v)) else v
+
+
+def normalizar_doca(valor: Optional[str]) -> Optional[str]:
+    """Só o identificador da doca: 'doca 4' ou 'Doca: 4' -> '4'. O LLM às vezes devolve o campo
+    com o prefixo, mesmo o schema da ferramenta pedindo só o valor. Campo vazio ou com texto de
+    "não disse" ('não informada pelo recebedor') vira None, para a doca sair da transcrição."""
+    if valor is None:
+        return None
+    v = str(valor).strip()
+    if not v or _DOCA_NAO_DITA.search(normalizar(v)):
+        return None
     m = re.match(r"(?i)^doca\b[:\-]?\s*(.*)$", v)
     if m and m.group(1).strip():
         return m.group(1).strip()

@@ -87,7 +87,7 @@ async def _resposta_recebedor(c, sa: SessaoAgente, args: dict, fala: str) -> dic
         doca_extraida, previsao_extraida, _ = contingencia.extrair_doca_previsao(texto)
         doca = doca if doca is not None else doca_extraida
         previsao = previsao if previsao is not None else previsao_extraida
-    await ligacoes.registrar_resposta(c, sa.id, previsao, doca, args.get("motivo"),
+    await ligacoes.registrar_resposta(c, sa.id, previsao, doca, contingencia.normalizar_motivo(args.get("motivo")),
                                       args.get("resumo") or fala, recebe_hoje=None if recebe is None else bool(recebe))
     return {"ok": True, "mensagem": "Resposta registrada e repassada ao motorista e ao CCO."}
 
@@ -319,11 +319,11 @@ REGISTRO: dict[str, Ferramenta] = {
         {"type": "object", "properties": {"observacao": {"type": "string"}}},
         _descarga),
     "registrar_resposta_recebedor": Ferramenta(
-        Papel.RECEBEDOR, "Registra a resposta do recebimento (previsão de descarga, doca, motivo da espera). Chame assim que tiver a resposta.",
+        Papel.RECEBEDOR, "Registra a resposta do recebimento (previsão de descarga, doca, motivo da espera). Chame assim que tiver a resposta; se o recebedor completar depois (ex.: a doca), chame de novo com tudo o que ele disse.",
         {"type": "object", "properties": {
             "previsao": {"type": "string", "description": "Ex.: 'em 40 minutos', 'às 15h', 'não recebe hoje'."},
-            "doca": {"type": "string"},
-            "motivo": {"type": "string", "description": "Motivo da espera ou pedido de documento."},
+            "doca": {"type": "string", "description": "Só a doca que o recebedor disse (ex.: '4'). Se ele não disse, omita o campo."},
+            "motivo": {"type": "string", "description": "Motivo da espera ou pedido de documento, se o recebedor deu um; senão omita."},
             "resumo": {"type": "string", "description": "Resumo fiel, em uma frase, do que o recebedor disse."},
             "recebe_hoje": {"type": "boolean", "description": "false se o recebedor disse que não recebe hoje."}},
          "required": ["resumo"]},
