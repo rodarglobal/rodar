@@ -7,7 +7,7 @@ from typing import Any
 
 import httpx
 from livekit import agents, rtc
-from livekit.agents import Agent, AgentSession, RunContext, function_tool, inference
+from livekit.agents import Agent, AgentSession, CloseReason, RunContext, function_tool, inference
 from livekit.agents.llm import ChatMessage
 from livekit.plugins import openai as openai_plugin  # plugins registram no import, na thread principal
 
@@ -123,6 +123,75 @@ async def _modelo_voz():
         reserva = openai_plugin.realtime.GPTLiveModel if modelo.startswith("gpt-live") else openai_plugin.realtime.RealtimeModel
         return reserva(model=modelo, voice=settings.livekit_reserva_voz, api_key=settings.llm_api_key)
     return inference.RealtimeModel(model=settings.livekit_model, voice=settings.livekit_voice)
+
+
+# Atributo do agente na sala quando a voz cai sem volta: a tela avisa o visitante em vez de esperar em silêncio.
+ATRIBUTO_VOZ_INDISPONIVEL = "rodar.voz_indisponivel"
+# Saldo ou cota esgotada no provedor de voz (OpenAI e LiveKit Inference).
+CODIGOS_SEM_CREDITO = frozenset({"credit_balance_exhausted", "insufficient_quota", "inference_quota_exceeded"})
+# Tempo para o atributo chegar à tela antes de o agente sair da sala.
+AVISO_ANTES_DE_SAIR_S = 1.0
+
+
+class _FalhaDoProvedor(logging.Filter):
+    """Lê o código de erro do provedor de voz no log do LiveKit.
+
+    O APIError que derruba a sessão só diz "GPT-Live returned an error". O código (`credit_balance_exhausted`)
+    vai só para o log (`lk.pii.error`). O filtro não muda nem descarta nenhuma linha de log.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.sem_credito = False
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        erro = getattr(record, "lk.pii.error", None)
+        if isinstance(erro, dict) and CODIGOS_SEM_CREDITO & {str(erro.get("code")), str(erro.get("type"))}:
+            self.sem_credito = True
+        return True
+
+
+def _motivo_voz_indisponivel(falha: _FalhaDoProvedor, erro: Any) -> str:
+    texto = str(getattr(erro, "error", erro) or "").lower()
+    sem_credito = falha.sem_credito or any(palavra in texto for palavra in ("quota", "credit", "billing"))
+    return "sem_credito" if sem_credito else "erro"
+
+
+def _avisar_voz_indisponivel(ctx: agents.JobContext, session: AgentSession) -> None:
+    """Sessão de voz fechada por erro do modelo: publica o motivo na sala e o agente sai (não fica mudo lá)."""
+    falha = _FalhaDoProvedor()
+    logger_livekit = logging.getLogger("livekit.agents")
+    logger_livekit.addFilter(falha)
+
+    async def tirar_filtro() -> None:
+        logger_livekit.removeFilter(falha)
+
+    ctx.add_shutdown_callback(tirar_filtro)
+
+    def on_close(event) -> None:
+        if event.reason != CloseReason.ERROR:
+            return
+        motivo = _motivo_voz_indisponivel(falha, event.error)
+
+        async def avisar() -> None:
+            log.warning("voz indisponível (%s): room=%s", motivo, ctx.room.name)
+            try:
+                await ctx.room.local_participant.set_attributes({ATRIBUTO_VOZ_INDISPONIVEL: motivo})
+                await asyncio.sleep(AVISO_ANTES_DE_SAIR_S)
+            except Exception:  # noqa: BLE001  (sala já fechada: sai mesmo assim)
+                log.warning("não foi possível avisar a voz indisponível: room=%s", ctx.room.name)
+            finally:
+                ctx.shutdown(reason=f"voz indisponível: {motivo}")
+
+        asyncio.create_task(avisar())
+
+    session.on("close", on_close)
+
+
+async def _sessao_de_voz(ctx: agents.JobContext) -> AgentSession:
+    session = AgentSession(llm=await _modelo_voz(), user_away_timeout=None)
+    _avisar_voz_indisponivel(ctx, session)
+    return session
 
 
 # O GPT-Live recebe contexto novo por `append_thinking`, com teto de 500 tokens (~4 caracteres por token).
@@ -314,10 +383,7 @@ async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
     """
     idioma = "en" if metadata.get("idioma") == "en" else "pt-BR"
     instructions, greeting = prompts.tour_demo(idioma)
-    session = AgentSession(
-        llm=await _modelo_voz(),
-        user_away_timeout=None,
-    )
+    session = await _sessao_de_voz(ctx)
     await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
     _ouvir_falas(ctx, session, idioma, limite=MAX_FALA_TOUR)
 
@@ -344,10 +410,7 @@ async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
 async def demo_ao_vivo(ctx: agents.JobContext) -> None:
     """Sala do teste ao vivo (POST /livekit/token): conversa sem rota, sem ferramentas e sem sincronizar com o backend."""
     instructions, greeting = prompts.demo_ao_vivo()
-    session = AgentSession(
-        llm=await _modelo_voz(),
-        user_away_timeout=None,
-    )
+    session = await _sessao_de_voz(ctx)
     await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
     await ctx.wait_for_participant()
     await session.generate_reply(
@@ -387,10 +450,7 @@ async def voice_agent(ctx: agents.JobContext) -> None:
     instructions = f"{base_instructions}\n\nSITUAÇÃO ATUAL DA OPERAÇÃO:\n{state}"
     utterance = {"text": ""}
     agent = Agent(instructions=instructions, tools=_model_tools(role, session_id, utterance))
-    session = AgentSession(
-        llm=await _modelo_voz(),
-        user_away_timeout=None,
-    )
+    session = await _sessao_de_voz(ctx)
     await session.start(room=ctx.room, agent=agent)
 
     desliga = _DesligaNaDespedida(ctx, session, base, headers) if role == "recebedor" else None
