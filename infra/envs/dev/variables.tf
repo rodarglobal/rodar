@@ -127,14 +127,16 @@ variable "api_memory" {
   default = 1024
 }
 
+# 2 vCPU / 4 GB: com 0,5 vCPU os processos de conversa do LiveKit não ficavam prontos a tempo depois do
+# deploy (CPU em 100%, voz muda). Com 2 vCPU o worker mantém dois processos prontos.
 variable "voice_agent_cpu" {
   type    = number
-  default = 512
+  default = 2048
 }
 
 variable "voice_agent_memory" {
   type    = number
-  default = 1024
+  default = 4096
 }
 
 variable "log_retention_days" {

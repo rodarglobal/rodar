@@ -551,3 +551,19 @@ async def test_fechamento_normal_nao_avisa_nem_derruba_o_agente():
     assert ctx.desligado is None
     for callback in ctx.ao_desligar:
         await callback()
+
+
+def test_worker_espera_o_processo_de_conversa_ficar_pronto_e_consulta_cota_curta():
+    # 10 s (padrão do LiveKit) estourava depois do deploy e recriava processos sem parar.
+    assert va.server._initialize_process_timeout == va.settings.voz_init_processo_s == 60
+    assert va.settings.voz_consulta_cota_s == 2
+
+
+@respx.mock
+async def test_consulta_de_cota_lenta_nao_segura_a_voz(monkeypatch):
+    _credenciais(monkeypatch)
+    respx.get(GATEWAY_REALTIME).mock(side_effect=httpx.ReadTimeout("lento"))
+
+    modelo = await va._modelo_voz()
+
+    assert isinstance(modelo, va.inference.RealtimeModel)

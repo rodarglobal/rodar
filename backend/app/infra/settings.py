@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     # OpenAI, com a mesma `llm_api_key` (`gpt-realtime*` também serve). Modelo vazio (ou sem chave) desliga.
     livekit_reserva_modelo: str = "gpt-live-1"
     livekit_reserva_voz: str = "cedar"
+    # Consulta de cota do LiveKit Inference antes de cada sessão: curta, para a troca pela reserva não atrasar
+    # a voz. Sem resposta no prazo, segue no modelo principal.
+    voz_consulta_cota_s: float = Field(default=2, gt=0, le=10)
+    # Tempo para um processo de conversa do worker ficar pronto. O padrão do LiveKit (10 s) estourava logo
+    # depois do deploy, o processo era morto e recriado sem parar e a CPU ficava em 100%.
+    voz_init_processo_s: float = Field(default=60, gt=0, le=300)
     # Validade do token curto que o painel pede em POST /livekit/token (teste de voz ao vivo).
     livekit_token_validade_min: float = Field(default=60, gt=0, le=24 * 60)
     # Vocabulário da operação incluído nas instruções do modelo realtime.
