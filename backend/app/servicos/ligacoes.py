@@ -177,20 +177,25 @@ async def _fechar(c, ligacao_id: int) -> None:
         # O recebedor falou, mas o modelo de voz não chamou registrar_resposta_recebedor antes de desligar
         # (o GPT-Live às vezes só responde "vou avisar o motorista"). A resposta não se perde: doca e
         # previsão saem da transcrição pela regra da contingência, e o resumo é o que ele disse.
+        # Só vira "respondida" se houver resposta de fato: "alô, tchau" não é doca, previsão nem recusa.
         from ..dominio import contingencia
 
         doca, previsao, nao_recebe = contingencia.extrair_doca_previsao(dito)
-        await registrar_resposta(c, lig.sessao_id, previsao, doca, None, dito,
-                                 recebe_hoje=False if nao_recebe else None)
-        return
+        if doca or previsao or nao_recebe:
+            await registrar_resposta(c, lig.sessao_id, previsao, doca, None, dito,
+                                     recebe_hoje=False if nao_recebe else None)
+            return
     lig = _atualizar(LigacaoRecebedor, ligacao_id, status=StatusLigacao.NAO_ATENDIDA, encerrada_em=c.relogio.agora())
-    c.eventos.registrar(
-        TipoEvento.LIGACAO_NAO_ATENDIDA,
-        f"Recebedor não respondeu à ligação das {lig.iniciada_em:%H:%M} UTC para {lig.numero}. Tentativa registrada como prova.",
-        lig.rota_id, ligacao_id=ligacao_id, atendida=lig.atendida,
-    )
-    await sessoes.VozLiveKit(c).falar_motorista(
-        lig.rota_id, "O recebimento não atendeu. Deixei a tentativa registrada como prova pra estadia, e o CCO tá sabendo.")
+    if dito:
+        texto_cco = (f"Recebedor atendeu a ligação das {lig.iniciada_em:%H:%M} UTC para {lig.numero}, mas não deu doca, "
+                     "previsão nem recusa. Tentativa registrada como prova.")
+        texto_motorista = "O recebimento atendeu, mas não passou doca nem previsão. Deixei registrado, e o CCO tá sabendo."
+    else:
+        texto_cco = (f"Recebedor não respondeu à ligação das {lig.iniciada_em:%H:%M} UTC para {lig.numero}. "
+                     "Tentativa registrada como prova.")
+        texto_motorista = "O recebimento não atendeu. Deixei a tentativa registrada como prova pra estadia, e o CCO tá sabendo."
+    c.eventos.registrar(TipoEvento.LIGACAO_NAO_ATENDIDA, texto_cco, lig.rota_id, ligacao_id=ligacao_id, atendida=lig.atendida)
+    await sessoes.VozLiveKit(c).falar_motorista(lig.rota_id, texto_motorista)
     if lig.sessao_id:
         await sessoes.encerrar(c, lig.sessao_id)
 

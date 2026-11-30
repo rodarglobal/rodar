@@ -282,7 +282,8 @@ async def responder(c, sa: SessaoAgente, msgs_in: list[dict]) -> AsyncIterator[s
 
 
 def sessao_da_requisicao(sid: Optional[str]) -> Optional[SessaoAgente]:
+    """Só a sessão pedida. Sem id não há "sessão mais recente": uma chamada sem header não fala por outra sessão."""
+    if not sid or not str(sid).isdigit():
+        return None
     with sessao() as s:
-        if sid and str(sid).isdigit():
-            return s.get(SessaoAgente, int(sid))
-        return s.exec(select(SessaoAgente).where(SessaoAgente.status == "ativa").order_by(SessaoAgente.id.desc())).first()
+        return s.get(SessaoAgente, int(sid))

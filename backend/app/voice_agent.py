@@ -12,6 +12,7 @@ from livekit.agents.llm import ChatMessage
 from livekit.plugins import openai as openai_plugin  # plugins registram no import, na thread principal
 
 from .dominio import prompts
+from .infra import auth
 from .infra.settings import Settings
 from .servicos import ferramentas
 
@@ -22,7 +23,7 @@ server = agents.AgentServer()
 
 
 def _backend_headers(session_id: int) -> dict[str, str]:
-    return {"x-avisai-sessao": str(session_id)}
+    return {"x-avisai-sessao": str(session_id), "x-avisai-voz": auth.assinatura_voz(settings, session_id)}
 
 
 def _model_tools(role: str, session_id: int, utterance: dict[str, str]) -> list[Any]:
@@ -278,10 +279,11 @@ def _ouvir_falas(ctx: agents.JobContext, session: AgentSession, idioma: str = "p
         async def speak() -> None:
             ok, interrompida = False, False
             try:
+                if command["priority"] == "INTERRUPT":
+                    # Fora do lock: quem interrompe não espera a fala em curso terminar de tocar para cortá-la.
+                    await session.interrupt(force=True)
                 async with speech_lock:
-                    if command["priority"] == "INTERRUPT":
-                        await session.interrupt(force=True)
-                    elif session.current_speech is not None:
+                    if command["priority"] != "INTERRUPT" and session.current_speech is not None:
                         await session.current_speech.wait_for_playout()
                     fala = session.generate_reply(instructions=_instrucao_fala(command["text"], idioma), allow_interruptions=True)
                     await fala  # espera o áudio terminar de tocar na sala, não só a geração

@@ -3,6 +3,7 @@ import json
 
 from sqlmodel import select
 
+from app.infra import auth
 from app.infra.db import sessao
 from app.infra.models import ChamadoCCO, Estadia, EventoGeo, LigacaoRecebedor, Ocorrencia, TaskCCO
 from app.servicos import ligacoes
@@ -39,6 +40,11 @@ def sse(texto: str) -> tuple[list[str], bool]:
 
 async def _sessao(client) -> int:
     return (await client.post("/sessions", json={"rota_id": 1})).json()["id"]
+
+
+def _voz(container, sid: int) -> dict:
+    """Headers do worker: a sessão e a assinatura feita com o segredo comum."""
+    return {"X-Avisai-Sessao": str(sid), "X-Avisai-Voz": auth.assinatura_voz(container.settings, sid)}
 
 
 async def test_cheguei_na_portaria_vira_chegada_validada(client, fake_llm):
@@ -319,7 +325,7 @@ async def test_despedida_do_agente_fecha_a_ligacao_com_o_que_o_recebedor_disse(c
     await _sessao(client)
     lig = await ligacoes.ligar(container, 1, "cco_sem_resposta")
     sid_rec = obter(LigacaoRecebedor, lig.id).sessao_id
-    headers = {"X-Avisai-Sessao": str(sid_rec)}
+    headers = _voz(container, sid_rec)
     r = await client.post("/v1/voice/turn", json={"role": "user", "text": "A doca 4 libera em 40 minutos, até mais"}, headers=headers)
     assert r.status_code == 200
 
@@ -334,7 +340,33 @@ async def test_despedida_do_agente_fecha_a_ligacao_com_o_que_o_recebedor_disse(c
     assert (await client.post("/v1/voice/encerrar", headers=headers)).status_code == 404
 
 
-async def test_despedida_nao_encerra_a_sessao_do_motorista(client):
+async def test_despedida_nao_encerra_a_sessao_do_motorista(client, container):
     sid = await _sessao(client)
-    r = await client.post("/v1/voice/encerrar", headers={"X-Avisai-Sessao": str(sid)})
+    r = await client.post("/v1/voice/encerrar", headers=_voz(container, sid))
     assert r.status_code == 400
+
+
+async def test_alo_tchau_nao_vira_resposta_do_recebedor(client, fake_livekit, container):
+    await _sessao(client)
+    lig = await ligacoes.ligar(container, 1, "cco_sem_resposta")
+    sid_rec = obter(LigacaoRecebedor, lig.id).sessao_id
+    headers = _voz(container, sid_rec)
+    await client.post("/v1/voice/turn", json={"role": "user", "text": "Alô? Tchau."}, headers=headers)
+
+    assert (await client.post("/v1/voice/encerrar", headers=headers)).status_code == 200
+
+    lig = obter(LigacaoRecebedor, lig.id)
+    assert lig.status == "nao_atendida" and lig.doca is None and lig.previsao is None
+    assert lig.resposta_resumo is None and lig.encerrada_em is not None
+    assert "ligacao_nao_atendida" in [e.tipo for e in eventos()]
+    assert "resposta_recebedor" not in [e.tipo for e in eventos()]
+    assert any("não passou doca nem previsão" in fala for fala in fake_livekit.falas())
+
+
+async def test_gateway_de_voz_exige_assinatura_e_nao_cai_na_sessao_mais_recente(client, container):
+    sid = await _sessao(client)
+    for headers in ({}, {"X-Avisai-Sessao": str(sid)}, {"X-Avisai-Sessao": str(sid), "X-Avisai-Voz": "0" * 64},
+                    {"X-Avisai-Sessao": str(sid), "X-Avisai-Voz": auth.assinatura_voz(container.settings, sid + 1)}):
+        assert (await client.get("/v1/voice/context", headers=headers)).status_code == 401, headers
+        assert (await client.post("/v1/voice/turn", json={"role": "user", "text": "oi"}, headers=headers)).status_code == 401
+    assert (await client.get("/v1/voice/context", headers=_voz(container, sid))).status_code == 200

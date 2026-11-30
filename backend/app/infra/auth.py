@@ -4,6 +4,8 @@ O login continua simulado (perfis do seed, sem senha), mas o token é real:
 assinado, com papel e validade. Com AUTH_OBRIGATORIA=true, as ações da central
 exigem papel "cco".
 """
+import hashlib
+import hmac
 import logging
 import secrets
 import time
@@ -32,6 +34,15 @@ def _segredo(s: Settings) -> str:
         _segredo_efemero = secrets.token_urlsafe(32)
         log.warning("AUTH_SEGREDO vazio: tokens assinados com segredo temporário (perdem validade ao reiniciar)")
     return _segredo_efemero
+
+
+def assinatura_voz(s: Settings, sessao_id: int) -> str:
+    """Prova que a chamada ao gateway de voz vem do worker: HMAC do AUTH_SEGREDO (comum ao api e ao worker)."""
+    return hmac.new(_segredo(s).encode(), f"voz:{int(sessao_id)}".encode(), hashlib.sha256).hexdigest()
+
+
+def voz_valida(s: Settings, sessao_id: int, assinatura: Optional[str]) -> bool:
+    return bool(assinatura) and hmac.compare_digest(assinatura_voz(s, sessao_id), assinatura)
 
 
 def emitir(s: Settings, perfil: dict, agora: Optional[float] = None) -> str:

@@ -10,8 +10,12 @@ from app.infra.settings import Settings
 from app.servicos import ferramentas
 
 
-def test_backend_headers_leva_a_sessao():
-    assert va._backend_headers(42) == {"x-avisai-sessao": "42"}
+def test_backend_headers_leva_a_sessao_e_a_assinatura_do_segredo_comum():
+    from app.infra import auth
+    headers = va._backend_headers(42)
+    assert headers["x-avisai-sessao"] == "42"
+    assert auth.voz_valida(va.settings, 42, headers["x-avisai-voz"])
+    assert not auth.voz_valida(va.settings, 43, headers["x-avisai-voz"])
 
 
 def test_metadata_com_json_valido():
@@ -421,3 +425,54 @@ async def test_backend_fora_do_ar_na_despedida_apaga_a_sala(monkeypatch):
     await desliga.encerrando
 
     assert desliga.ctx.sala_apagada
+
+
+async def test_interrupt_corta_a_fala_em_curso_sem_esperar_o_lock():
+    import asyncio
+
+    class _FalaLonga:
+        interrupted = False
+
+        def __init__(self):
+            self.solta = asyncio.Event()
+
+        def __await__(self):
+            async def tocar():
+                await self.solta.wait()
+                return self
+            return tocar().__await__()
+
+    class _SessaoLonga(_Sessao):
+        def __init__(self):
+            super().__init__()
+            self.interrupcoes = 0
+            self.primeira = _FalaLonga()
+
+        async def interrupt(self, force=False):
+            self.interrupcoes += 1
+            self.primeira.interrupted = True
+            self.primeira.solta.set()
+
+        def generate_reply(self, **_kwargs):
+            if not self.falas:
+                self.falas.append(self.primeira)
+                return self.primeira
+            return super().generate_reply(**_kwargs)
+
+    sessao = _SessaoLonga()
+    ctx = _Ctx()
+    va._ouvir_falas(ctx, sessao, limite=va.MAX_FALA_TOUR)
+    on_data = ctx.room.handlers["data_received"]
+    on_data(_Pacote(json.dumps({"action": "speak", "text": "Fala longa", "id": "f1"}).encode(), participant=_Visitante()))
+    for _ in range(5):
+        await asyncio.sleep(0)
+    assert len(sessao.falas) == 1 and sessao.interrupcoes == 0  # a primeira fala segura o lock tocando
+
+    on_data(_Pacote(json.dumps({"action": "speak", "text": "Urgente", "priority": "INTERRUPT", "id": "f2"}).encode(),
+                    participant=_Visitante()))
+    for _ in range(10):
+        await asyncio.sleep(0)
+
+    # Dentro do lock, o INTERRUPT esperaria a fala longa acabar sozinha e nunca a cortaria.
+    assert sessao.interrupcoes == 1 and sessao.primeira.interrupted
+    assert len(sessao.falas) == 2 and sessao.falas[1].tocada
