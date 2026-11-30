@@ -1,17 +1,21 @@
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useId, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type RealCallError, requestRealCall } from '../api/realCall';
+import { type RealCallError, realCallAvailable, requestRealCall, subscribeRealCallAvailability } from '../api/realCall';
 import { formatMobileInput } from '../model';
 
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'ringing'; masked: string } | { kind: 'error'; error: RealCallError };
 
-/** Cartão da Demo: o agente de voz liga de verdade para o celular de quem está vendo, como se fosse o recebedor. */
+/**
+ * Cartão da Demo: o agente de voz liga de verdade para o celular de quem está vendo, como se fosse o recebedor.
+ * Some quando o servidor responde 503 em `POST /demo/ligar` (ligação não configurada) ou não há backend.
+ */
 export function RealCallCard({ onCallStarted }: { onCallStarted?: (routeId: number, maskedPhone: string) => void }) {
   const { t } = useTranslation();
   const id = useId();
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<State>({ kind: 'idle' });
+  const available = useSyncExternalStore(subscribeRealCallAvailability, realCallAvailable, realCallAvailable);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -21,6 +25,8 @@ export function RealCallCard({ onCallStarted }: { onCallStarted?: (routeId: numb
     setState(result.ok ? { kind: 'ringing', masked: result.masked } : { kind: 'error', error: result.error });
     if (result.ok) onCallStarted?.(result.routeId, result.masked);
   };
+
+  if (!available) return null;
 
   return (
     <form className="rc-real" onSubmit={(event) => void submit(event)} aria-labelledby={`${id}-title`}>

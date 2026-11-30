@@ -181,7 +181,7 @@ A descarga, confirmada por voz ou pelo CCO, encerra o contador. Em `/dashboard/m
   <tr>
     <td><img src="docs/assets/readme/trip.jpg" alt="Motorista e viagem" /><br /><sub><b>Motorista e viagem</b> · <code>/dashboard/trips/:id</code></sub></td>
     <td><img src="docs/assets/readme/metrics.jpg" alt="Análises" /><br /><sub><b>Análises</b> · <code>/dashboard/metrics</code></sub></td>
-    <td valign="top"><sub><b>Operador</b> · <code>/dashboard/operator</code>: atende o fallback de chamada do agente via Agora RTC.<br /><br /><code>/</code> e os endereços antigos (<code>/metrics</code>, <code>/trips/:id</code>…) redirecionam para o equivalente em <code>/dashboard</code>. <code>/dashboard/receivers</code> e <code>/dashboard/calls</code> abrem as abas das Análises.</sub></td>
+    <td valign="top"><sub><b>Operador</b> · <code>/dashboard/operator</code>: atende o fallback de chamada do agente pela sala LiveKit (RTC no navegador).<br /><br /><code>/</code> e os endereços antigos (<code>/metrics</code>, <code>/trips/:id</code>…) redirecionam para o equivalente em <code>/dashboard</code>. <code>/dashboard/receivers</code> e <code>/dashboard/calls</code> abrem as abas das Análises.</sub></td>
   </tr>
 </table>
 
@@ -278,7 +278,7 @@ docker compose exec -T api python -m app.seed
 
 O seed cria dois operadores CCO e quatro motoristas de demonstração, e reexecutá-lo preserva os registros existentes. `GET /usuarios?role=cco` lista os perfis do login; `?role=driver`, os do celular.
 
-**Alertas e voz do agente.** Cada fala do motorista gera `alerta_motorista` no stream, com tipo, resumo, transcrição e prioridade. **Enviar mensagem ao motorista** persiste a mensagem e pede que o agente a fale (`enviada`, `falada`, `respondida` ou `offline`). Sem sessão de voz, o backend inicia a cascata `ligar(operador, motivo)`: primeiro Twilio PSTN, depois Agora RTC em `/dashboard/operator`, e escalada crítica após 30 s. As credenciais ficam só no backend, nunca em `VITE_*` nem no repositório.
+**Alertas e voz do agente.** Cada fala do motorista gera `alerta_motorista` no stream, com tipo, resumo, transcrição e prioridade. **Enviar mensagem ao motorista** persiste a mensagem e pede que o agente a fale (`enviada`, `falada`, `respondida` ou `offline`). Sem sessão de voz, o backend inicia a cascata `ligar(operador, motivo)`: primeiro Twilio PSTN, depois LiveKit RTC em `/dashboard/operator`, e escalada crítica após 30 s. As credenciais ficam só no backend, nunca em `VITE_*` nem no repositório.
 
 Mais detalhes: [matriz de integração](docs/INTEGRACAO-BACKEND.md), [modelo mobile](docs/CONTRATO-MOBILE.md) e [exemplo de cliente TypeScript](docs/examples/mobile-client.ts).
 </details>
@@ -310,7 +310,7 @@ No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, n
 - **Caminhos:** cinco snapshots OSRM/OpenStreetMap versionados (obtidos em 22/11/2026). Não há consulta de tráfego.
 - **Tempo:** cada segundo real avança um minuto da operação, a partir das 08:00. Pausar congela o relógio.
 - **Eventos e Tasks:** aproximação, chegada, avisos, resposta do operador, escalada, ocorrência e descarga são gerados localmente.
-- **Ligações:** resultado e transcrição são texto simulado, sem áudio, SIP ou chamada telefônica.
+- **Ligações:** na Demo local, resultado e transcrição são texto simulado, sem áudio, SIP ou chamada telefônica. Com o backend configurado, a ligação real é uma opção por ação do visitante: o cartão **Receba a ligação do agente** e a etapa de ligação do tour com voz pedem `POST /demo/ligar`, e o agente LiveKit liga pelo trunk SIP do backend. Sem ligação configurada no servidor (503) ou sem backend, o cartão não aparece.
 - **App do motorista:** o tour e os comandos sugeridos são simulados; o teste opcional de voz por LiveKit usa uma sala e um agente externos quando configurados.
 - **Histórico:** 63 entregas fictícias (nove por dia em sete dias), com seed 42. Os indicadores não representam desempenho real.
 - **Dossiê:** carga, notas fiscais e mensagens são fictícias.
