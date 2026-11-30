@@ -6,6 +6,7 @@ import {
   HomeContact,
   HomeExperience,
   HomeFaq,
+  HomeField,
   HomeFooter,
   HomeHero,
   HomeHowItWorks,
@@ -38,6 +39,7 @@ export function HomePage() {
         <HomeExperience ready={phase !== 'loading'} reducedMotion={reducedMotion} />
         <HomeStart />
         <HomeCalculator />
+        <HomeField />
         <HomeHowItWorks reducedMotion={reducedMotion} />
         <HomePlatform />
         <HomeAudience />

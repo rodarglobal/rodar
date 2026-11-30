@@ -4,7 +4,7 @@ export { HomeExperience } from './components/HomeExperience';
 export { HomeNav } from './components/HomeNav';
 export { HomePlatform } from './components/HomePlatform';
 export { HomeHowItWorks } from './components/HomeHowItWorks';
-export { HomeVoice, HomeAudience, HomeStart, HomeSources } from './components/HomeSections';
+export { HomeVoice, HomeAudience, HomeStart, HomeSources, HomeField } from './components/HomeSections';
 export { HomeCalculator } from './components/HomeCalculator';
 export { HomeFaq } from './components/HomeFaq';
 export { HomeContact } from './components/HomeContact';

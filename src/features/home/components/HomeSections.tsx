@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { HOME_SOURCES, HOME_SOURCE_GROUPS } from '../model';
+import { LANDING_EXAMPLE } from '../../../lib/config';
+import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_GROUPS, fieldReportStay } from '../model';
 
 /** Citação do princípio de produto, em faixa escura com recortes. */
 export function HomeVoice() {
@@ -94,6 +95,43 @@ export function HomeSources() {
             </ul>
           </div>
         ))}
+      </div>
+    </section>
+  );
+}
+
+/** O que ouvimos em campo: relatos de quem recebe carga, com os limites ditos na própria seção. */
+export function HomeField() {
+  const { t, i18n } = useTranslation();
+  const money = new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  return (
+    <section id="campo" className="home-light home-sources home-field" aria-labelledby="home-field-title">
+      <div>
+        <p className="home-light-eyebrow home-align-left">{t('home.field.eyebrow')}</p>
+        <h2 id="home-field-title">{t('home.field.title')}</h2>
+        <p>{t('home.field.subtitle')}</p>
+        <p className="home-sources-note">{t('home.field.note')}</p>
+      </div>
+      <div className="home-sources-group">
+        <ul>
+          {HOME_FIELD_REPORTS.map((report) => (
+            <li key={report.key}>
+              <strong>{t(`home.field.items.${report.key}.fact`)}</strong>
+              <p>{t(`home.field.items.${report.key}.detail`)}</p>
+              <p>{t('home.field.stay', { tons: LANDING_EXAMPLE.capacityTons, value: money.format(fieldReportStay(report.waitHours)) })}</p>
+              <span className="home-field-place">{t(`home.field.items.${report.key}.place`)}</span>
+            </li>
+          ))}
+          <li>
+            <strong>{t('home.field.verdict.fact')}</strong>
+            <p>{t('home.field.verdict.detail')}</p>
+          </li>
+        </ul>
+        <a href={HOME_FIELD_EVIDENCE_URL} target="_blank" rel="noopener noreferrer">
+          {t('home.field.link')}
+          <span className="home-sr-only"> ({t('home.sources.openLabel')})</span>
+          <span aria-hidden="true"> ↗</span>
+        </a>
       </div>
     </section>
   );

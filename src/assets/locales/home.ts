@@ -172,6 +172,30 @@ export const homePt = {
     sent: 'Demonstração: a análise não é enviada e nenhum dado sai do navegador.',
     rule: 'Regra: {{rate}} × tonelada × hora além de {{hours}}h (Lei 11.442) · {{days}} dias úteis. Estimativa, não consultoria jurídica.',
   },
+  field: {
+    eyebrow: 'Em campo',
+    title: 'O que ouvimos de quem recebe carga',
+    subtitle: 'Em novembro de 2026, conversamos com pessoas de dois recebedores de alimentos no interior de São Paulo. Não citamos as empresas, porque os relatos as atingem diretamente.',
+    note: 'São relatos, não medições: ninguém cronometrou as esperas e os prazos são os piores casos contados. Ainda não há piloto.',
+    stay: 'Para uma carreta de {{tons}} t, isso dá {{value}} de estadia pela regra da lei.',
+    items: {
+      sorocaba: {
+        fact: 'Até 2 dias para descarregar.',
+        detail: 'Num supermercado, caminhões de uma grande fabricante de alimentos esperam até dois dias quando a carga não é prioridade.',
+        place: 'Sorocaba (SP) · supermercado · relato de 2 pessoas',
+      },
+      itu: {
+        fact: 'Até 10 dias de espera.',
+        detail: 'Numa empresa de recebimento e distribuição de alimentos, caminhões podem ficar até dez dias aguardando a descarga.',
+        place: 'Itu (SP) · recebimento e distribuição de alimentos',
+      },
+    },
+    verdict: {
+      fact: 'A causa é a falta de aviso.',
+      detail: 'Nos dois lugares, todos disseram que o projeto é viável e faz sentido: a espera longa vem da falta de planejamento antecipado da chegada, e é isso que o aviso da RODAR ao recebedor resolve.',
+    },
+    link: 'Ver o registro das conversas',
+  },
   start: {
     titleA: 'Resolva uma rota hoje.',
     titleB: 'Cresça no seu ritmo.',
@@ -184,7 +208,7 @@ export const homePt = {
   sources: {
     eyebrow: 'Fontes',
     title: 'De onde vêm os números',
-    subtitle: 'Cada número desta página tem fonte pública. Conferimos todas em 28/11/2026, e os links abrem o documento original.',
+    subtitle: 'Cada número desta página tem fonte pública, menos os relatos de campo, que têm registro próprio. Conferimos todas em 28/11/2026, e os links abrem o documento original.',
     groups: { page: 'Usados nesta página', deeper: 'Para ir mais fundo' },
     openLabel: 'abre em nova aba',
     note: 'A leitura das fontes é nossa e não é orientação jurídica.',
@@ -455,6 +479,30 @@ export const homeEn: typeof homePt = {
     sent: 'Demo: the analysis is not sent and no data leaves the browser.',
     rule: 'Rule: {{rate}} × ton × hour beyond {{hours}}h (Brazilian Law 11.442) · {{days}} working days. Estimate, not legal advice.',
   },
+  field: {
+    eyebrow: 'In the field',
+    title: 'What we heard from people who receive freight',
+    subtitle: 'In November 2026 we talked to people at two food receivers in inland São Paulo state. We do not name the companies, because the reports affect them directly.',
+    note: 'These are reports, not measurements: nobody timed the waits and the durations are the worst cases told. There is no pilot yet.',
+    stay: 'For a {{tons}} t trailer, that is {{value}} in detention under the law.',
+    items: {
+      sorocaba: {
+        fact: 'Up to 2 days to unload.',
+        detail: 'At a supermarket, trucks from a large food manufacturer wait up to two days when the load is not a priority.',
+        place: 'Sorocaba (SP) · supermarket · told by 2 people',
+      },
+      itu: {
+        fact: 'Up to 10 days of waiting.',
+        detail: 'At a food receiving and distribution company, trucks can wait up to ten days to unload.',
+        place: 'Itu (SP) · food receiving and distribution',
+      },
+    },
+    verdict: {
+      fact: 'The cause is the missing notice.',
+      detail: 'In both places, everyone said the project is viable and makes sense: the long wait comes from not planning the arrival ahead, and that is what RODAR’s notice to the receiver fixes.',
+    },
+    link: 'See the record of the conversations (in Portuguese)',
+  },
   start: {
     titleA: 'Fix one route today.',
     titleB: 'Grow at your own pace.',
@@ -467,7 +515,7 @@ export const homeEn: typeof homePt = {
   sources: {
     eyebrow: 'Sources',
     title: 'Where the numbers come from',
-    subtitle: 'Every number on this page has a public source. We checked all of them on November 28, 2026, and the links open the original document, in Portuguese.',
+    subtitle: 'Every number on this page has a public source, except the field reports, which have their own record. We checked all of them on November 28, 2026, and the links open the original document, in Portuguese.',
     groups: { page: 'Used on this page', deeper: 'To go deeper' },
     openLabel: 'opens in a new tab',
     note: 'The reading of the sources is ours and is not legal advice.',

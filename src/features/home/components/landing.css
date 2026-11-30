@@ -446,3 +446,7 @@ html:has(.home-page) { scroll-padding-top: 96px; }
 .home-voice { background-image: none; }
 .home-how { padding-bottom: 0; }
 .home-how-intro { padding-top: 0; }
+
+/* Em campo: relatos de recebedores, no mesmo desenho das Fontes. */
+.home-field .home-field-place { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-paper-600); }
+.home-field .home-sources-group > a { display: inline-block; margin-top: 20px; }

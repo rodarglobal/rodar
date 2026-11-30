@@ -138,3 +138,18 @@ export const HOME_SOURCES = [
 
 export type HomeSourceGroup = (typeof HOME_SOURCES)[number]['group'];
 export const HOME_SOURCE_GROUPS: readonly HomeSourceGroup[] = ['page', 'deeper'];
+
+/**
+ * Relatos de campo (conversas informais, sem medição), registrados em `evidence/validacao-campo.md`.
+ * `waitHours` é o pior caso relatado; a estadia sai da mesma regra da Demo (`stayValue`), com a carga do exemplo da home.
+ * Os textos ficam em `home.field.items.<key>` (pt-BR e en). As empresas não são citadas.
+ */
+export const HOME_FIELD_REPORTS = [
+  { key: 'sorocaba', waitHours: 48 },
+  { key: 'itu', waitHours: 240 },
+] as const;
+
+export const HOME_FIELD_EVIDENCE_URL = 'https://github.com/rodarglobal/rodar-web/blob/main/evidence/validacao-campo.md';
+
+/** Estadia de um relato de campo, para a carga do exemplo da home. */
+export const fieldReportStay = (waitHours: number) => stayValue(waitHours * 60, LANDING_EXAMPLE.capacityTons);
