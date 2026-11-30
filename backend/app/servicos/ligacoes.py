@@ -1,6 +1,8 @@
 """Peça 7: ligação ao recebedor. Estratégias (porta Discador): RTC = plano B, SIP = plano A."""
 import asyncio
 import logging
+import secrets
+import time
 from typing import Optional
 
 from ..dominio import prompts
@@ -89,6 +91,8 @@ async def ligar(c, rota_id: int, motivo: str, task_id: Optional[int] = None, det
         s.commit()
         s.refresh(lig)
         lig.canal = sessoes.canal_recebedor(lig.id)
+        if numero:
+            nova_chave_demo(lig.id)
         sa = SessaoAgente(rota_id=rota_id, papel=Papel.RECEBEDOR, ligacao_id=lig.id, canal=lig.canal,
                           llm_mode="custom", criada_em=c.relogio.agora())
         s.add(sa)
@@ -177,6 +181,7 @@ async def _fechar(c, ligacao_id: int) -> None:
     with sessao() as s:
         lig = s.get(LigacaoRecebedor, ligacao_id)
     if lig.status != StatusLigacao.EM_ANDAMENTO:
+        esquecer_fala_demo(ligacao_id)
         return
     dito = transcricao_recebedor(ligacao_id).strip()
     if dito and lig.sessao_id:
@@ -222,20 +227,44 @@ def _frase_motorista(previsao: Optional[str], doca: Optional[str], motivo: Optio
     return texto
 
 
-# Fala de quem atende a ligação da Demo pública: fica só na memória do processo, enquanto a ligação dura, para
-# a regra achar doca e previsão. Nunca vai para o banco, para evento nem para o stream.
-_falas_demo: dict[int, list[str]] = {}
+# Fala de quem atende a ligação da Demo pública: fica só na memória do processo, por no máximo
+# `VIDA_FALA_DEMO_S`, para a regra achar doca e previsão. Nunca vai para o banco nem para evento gravado.
+# Quem pediu a ligação vê as próprias palavras na tela por um canal do stream que não é gravado e só é
+# entregue a quem apresenta a chave devolvida por POST /demo/ligar (`CANAL_FALA_DEMO`, api/cco.py).
+CANAL_FALA_DEMO = "fala_demo"
+VIDA_FALA_DEMO_S = 600
 _MAX_LIGACOES_DEMO_EM_MEMORIA = 32
+_falas_demo: dict[int, tuple[float, list[str]]] = {}
+_chaves_demo: dict[int, tuple[float, str]] = {}
+
+
+def _podar(guardado: dict, mantem: Optional[int] = None) -> None:
+    agora = time.monotonic()
+    for chave in [k for k, (criado, _) in guardado.items() if agora - criado > VIDA_FALA_DEMO_S and k != mantem]:
+        guardado.pop(chave, None)
+    while len(guardado) >= _MAX_LIGACOES_DEMO_EM_MEMORIA and mantem not in guardado:
+        guardado.pop(next(iter(guardado)))
 
 
 def lembrar_fala_demo(ligacao_id: int, texto: str) -> None:
-    while len(_falas_demo) >= _MAX_LIGACOES_DEMO_EM_MEMORIA and ligacao_id not in _falas_demo:
-        _falas_demo.pop(next(iter(_falas_demo)))
-    _falas_demo.setdefault(ligacao_id, []).append(texto[:500])
+    _podar(_falas_demo, ligacao_id)
+    _falas_demo.setdefault(ligacao_id, (time.monotonic(), []))[1].append(texto[:500])
 
 
 def esquecer_fala_demo(ligacao_id: Optional[int]) -> None:
     _falas_demo.pop(ligacao_id, None)
+
+
+def nova_chave_demo(ligacao_id: int) -> str:
+    """Segredo de uma ligação da demo: quem o apresenta no stream recebe a fala de quem atendeu, ao vivo."""
+    _podar(_chaves_demo, ligacao_id)
+    _chaves_demo[ligacao_id] = (time.monotonic(), secrets.token_urlsafe(18))
+    return _chaves_demo[ligacao_id][1]
+
+
+def chave_demo(ligacao_id: Optional[int]) -> Optional[str]:
+    guardada = _chaves_demo.get(ligacao_id)
+    return guardada[1] if guardada and time.monotonic() - guardada[0] <= VIDA_FALA_DEMO_S else None
 
 
 def da_demo_publica(ligacao_id: Optional[int]) -> bool:
@@ -264,7 +293,7 @@ def transcricao_recebedor(ligacao_id: Optional[int]) -> str:
     if not ligacao_id:
         return ""
     if ligacao_id in _falas_demo:
-        return " ".join(_falas_demo[ligacao_id])
+        return " ".join(_falas_demo[ligacao_id][1])
     with sessao() as s:
         lig = s.get(LigacaoRecebedor, ligacao_id)
     if not lig or not lig.transcricao:

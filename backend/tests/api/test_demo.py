@@ -1,4 +1,6 @@
 """Demo pública: o visitante recebe a ligação do agente ao recebedor no próprio celular."""
+import json
+
 import pytest
 from sqlmodel import select
 
@@ -234,8 +236,8 @@ async def test_ligacao_da_demo_se_apresenta_e_nao_grava_a_fala_de_quem_atende(cl
     gravado = " ".join([e.mensagem for e in eventos] + [linha["texto"] for linha in lig.transcricao]
                        + [lig.resposta_resumo or ""])
     assert "João" not in gravado and "Pereira" not in gravado
-    falas = [e.mensagem for e in eventos if e.tipo == TipoEvento.FALA_RECEBEDOR]
-    assert falas == [conversa.FALA_DEMO_OMITIDA]
+    falas = [e for e in eventos if e.tipo == TipoEvento.FALA_RECEBEDOR]
+    assert [e.mensagem for e in falas] == [conversa.FALA_DEMO_OMITIDA] and falas[0].dados["omitida"] is True
     # A doca e o horário continuam saindo da fala, que ficou só na memória enquanto a ligação durava.
     assert lig.atendida and lig.doca == "4" and lig.previsao and "doca 4" in lig.resposta_resumo
     assert lig.id not in ligacoes._falas_demo
@@ -286,3 +288,57 @@ async def test_ligacao_da_demo_que_cai_na_despedida_tambem_nao_grava_a_fala(clie
     assert "João" not in gravado and "Pereira" not in gravado
     assert lig.status == "respondida" and lig.doca == "4" and "doca 4" in lig.resposta_resumo
     assert lig.id not in ligacoes._falas_demo
+
+
+async def test_so_quem_pediu_a_ligacao_recebe_a_fala_ao_vivo_e_ela_nao_e_gravada(client, demo, container):
+    """A tela de quem pediu a ligação mostra o que foi dito ao telefone; ninguém mais lê, e nada fica no banco."""
+    from app.api import cco
+    from app.infra.models import Evento, SessaoAgente
+    from app.servicos import conversa, ligacoes
+
+    r = await client.post("/demo/ligar", json=PEDIDO)
+    chave = r.json()["chave"]
+    assert r.status_code == 200 and len(chave) >= 20
+    with sessao() as s:
+        lig = s.get(LigacaoRecebedor, r.json()["ligacao_id"])
+        sa = s.get(SessaoAgente, lig.sessao_id)
+
+    assinatura = container.eventos.assinar(lig.rota_id)
+    conversa.registrar_turno(container, sa, "user", "Pode mandar na doca 4")
+    conversa.registrar_turno(container, sa, "user", "às 15h")
+    publicados = []
+    while not assinatura.fila.empty():
+        publicados.append(assinatura.fila.get_nowait())
+    container.eventos.cancelar(assinatura)
+    ao_vivo = [json.loads(msg) for canal, msg in publicados if canal == ligacoes.CANAL_FALA_DEMO]
+    assert [d["texto"] for d in ao_vivo] == ["Pode mandar na doca 4", "às 15h"] and ao_vivo[0]["chave"] == chave
+    # A marca gravada de que alguém respondeu entra uma vez só, sem as palavras.
+    gravados = [json.loads(msg) for canal, msg in publicados if canal == "evento"]
+    assert [e["mensagem"] for e in gravados] == [conversa.FALA_DEMO_OMITIDA]
+    with sessao() as s:
+        tudo = " ".join(e.mensagem for e in s.exec(select(Evento)).all())
+        tudo += " ".join(linha["texto"] for linha in s.get(LigacaoRecebedor, lig.id).transcricao)
+    assert "doca 4" not in tudo and "15h" not in tudo
+
+    # O stream só entrega o canal a quem apresenta a chave da ligação, e nunca devolve a chave.
+    class _Pedido:
+        async def is_disconnected(self):
+            return False
+
+    async def primeiro_da_demo(chave_do_pedido):
+        resposta = await cco.stream(_Pedido(), rota_id=lig.rota_id, chave=chave_do_pedido, ct=container)
+        gerador = resposta.body_iterator
+        await gerador.__anext__()  # snapshot
+        conversa.registrar_turno(container, sa, "user", "pode vir")
+        container.eventos.publicar("fim", {"rota_id": lig.rota_id}, lig.rota_id)
+        vistos = []
+        async for pedaco in gerador:
+            vistos.append(pedaco)
+            if pedaco.startswith("event: fim"):
+                break
+        await gerador.aclose()
+        return [p for p in vistos if p.startswith(f"event: {ligacoes.CANAL_FALA_DEMO}")]
+
+    assert await primeiro_da_demo(None) == [] and await primeiro_da_demo("chave-errada") == []
+    com_chave = await primeiro_da_demo(chave)
+    assert len(com_chave) == 1 and "pode vir" in com_chave[0] and chave not in com_chave[0]

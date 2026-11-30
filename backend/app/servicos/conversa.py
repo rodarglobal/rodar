@@ -115,21 +115,37 @@ def _transcrever(sa: SessaoAgente, quem: str, texto: str) -> None:
         s.commit()
 
 
-FALA_DEMO_OMITIDA = "Resposta ouvida. A fala de quem atende não é gravada na demo pública."
+FALA_DEMO_OMITIDA = "(fala de quem atende não é gravada na demo pública)"
+
+
+def _fala_da_demo(c, sa: SessaoAgente, texto: str) -> None:
+    """Fala de quem atendeu a ligação da Demo pública: memória (para extrair doca e previsão), canal ao vivo
+    com chave (para a tela de quem pediu) e, só na primeira fala, a marca gravada de que alguém respondeu."""
+    ligacoes.lembrar_fala_demo(sa.ligacao_id, texto)
+    c.eventos.publicar(ligacoes.CANAL_FALA_DEMO, {
+        "rota_id": sa.rota_id, "ligacao_id": sa.ligacao_id, "texto": texto, "chave": ligacoes.chave_demo(sa.ligacao_id),
+    }, sa.rota_id)
+    with sessao() as s:
+        linhas = s.get(LigacaoRecebedor, sa.ligacao_id).transcricao or []
+    if any(linha.get("quem") == "recebedor" for linha in linhas):
+        return
+    c.eventos.registrar(TipoEvento.FALA_RECEBEDOR, FALA_DEMO_OMITIDA, sa.rota_id, sessao_id=sa.id, omitida=True)
+    _transcrever(sa, "recebedor", FALA_DEMO_OMITIDA)
 
 
 def registrar_turno(c, sa: SessaoAgente, papel: str, texto: str) -> None:
     """Registra falas do modelo realtime com os mesmos eventos do gateway de conversa.
 
     Na ligação da Demo pública quem atende é o visitante (ou alguém cujo número foi digitado por engano):
-    o que ele diz não entra em evento, transcrição nem stream; fica só a marca de que respondeu.
+    o que ele diz não é gravado em evento nem em transcrição. Fica uma marca única de que respondeu, e as
+    palavras vão ao vivo, sem gravar, só para quem pediu a ligação (`_fala_da_demo`).
     """
     texto = texto.strip()
     if not texto:
         return
     if papel == "user" and sa.papel == Papel.RECEBEDOR and ligacoes.da_demo_publica(sa.ligacao_id):
-        ligacoes.lembrar_fala_demo(sa.ligacao_id, texto)
-        texto = FALA_DEMO_OMITIDA
+        _fala_da_demo(c, sa, texto)
+        return
     if papel == "user":
         if sa.papel == Papel.RECEBEDOR:
             c.eventos.registrar(TipoEvento.FALA_RECEBEDOR, texto, sa.rota_id, sessao_id=sa.id)

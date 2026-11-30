@@ -166,4 +166,6 @@ async def ligar_demo(body: PedidoLigacaoDemo, request: Request, ct=Depends(c)):
         raise erro_http(e) from None
     if lig.sessao_id:
         ct.em_segundo_plano(f"demo-ligacao-{lig.id}", _encerrar_depois(ct, lig.sessao_id, s.demo_ligacao_max_s))
-    return {"ligacao_id": lig.id, "rota_id": lig.rota_id, "status": lig.status, "numero": lig.numero}
+    # `chave`: só quem pediu a ligação recebe, pelo stream, o que foi dito ao telefone (ver api/cco.py).
+    return {"ligacao_id": lig.id, "rota_id": lig.rota_id, "status": lig.status, "numero": lig.numero,
+            "chave": ligacoes.chave_demo(lig.id)}
