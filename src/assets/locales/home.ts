@@ -297,7 +297,7 @@ export const homePt = {
   footer: {
     ctaTitle: 'A estrada do futuro começa hoje.',
     cta: 'Assuma o controle da sua frota',
-    about: 'Projeto do Hack Brasil 2026, trilha Logística & automação. Começou como AvisAI no hackathon UNMUTE by Agora, em novembro de 2026.',
+    about: 'Projeto do Hack Brasil 2026, trilha Logística & automação.',
     columns: {
       tech: { title: 'Tecnologia', app: 'App do motorista', cco: 'Painel do CCO', calculator: 'Calculadora de estadia' },
       company: { title: 'Empresa', how: 'Como funciona', faq: 'Perguntas', contact: 'Contato' },
@@ -607,7 +607,7 @@ export const homeEn: typeof homePt = {
   footer: {
     ctaTitle: 'The road of the future starts today.',
     cta: 'Take control of your fleet',
-    about: 'Hack Brasil 2026 project, Logistics & automation track. It started as AvisAI at the UNMUTE by Agora hackathon, in November 2026.',
+    about: 'Hack Brasil 2026 project, Logistics & automation track.',
     columns: {
       tech: { title: 'Technology', app: 'Driver app', cco: 'Control center dashboard', calculator: 'Detention calculator' },
       company: { title: 'Company', how: 'How it works', faq: 'Questions', contact: 'Contact' },
