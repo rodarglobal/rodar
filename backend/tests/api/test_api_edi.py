@@ -108,6 +108,52 @@ async def test_duas_geracoes_seguidas_avancam_e_persistem_a_sequencia_1_e_2(clie
     assert intercambio_2[-3:] == "002"
 
 
+async def test_nome_do_arquivo_usa_a_hora_local_do_registro_000(client, relogio):
+    """O nome saía em UTC e o conteúdo em hora de Brasília. No cenário da demo a geração cai às 22h40 de
+    22/11 (01h40 UTC de 23/11): em UTC o nome trazia outra data e outra hora."""
+    p50 = await _parceiro_id(client, "ocoren-5.0")
+    await _descarregar_com_espera(client, relogio)
+
+    r = await client.get("/rotas/1/ocoren", params={"parceiro": p50})
+    assert r.status_code == 200, r.text
+    cabecalho = _linhas(r)[0]
+    assert cabecalho[73:77] + cabecalho[79:83] == "22112240"  # 000: data DDMMAA na posição 74, hora HHMM na 80
+    assert 'filename="OCOREN_12345678000195_22112240.txt"' in r.headers["content-disposition"]
+
+
+async def test_rota_sem_ocorrencia_e_409_e_nao_gasta_a_sequencia(client):
+    """Antes devolvia 200 com o arquivo só de cabeçalho (000/540/541) e avançava a sequência à toa."""
+    p50 = await _parceiro_id(client, "ocoren-5.0")
+
+    r = await client.get("/rotas/1/ocoren", params={"parceiro": p50})
+    assert r.status_code == 409
+    assert "ocorrência" in r.json()["detail"]
+    with sessao() as s:
+        assert s.get(Empresa, 1).ultima_sequencia_ocoren == 0
+
+
+async def test_dry_run_responde_mesmo_sem_ocorrencia(client):
+    """O smoke do deploy (ci.yml) pede a primeira rota com `dry_run=true`, tenha ela ocorrência ou não:
+    como não gasta sequência, o 409 de rota sem ocorrência não se aplica."""
+    p50 = await _parceiro_id(client, "ocoren-5.0")
+
+    r = await client.get("/rotas/1/ocoren", params={"parceiro": p50, "dry_run": "true"})
+    assert r.status_code == 200, r.text
+    with sessao() as s:
+        assert s.get(Empresa, 1).ultima_sequencia_ocoren == 0
+
+
+async def test_cors_expoe_o_nome_do_arquivo_ao_painel(client, relogio):
+    """Sem `expose_headers` o navegador esconde o Content-Disposition do painel, que roda em outra origem."""
+    p50 = await _parceiro_id(client, "ocoren-5.0")
+    await _descarregar_com_espera(client, relogio)
+
+    r = await client.get("/rotas/1/ocoren", params={"parceiro": p50}, headers={"Origin": "http://localhost:5173"})
+    assert r.status_code == 200, r.text
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert "content-disposition" in r.headers["access-control-expose-headers"].lower()
+
+
 async def test_sem_chave_de_nfe_e_409(client):
     p50 = await _parceiro_id(client, "ocoren-5.0")
     nova = (await client.post("/rotas", json=NOVA)).json()  # /rotas não preenche nfe_chave

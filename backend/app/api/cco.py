@@ -1,6 +1,7 @@
 """Peça 8: painel do CCO (SSE), WS do app do motorista, Tasks e eventos."""
 import asyncio
 import json
+import secrets
 from typing import AsyncIterator, Optional
 
 from fastapi import APIRouter, Depends, Request, WebSocket, WebSocketDisconnect
@@ -11,7 +12,7 @@ from ..infra import container as ct_mod
 from ..infra.db import sessao
 from ..infra.eventos import dumps, envelope
 from ..infra.models import ChamadoCCO, Estadia, Evento, LigacaoRecebedor, Ocorrencia, Rota, TaskCCO
-from ..servicos import chamadas_agente, chamados, consultas, tasks
+from ..servicos import chamadas_agente, chamados, consultas, ligacoes, tasks
 from .deps import c, erro_http, exigir_cco, limitar_ligacao
 from .rotas import rota_publica
 from .schemas import Confirmar, EventoStream, LigarAgente, ResponderChamado
@@ -114,12 +115,20 @@ async def ligar_agente(rota_id: int, body: LigarAgente, ct=Depends(c)):
 
 
 @router.get("/cco/stream")
-async def stream(request: Request, rota_id: Optional[int] = None, ct=Depends(c)):
-    """SSE. Eventos: snapshot, evento (EventoStream), task, posicao, fala, contador (1/s), reset."""
+async def stream(request: Request, rota_id: Optional[int] = None, chave: Optional[str] = None, ct=Depends(c)):
+    """SSE. Eventos: snapshot, evento (EventoStream), task, posicao, fala, contador (1/s), reset.
+
+    `chave` (devolvida por POST /demo/ligar) libera também `fala_demo`: a fala de quem atendeu aquela
+    ligação da Demo pública, ao vivo e sem gravação. Sem a chave certa, esse canal não sai."""
     async def gerar():
         async for tipo, dado in fluxo(ct, rota_id):
             if await request.is_disconnected():
                 break
+            if tipo == ligacoes.CANAL_FALA_DEMO:
+                segredo = dado.get("chave")
+                if not (chave and segredo and secrets.compare_digest(str(segredo), chave)):
+                    continue
+                dado = {k: v for k, v in dado.items() if k != "chave"}
             yield f"event: {tipo}\ndata: {json.dumps(dado, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(gerar(), media_type="text/event-stream",
@@ -134,6 +143,8 @@ async def ws(websocket: WebSocket, rota_id: Optional[int] = None, motorista_id: 
     ct = ct_mod.atual()
     try:
         async for tipo, dado in fluxo(ct, rota_id, motorista_id=motorista_id):
+            if tipo == ligacoes.CANAL_FALA_DEMO:  # só sai no SSE, para quem tem a chave da ligação
+                continue
             await websocket.send_text(json.dumps({"canal": tipo, "dado": dado}, ensure_ascii=False))
     except WebSocketDisconnect:
         pass

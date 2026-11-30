@@ -60,14 +60,26 @@ class Settings(BaseSettings):
     # Demo pública: a voz ao vivo do painel abre uma sessão de motorista na rota de demonstração (o agente
     # tem as ferramentas e comanda o celular simulado) e o visitante pode receber a ligação do agente ao
     # recebedor no próprio celular. Limites porque cada sessão/ligação custa e o número pode ser de terceiros.
+    # Os tetos ficam no Postgres (tabela uso_demo): valem depois de reinício e do reset da rota de demonstração.
+    # Os "por IP" são por visitante; os demais são globais, somando todos os visitantes.
     demo_rota_id: int = 2
     demo_sessoes_por_ip: int = 10
+    demo_sessoes_por_dia: int = 60
+    # Enquanto a sessão de um visitante está ativa e tem menos que isto, outro visitante não reinicia a rota.
+    demo_sessao_reserva_s: float = 300
     demo_ligacao_janela_numero_s: float = 600
     demo_ligacoes_por_ip: int = 3
+    demo_ligacoes_por_hora: int = 8
     demo_ligacoes_por_dia: int = 20
     demo_ligacao_max_s: float = 180
     demo_tours_por_ip: int = 10
+    # Um tour dura no máximo demo_tour_max_s: contar os abertos nesse intervalo limita os simultâneos.
+    demo_tours_simultaneos: int = 6
+    demo_tours_por_dia: int = 60
     demo_tour_max_s: float = 900
+    # Quantos proxies nossos ficam na frente da api. Cada um acrescenta um valor ao fim do X-Forwarded-For;
+    # o que o cliente manda fica no começo e não vale. Na AWS são 2 (CloudFront e ALB). 0 ignora o cabeçalho.
+    proxies_confiaveis: int = Field(default=2, ge=0, le=5)
 
     # O agente usa este gateway para executar ferramentas e registrar eventos no backend.
     llm_api_key: str = ""

@@ -149,7 +149,8 @@ backend/app/conectores/edi/
 ├── ocoren.py        gerar(parceiro, transportadora, ocorrencias, agora, seq) -> bytes   (puro: sem banco nem relógio)
 └── fonte.py         ocorrencias_da_rota(rota_id, parceiro) -> list[OcorrenciaEdi]  (eventos + estadia do backend)
 backend/app/api/edi.py
-   GET  /rotas/{id}/ocoren?parceiro=     papel cco · arquivo cp1252, OCOREN_<cnpj>_<DDMMHHMM>.txt · 409 sem NF-e/CNPJ
+   GET  /rotas/{id}/ocoren?parceiro=     papel cco · arquivo cp1252, OCOREN_<cnpj>_<DDMMHHMM>.txt (hora de Brasília, a mesma do 000)
+                                         409 sem NF-e/CNPJ ou sem ocorrência para o parceiro (não gasta sequência)
    GET  /edi/parceiros · POST /edi/parceiros · PATCH /edi/parceiros/{id}   papel cco
    POST /edi/validar                     recebe um arquivo e devolve erros por linha/campo (ajuda na homologação)
 backend/tests/conectores/edi/

@@ -311,7 +311,8 @@ def _comando_fala(packet: rtc.DataPacket, limite: int | None = None) -> dict[str
         return None
     if not isinstance(command, dict) or command.get("action") != "speak" or not isinstance(command.get("text"), str):
         return None
-    text = command["text"].strip()
+    # O texto entra entre tags na instrução do modelo: sem "<" e ">", ele não fecha a tag nem abre outra.
+    text = command["text"].replace("<", " ").replace(">", " ").strip()
     if not text or (limite is not None and len(text) > limite):
         return None
     # Id opcional: quem pediu recebe a confirmação quando a fala termina de tocar (ver `_confirmar_fala`).

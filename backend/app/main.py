@@ -47,8 +47,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="RODAR API", version="0.1.0", lifespan=lifespan)
 _cors = Settings().cors_origens  # lido no import: o middleware é montado antes do lifespan
+# expose_headers: sem isso o navegador esconde o Content-Disposition do painel (outra origem), e o nome do
+# OCOREN e dos anexos baixados não chega ao JavaScript.
 app.add_middleware(CORSMiddleware, allow_origins=_cors, allow_methods=["*"], allow_headers=["*"],
-                   allow_credentials="*" not in _cors)
+                   allow_credentials="*" not in _cors, expose_headers=["Content-Disposition"])
 app.add_middleware(UploadLimitMiddleware)
 app.include_router(arquivos.router)
 app.include_router(falas_offline.router)
@@ -85,6 +87,9 @@ def health():
         "llm_upstream": bool(s.llm_api_key),
         "public_url": url_publica(s),
         "recebedor_modo": s.recebedor_modo,
+        # sem trunk SIP não há telefone: POST /demo/ligar responde 503 e a ligação ao recebedor segue por sala
+        "sip_configurado": bool(s.livekit_sip_trunk_id),
+        "demo_ligacao": bool(s.livekit_sip_trunk_id) and s.livekit_configurada(),
         "auth_obrigatoria": s.auth_obrigatoria,
         # declarado no README: liga pro recebedor avisando a chegada antes do caminhão passar a
         # geocerca (abertura do pitch). A demo pública precisa mostrar se essa ligação na aproximação

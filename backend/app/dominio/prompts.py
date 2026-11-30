@@ -192,6 +192,19 @@ Nunca invente informação do recebedor.
     return prompt, abertura
 
 
+AVISO_DEMO = ("Olá! Esta é uma ligação de demonstração da RODAR, pedida agora no nosso site. "
+              "Se não foi você quem pediu, é só desligar. Você faz o papel do recebedor. Começando: ")
+
+
+def demo_publica(prompt: str, abertura: str) -> tuple[str, str]:
+    """Ligação da Demo pública para o celular do visitante: o número foi digitado no site e pode ser de outra
+    pessoa. A ligação se apresenta como demonstração e encerra ao primeiro sinal de que não foi pedida."""
+    regra = ("\n\nEsta ligação é uma demonstração pedida no site, e quem atende faz o papel do recebedor. "
+             "Se a pessoa disser que não pediu a ligação, que é engano ou que quer parar, peça desculpas em uma "
+             "frase, despeça-se e encerre na hora, sem insistir. Não peça nome, documento nem dado pessoal.")
+    return prompt + regra, AVISO_DEMO + abertura
+
+
 def estado_atual(
     status_rota: str,
     distancia_m: Optional[float],

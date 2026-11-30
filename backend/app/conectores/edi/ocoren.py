@@ -43,6 +43,12 @@ def _cabecalho_data_hora(quando: datetime) -> tuple[str, str]:
     return local.strftime("%d%m%y"), local.strftime("%H%M")  # DDMMAA, HHMM (registro 000, nos dois layouts)
 
 
+def nome_do_arquivo(cnpj_transportadora: str, agora: datetime) -> str:
+    """`OCOREN_<cnpj>_<DDMMHHMM>.txt`, na mesma hora local do registro 000. Em UTC o nome divergia do
+    conteúdo em 3 h e, entre 21h e meia-noite, saía com a data do dia seguinte."""
+    return f"OCOREN_{cnpj_transportadora}_{_local(agora):%d%m%H%M}.txt"
+
+
 def _data_hora_8_4(quando: Optional[datetime]) -> tuple[Optional[str], Optional[str]]:
     if quando is None:
         return None, None

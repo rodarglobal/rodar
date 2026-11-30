@@ -6,11 +6,14 @@ o agente tem as ferramentas do app, e o painel acompanha o `/cco/stream` da rota
 simulado (abrir mapa, documentos, mensagens; retirada, chegada, descarga).
 
 Ação explícita (campo + aceite no painel). Só celular brasileiro, uma ligação por número a cada
-`demo_ligacao_janela_numero_s`, poucas por IP e um teto diário, porque cada ligação custa e o número
-digitado pode ser de outra pessoa. O número só é usado para discar: no banco e nos eventos fica mascarado.
+`demo_ligacao_janela_numero_s`, poucas por visitante e tetos globais por hora e por dia, porque cada ligação
+custa e o número digitado pode ser de outra pessoa. O número só é usado para discar: no banco e nos eventos
+fica mascarado, a ligação abre dizendo que é uma demonstração e a fala de quem atende não é gravada.
+
+Os tetos de tour, sessão e ligação ficam no Postgres (`servicos/uso_demo.py`), contados por visitante (IP lido
+do fim do `X-Forwarded-For`) e no total. A sessão ao vivo não reinicia a rota enquanto outro visitante a usa.
 """
 import asyncio
-import hashlib
 import re
 import secrets
 from typing import Literal
@@ -19,10 +22,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from ..dominio.enums import Papel
-from ..infra import auth
 from ..infra.db import sessao
 from ..infra.models import SessaoAgente
-from ..servicos import consultas, ligacoes, livekit, sessoes
+from ..servicos import consultas, ligacoes, livekit, sessoes, uso_demo
+from ..servicos.uso_demo import Teto
 from . import rotas
 from .agentes import _publica
 from .deps import c, erro_http, exigir_login
@@ -53,9 +56,13 @@ def normalizar(telefone: str) -> str:
     return "+" + (digitos if digitos.startswith("55") and len(digitos) > 11 else "55" + digitos)
 
 
-def _ip(request: Request) -> str:
-    encaminhado = request.headers.get("x-forwarded-for", "")
-    return encaminhado.split(",")[0].strip() or (request.client.host if request.client else "?")
+async def _reservar(ct, tipo: str, quem: str, tetos: list[Teto], alvo: str = "") -> None:
+    """Confere os tetos e registra o uso de uma vez; atingido um teto, responde 429 com a mensagem dele."""
+    async with uso_demo.trava:
+        mensagem = uso_demo.recusa(ct, tipo, tetos)
+        if mensagem:
+            raise HTTPException(429, mensagem)
+        uso_demo.registrar(ct, tipo, quem, alvo)
 
 
 async def _encerrar_depois(ct, sessao_id: int, segundos: float) -> None:
@@ -73,12 +80,17 @@ async def sessao_demo(request: Request, ct=Depends(c)):
     s = ct.settings
     if not s.livekit_configurada():
         raise HTTPException(503, "a voz ao vivo não está configurada neste servidor")
-    if not auth.limite_chamadas.permitir(f"demo:sessao:{_ip(request)}", s.demo_sessoes_por_ip, 3600):
-        raise HTTPException(429, "limite de conversas ao vivo da demo por hora atingido")
     try:
         consultas.rota(s.demo_rota_id)
     except Exception:  # noqa: BLE001
         raise HTTPException(503, "a rota de demonstração não existe neste servidor") from None
+    quem = uso_demo.visitante(request, s)
+    if uso_demo.sessao_de_outro_visitante(ct, quem):
+        raise HTTPException(429, "a conversa ao vivo da demo está em uso por outro visitante; tente de novo em alguns minutos")
+    await _reservar(ct, uso_demo.SESSAO, quem, [
+        Teto(s.demo_sessoes_por_ip, 3600, "limite de conversas ao vivo da demo por hora atingido", visitante=quem),
+        Teto(s.demo_sessoes_por_dia, 86400, "limite diário de conversas ao vivo da demo atingido"),
+    ])
     await rotas.reset(s.demo_rota_id, ct)
     try:
         sa = await sessoes.iniciar_motorista(ct, s.demo_rota_id)
@@ -106,8 +118,12 @@ async def tour_demo(body: PedidoTourDemo, request: Request, ct=Depends(c)):
     s = ct.settings
     if not (s.livekit_configurada() and s.livekit_agent_name):
         raise HTTPException(503, "a voz ao vivo não está configurada neste servidor")
-    if not auth.limite_chamadas.permitir(f"demo:tour:{_ip(request)}", s.demo_tours_por_ip, 3600):
-        raise HTTPException(429, "limite de tours com voz por hora atingido")
+    quem = uso_demo.visitante(request, s)
+    await _reservar(ct, uso_demo.TOUR, quem, [
+        Teto(s.demo_tours_por_ip, 3600, "limite de tours com voz por hora atingido", visitante=quem),
+        Teto(s.demo_tours_simultaneos, s.demo_tour_max_s, "muitos tours com voz ao mesmo tempo; tente de novo em alguns minutos"),
+        Teto(s.demo_tours_por_dia, 86400, "limite diário de tours com voz atingido"),
+    ])
     sufixo = secrets.token_hex(6)
     sala = f"rodar-tour-{sufixo}"
     try:
@@ -133,16 +149,16 @@ async def ligar_demo(body: PedidoLigacaoDemo, request: Request, ct=Depends(c)):
     except Exception:  # noqa: BLE001
         raise HTTPException(503, "a rota de demonstração não existe neste servidor") from None
 
-    chave_numero = hashlib.sha256(numero.encode()).hexdigest()[:16]
-    limites = (
-        (f"demo:numero:{chave_numero}", 1, s.demo_ligacao_janela_numero_s,
-         "esse número recebeu uma ligação há pouco; tente de novo em alguns minutos"),
-        (f"demo:ip:{_ip(request)}", s.demo_ligacoes_por_ip, 3600, "limite de ligações da demo por hora atingido"),
-        ("demo:total", s.demo_ligacoes_por_dia, 86400, "limite diário de ligações da demo atingido"),
-    )
-    for chave, maximo, janela, mensagem in limites:
-        if not auth.limite_chamadas.permitir(chave, maximo, janela):
-            raise HTTPException(429, mensagem)
+    quem = uso_demo.visitante(request, s)
+    # O livro guarda só o número mascarado: dois números com os mesmos 4 dígitos finais dividem a janela.
+    mascarado = ligacoes.mascarar(numero)
+    await _reservar(ct, uso_demo.LIGACAO, quem, [
+        Teto(1, s.demo_ligacao_janela_numero_s,
+             "esse número recebeu uma ligação há pouco; tente de novo em alguns minutos", alvo=mascarado),
+        Teto(s.demo_ligacoes_por_ip, 3600, "limite de ligações da demo por hora atingido", visitante=quem),
+        Teto(s.demo_ligacoes_por_hora, 3600, "limite de ligações da demo por hora atingido"),
+        Teto(s.demo_ligacoes_por_dia, 86400, "limite diário de ligações da demo atingido"),
+    ], alvo=mascarado)
 
     try:
         lig = await ligacoes.ligar(ct, s.demo_rota_id, "aproximacao", numero=numero)
@@ -150,4 +166,6 @@ async def ligar_demo(body: PedidoLigacaoDemo, request: Request, ct=Depends(c)):
         raise erro_http(e) from None
     if lig.sessao_id:
         ct.em_segundo_plano(f"demo-ligacao-{lig.id}", _encerrar_depois(ct, lig.sessao_id, s.demo_ligacao_max_s))
-    return {"ligacao_id": lig.id, "rota_id": lig.rota_id, "status": lig.status, "numero": lig.numero}
+    # `chave`: só quem pediu a ligação recebe, pelo stream, o que foi dito ao telefone (ver api/cco.py).
+    return {"ligacao_id": lig.id, "rota_id": lig.rota_id, "status": lig.status, "numero": lig.numero,
+            "chave": ligacoes.chave_demo(lig.id)}
