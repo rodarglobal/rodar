@@ -39,6 +39,7 @@ export function homeStaticBlocks(t: Texts = homePt): StaticBlock[] {
     { ul: [
       [`${s.links.home}: `, { text: `${SITE_URL}/home`, href: `${SITE_URL}/home` }],
       [`${s.links.mobileDemo}: `, { text: `${SITE_URL}${APP_ROUTES.mobileDemo}`, href: `${SITE_URL}${APP_ROUTES.mobileDemo}` }],
+      [`${s.links.mobileWeb}: `, { text: `${SITE_URL}/mobile-web`, href: `${SITE_URL}/mobile-web` }],
       [`${s.links.dashboard}: `, { text: `${SITE_URL}${APP_ROUTES.dashboard}`, href: `${SITE_URL}${APP_ROUTES.dashboard}` }],
       [`${s.links.login}: `, { text: `${SITE_URL}/login`, href: `${SITE_URL}/login` }],
       [`${s.links.api}: `, { text: API_DOCS_URL, href: API_DOCS_URL }],
@@ -62,6 +63,7 @@ export function homeStaticBlocks(t: Texts = homePt): StaticBlock[] {
       [`${t.hero.record.total}: ${money(record.stay)}`],
     ] },
     { p: [interpolate(t.hero.record.rule, { tons: record.capacityTons, rate, hours })] },
+    { p: [interpolate(s.fractionNote, { excess: durationLabel(record.excessMin), hoursCharged: Math.ceil(record.excessMin / 60), tons: record.capacityTons, rate, value: money(record.stay) })] },
 
     { h: 2, text: s.storyTitle },
     ...(['chip', 'phone', 'truck', 'brazil', 'world'] as const).flatMap((key): StaticBlock[] => [

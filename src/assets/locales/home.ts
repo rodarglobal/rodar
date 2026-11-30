@@ -308,7 +308,7 @@ export const homePt = {
   },
   staticPage: {
     title: 'RODAR: versão em texto da página inicial',
-    intro: 'Este é o conteúdo da página inicial da RODAR em texto, para leitores sem JavaScript, buscadores e robôs avaliadores. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa.',
+    intro: 'Este é o conteúdo da página inicial da RODAR em texto, para leitores sem JavaScript, buscadores e robôs avaliadores. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. Este texto aparece no HTML de qualquer endereço do site, inclusive do painel: o painel, a demo e o app do motorista precisam de JavaScript para abrir.',
     linksTitle: 'Links',
     links: {
       home: 'Página inicial',
@@ -316,6 +316,7 @@ export const homePt = {
       dashboard: 'Painel do CCO: abre em DEMO; o seletor DEMO / LIVE fica na barra superior',
       login: 'Tela de login: existe, mas a demo pula o SSO porque os avaliadores não têm conta',
       api: 'Backend em produção: documentação da API',
+      mobileWeb: 'App do motorista em tela cheia, sem o painel ao lado',
       repo: 'Código-fonte: rodar-web, o repositório principal, com links para os outros',
     },
     heroTitle: 'Primeira tela',
@@ -328,6 +329,7 @@ export const homePt = {
     platformTitle: 'Os módulos',
     audienceTitle: 'Para quem é',
     sourcesUrl: 'Fonte',
+    fractionNote: 'A fração de hora conta como hora inteira: {{excess}} além da franquia viram {{hoursCharged}} h cobradas, e {{hoursCharged}} h × {{tons}} t × {{rate}} = {{value}}.',
   },
 };
 
@@ -641,7 +643,7 @@ export const homeEn: typeof homePt = {
   },
   staticPage: {
     title: 'RODAR: text version of the home page',
-    intro: 'This is the RODAR home page as plain text, for readers without JavaScript, search engines and automated judges. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses.',
+    intro: 'This is the RODAR home page as plain text, for readers without JavaScript, search engines and automated judges. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. This text is in the HTML of every address on the site, including the dashboard: the dashboard, the demo and the driver app need JavaScript to open.',
     linksTitle: 'Links',
     links: {
       home: 'Home page',
@@ -649,6 +651,7 @@ export const homeEn: typeof homePt = {
       dashboard: 'Control center dashboard: opens in DEMO; the DEMO / LIVE switch is in the top bar',
       login: 'Sign-in page: it exists, but the demo skips SSO because judges have no account',
       api: 'Production backend: API documentation',
+      mobileWeb: 'Driver app full screen, without the dashboard beside it',
       repo: 'Source code: rodar-web, the main repository, with links to the others',
     },
     heroTitle: 'First screen',
@@ -661,5 +664,6 @@ export const homeEn: typeof homePt = {
     platformTitle: 'The modules',
     audienceTitle: 'Who it is for',
     sourcesUrl: 'Source',
+    fractionNote: 'A fraction of an hour counts as a full hour: {{excess}} past the free time becomes {{hoursCharged}} h charged, and {{hoursCharged}} h × {{tons}} t × {{rate}} = {{value}}.',
   },
 };
