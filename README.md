@@ -24,10 +24,12 @@ Licença: [MIT](LICENSE). As tags `v1.0-entrega` a `v1.3-entrega` marcam versõe
 **Repositórios do projeto** (todos públicos):
 | Repo | O quê | Responsável |
 |---|---|---|
-| [rodarglobal/rodar-backend](https://github.com/rodarglobal/rodar-backend) | este backend: API, agente de voz LiveKit, regras, infra Docker | Lucas |
-| [rodarglobal/rodar-mobile](https://github.com/rodarglobal/rodar-mobile) | app do motorista (React Native / Expo): voz LiveKit, mapa, sincronização com o backend | Jeferson |
 | [rodarglobal/rodar-web](https://github.com/rodarglobal/rodar-web) (**principal da submissão**) | site, painel do CCO (React + Vite) e demo do app no navegador: frota, Tasks, ligações, indicadores, publicação de rotas | Henry |
-| [rodarglobal/rodar-ideas](https://github.com/rodarglobal/rodar-ideas) | pesquisa do problema com fontes, decisões de produto (ADRs) e plano (não entra na submissão) | time |
+| [rodarglobal/rodar-backend](https://github.com/rodarglobal/rodar-backend) (este) | backend: API, agente de voz LiveKit, regras, infra Docker e AWS | Lucas |
+| [rodarglobal/rodar-mobile](https://github.com/rodarglobal/rodar-mobile) | app do motorista (React Native / Expo): voz LiveKit, mapa, sincronização com o backend | Jeferson |
+| [rodarglobal/rodar-ideas](https://github.com/rodarglobal/rodar-ideas) | pesquisa do problema com fontes, decisões de produto (ADRs) e plano (não entra na submissão) | Henry, Lucas, Jeferson e Eduardo |
+
+Time RODAR, desde o início do projeto: **Henry, Lucas, Jeferson e Eduardo**.
 
 O áudio WebRTC e o worker de voz rodam no **LiveKit**. Os clientes publicam áudio diretamente na sala; o worker usa Gemini Live pelo LiveKit Inference e encaminha ferramentas, transcrições e eventos ao gateway do backend. A telefonia opcional usa LiveKit SIP.
 
