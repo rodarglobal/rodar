@@ -100,15 +100,15 @@ Os frontends devem conservar essa distinção. Não use um campo ausente da API 
 
 ### Já em produção: AWS (persistente, com banco e HTTPS)
 
-Além da Vercel (abaixo), o backend também está no ar numa infra persistente na conta AWS **dev** da Rumo (`140147589257`, `us-east-1`), criada com OpenTofu em [`infra/`](infra/):
+Além da Vercel (abaixo), o backend também está no ar numa infra persistente numa conta AWS de **desenvolvimento** (`us-east-1`), criada com OpenTofu em [`infra/`](infra/):
 
 - **URL pública (HTTPS):** [`https://d3fy4m7zwukr3x.cloudfront.net`](https://d3fy4m7zwukr3x.cloudfront.net/docs) — doc interativa em [`/docs`](https://d3fy4m7zwukr3x.cloudfront.net/docs). `GET /health` confere o banco de verdade.
 - **O que está no ar:** `api` e `voice-agent` como processos de longa duração no **ECS Fargate** (não serverless — resolve a limitação da Vercel abaixo), Postgres gerenciado no **RDS**, segredos no **Secrets Manager**, rede privada na VPC compartilhada da conta.
 - **Deploy automático pela CI:** a cada push em `main` que passa lint+testes, o job `deploy` do [`ci.yml`](.github/workflows/ci.yml) builda a imagem, publica no ECR, roda a migração numa task separada e atualiza os dois serviços (`aws ecs update-service --force-new-deployment`) — detalhe em [`infra/README.md`](infra/README.md#deploy-automático-ci).
 - **HTTPS sem domínio próprio:** o ALB interno só fala HTTP; a URL pública passa pelo **CloudFront** na frente dele, que já vem com certificado TLS válido no domínio compartilhado `*.cloudfront.net` — sem precisar registrar/validar um domínio. Detalhe técnico em [`infra/README.md`](infra/README.md) e [`infra/envs/dev/cloudfront.tf`](infra/envs/dev/cloudfront.tf).
 - **Liga pro recebedor antes de chegar, de verdade (abertura do pitch):** `LIGAR_RECEBEDOR_NA_APROXIMACAO=true` está ativo neste ambiente ([`infra/envs/dev/ecs.tf`](infra/envs/dev/ecs.tf)), não só no padrão do código — confira em `GET /health` (`ligar_recebedor_na_aproximacao`). A demo pública precisa mostrar se a ligação na aproximação está ativa, em vez de deixar esse fluxo desligado sem avisar.
-- **Ainda não é o ambiente de produção definitivo:** é a conta AWS **dev** da Rumo, RDS sem Multi-AZ, sem domínio próprio (só o da CloudFront) mas a telefonia já está configurada: em 30/11, o `/health` mostra `twilio_configurado: true` e `sip_configurado: true`, e a ligação real da demo está habilitada (`demo_ligacao: true`).
-- **Compromisso de disponibilidade para a avaliação:** o time mantém esse cluster (ECS, RDS, CloudFront) e a access key de deploy da CI (`rumolog-dev-ci-deploy`) no ar e sem revogação até **15/12/2026**, cobrindo a reavaliação de 12/12 do Hack Brasil e a janela de congelamento da `main` (01/12 a 12/12). Depois de 15/12, a access key é revogada e o usuário IAM de deploy apagado — ver [`infra/README.md`](infra/README.md#credencial-de-deploy-da-ci-e-prazo-de-disponibilidade).
+- **Ainda não é o ambiente de produção definitivo:** é uma conta AWS de **desenvolvimento**, RDS sem Multi-AZ e sem domínio próprio (só o da CloudFront), mas a telefonia já está configurada: em 30/11, o `/health` mostra `twilio_configurado: true` e `sip_configurado: true`, e a ligação real da demo está habilitada (`demo_ligacao: true`).
+- **Compromisso de disponibilidade para a avaliação:** o time mantém esse cluster (ECS, RDS, CloudFront) e a access key de deploy da CI no ar e sem revogação até **15/12/2026**, cobrindo a reavaliação de 12/12 do Hack Brasil e a janela de congelamento da `main` (01/12 a 12/12). Depois de 15/12, a access key é revogada e o usuário IAM de deploy apagado — ver [`infra/README.md`](infra/README.md#credencial-de-deploy-da-ci-e-prazo-de-disponibilidade).
 
 ### Já em produção (temporário, para o Hack Brasil)
 
@@ -186,7 +186,7 @@ O que está acima basta para a demo, não para operar com dados reais. Falta, em
 
 | O quê | Onde | Como | Por quê |
 |---|---|---|---|
-| Deploy persistente com banco gerenciado | ~~Vercel (serverless, sem `DATABASE_URL`)~~ **resolvido** via AWS (ECS Fargate + RDS) — [detalhe acima](#já-em-produção-aws-persistente-com-banco-e-https) | promover a mesma infra pra uma conta de produção definitiva da Rumo (hoje é a conta **dev**), com RDS Multi-AZ | a conta/infra atual já é persistente e tem banco de verdade, mas ainda não é o ambiente de produção final |
+| Deploy persistente com banco gerenciado | ~~Vercel (serverless, sem `DATABASE_URL`)~~ **resolvido** via AWS (ECS Fargate + RDS) — [detalhe acima](#já-em-produção-aws-persistente-com-banco-e-https) | promover a mesma infra pra uma conta de produção definitiva (hoje é uma conta de **desenvolvimento**), com RDS Multi-AZ | a conta/infra atual já é persistente e tem banco de verdade, mas ainda não é o ambiente de produção final |
 | Login de verdade | `api/compat.py` (`/auth/sso`) e telas de login do app e do painel | central com o SSO da empresa (OIDC) ou senha com hash Argon2; motorista com código por SMS | hoje não há senha: quem conhece um e-mail do seed entra com aquele papel |
 | 2FA para a central | `infra/auth.py` e uma tabela de fatores; tela de código no painel | TOTP com app autenticador, obrigatório para o papel `cco`, com códigos de recuperação | a central publica rotas, dispara ligações pagas e vê dados de motoristas |
 | Leituras protegidas | `GET /rotas`, `/cco/*`, `/eventos`, `/api/*`, SSE e WebSocket | mesmo token das escritas; o motorista vê só a própria rota | transcrições, GPS e telefones ainda podem ser lidos sem login |
