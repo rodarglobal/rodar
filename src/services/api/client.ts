@@ -197,7 +197,7 @@ const isLiveKitConfig: Guard<BackendLiveKitConfig> = (value): value is BackendLi
   configurado: (item) => typeof item === 'boolean', url: nullable(text), agente: nullable(text),
 });
 const isDemoCall: Guard<BackendDemoCall> = (value): value is BackendDemoCall => shape(value, {
-  ligacao_id: positiveId, rota_id: positiveId, status: text, numero: text,
+  ligacao_id: positiveId, rota_id: positiveId, status: text, numero: text, chave: optional(nullable(text)),
 });
 
 const isDemoSession: Guard<BackendDemoSession> = (value): value is BackendDemoSession => shape(value, {

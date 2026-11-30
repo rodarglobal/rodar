@@ -423,6 +423,8 @@ export interface BackendDemoCall {
   rota_id: number;
   status: string;
   numero: string;
+  /** Segredo da ligação: com ele o stream da rota entrega, só a quem pediu, o que foi dito ao telefone. */
+  chave?: string | null;
 }
 
 /** `POST /demo/sessao`: sessão de motorista na rota de demonstração, com URL e token LiveKit da sala. */

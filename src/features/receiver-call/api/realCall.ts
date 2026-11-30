@@ -8,7 +8,8 @@ import { normalizeBrazilianMobile } from '../model';
  * O backend valida de novo, limita por número, IP e dia, e devolve só o número mascarado.
  */
 export type RealCallError = 'invalid_phone' | 'consent' | 'rate_limited' | 'unavailable' | 'failed';
-export type RealCallResult = { ok: true; masked: string; routeId: number } | { ok: false; error: RealCallError };
+/** `streamKey`: chave que libera, no stream da rota, o que foi dito ao telefone (só quem pediu a ligação a tem). */
+export type RealCallResult = { ok: true; masked: string; routeId: number; streamKey: string | null } | { ok: false; error: RealCallError };
 
 /**
  * O servidor sem ligação da demo (503: sem trunk SIP ou sem rota de demonstração) ou sem backend
@@ -43,7 +44,7 @@ export async function requestRealCall(phone: string, consent: boolean): Promise<
     const sso = await client.authSso();
     client.setAccessToken(sso.token);
     const call = await client.requestDemoCall(normalized, true);
-    return { ok: true, masked: call.numero, routeId: call.rota_id };
+    return { ok: true, masked: call.numero, routeId: call.rota_id, streamKey: call.chave ?? null };
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) return { ok: false, error: 'rate_limited' };
     if (error instanceof ApiError && error.status === 503) {
