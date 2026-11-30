@@ -45,6 +45,7 @@ O áudio WebRTC e o worker de voz rodam no **LiveKit**. Os clientes publicam áu
 
 | | |
 |---|---|
+| **Vídeo de apresentação** | [▶️ Assistir no YouTube](https://youtu.be/1K5iVs-vpV0) — explicação do projeto RODAR |
 | **Trilha** | Logística & automação |
 | **Em uma frase** | O RODAR é uma plataforma com um agente de voz com IA que conecta motorista, recebedor e a central de operações da transportadora (CCO), para que o caminhão não fique parado de graça: avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
 | **Repositório principal** | [rodar-web](https://github.com/rodarglobal/rodar-web): todos os links da avaliação estão em [Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui) |
@@ -56,7 +57,6 @@ O áudio WebRTC e o worker de voz rodam no **LiveKit**. Os clientes publicam áu
 | **Segurança** | JWT assinado no login e exigido em toda escrita (padrão), papel `cco` nas ações da central, motorista só na própria rota, CORS restrito e limite de ligações. O que falta para produção está [escrito aqui](#o-que-falta-para-produção) |
 | **O que é simulado** | login sem senha, GPS da rota, documentos fiscais e o modo Demo do painel: [lista completa](#simulado--pré-existente-e5e8) |
 | **Glossário** | **CCO**: a central de operações da transportadora · **recebedor**: quem descarrega (CD, atacado, loja) · **doca**: o portão de descarga · **estadia**: o valor que a lei manda pagar pelo caminhão parado além de 5 h (a **franquia**; Lei 11.442) · **geocerca**: o raio em volta do destino que marca a chegada · **Task**: o pedido que o CCO precisa responder |
-<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->
 
 ## Por que importa
 
