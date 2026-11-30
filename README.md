@@ -36,7 +36,7 @@
 | | |
 |---|---|
 | **Trilha** | Logística & automação |
-| **Em uma frase** | Um agente de voz que avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
+| **Em uma frase** | O RODAR é uma plataforma com um agente de voz com IA que conecta motorista, recebedor e a central de operações da transportadora (CCO), para que o caminhão não fique parado de graça: avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
 | **Repositório principal** | [rodar-web](https://github.com/rodarglobal/rodar-web): todos os links da avaliação estão em [Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui) |
 | **Abrir o app no navegador** | [rodar-web-beta.vercel.app/dashboard/mobile-demo](https://rodar-web-beta.vercel.app/dashboard/mobile-demo): demonstração do app do motorista ao lado do monitoramento do CCO, sem login e com dados fictícios (publicada pelo [rodar-web](https://github.com/rodarglobal/rodar-web)). Escolha **Começar com voz** para ouvir o AvisAI narrar o tour e conversar com ele; no fim, ele pode ligar para o seu celular, com você no papel do recebedor. O número completo não é guardado: só é usado para discar, e o backend registra apenas a forma mascarada para o limite de ligações. Em tela cheia: [/mobile-web](https://rodar-web-beta.vercel.app/mobile-web) |
 | **Backend em produção** | [d3fy4m7zwukr3x.cloudfront.net/docs](https://d3fy4m7zwukr3x.cloudfront.net/docs) (AWS, com banco), o mesmo que o app usa em `EXPO_PUBLIC_API_MODE=http` |
