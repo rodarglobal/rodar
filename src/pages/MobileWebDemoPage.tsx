@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
+import { APP_ROUTES } from '../lib/routes';
 import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
 import { Icon } from '../components/Icon';
@@ -258,6 +259,8 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
   const [receiverCallPreview, setReceiverCallPreview] = useState(false);
   /** Ligação real da Demo (celular do visitante): a rota acompanhada e o celular do recebedor ao vivo. */
   const [realCallRoute, setRealCallRoute] = useState<number | null>(null);
+  /** Chave da ligação real: o stream só entrega com ela o que foi dito ao telefone. */
+  const [realCallKey, setRealCallKey] = useState<string | null>(null);
   const [receiverCallLive, setReceiverCallLive] = useState(false);
   const realCallRouteRef = useRef(realCallRoute);
   realCallRouteRef.current = realCallRoute;
@@ -758,7 +761,8 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
 
   // ---------------------------------------------------------------- voz e ligação reais (backend)
   /** Celular do recebedor com a ligação real: começa tocando e recebe as falas que o backend publica. */
-  const startRealReceiverCall = (routeId: number) => {
+  const startRealReceiverCall = (routeId: number, streamKey: string | null = null) => {
+    setRealCallKey(streamKey);
     setRealCallRoute(routeId);
     setReceiverCallLog({
       id: `real-${Date.now()}`, tripId: `rota-${routeId}`, receiverId: 'demo-real', plate: integrated && mobileTrip ? mobileTrip.plate : FALLBACK_PLATE,
@@ -831,7 +835,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
       if (result.ok) {
         realCallUsedRef.current = true;
         setTourCall({ kind: 'calling', masked: result.masked });
-        startRealReceiverCall(result.routeId);
+        startRealReceiverCall(result.routeId, result.streamKey);
         realCallRouteRef.current = result.routeId;
         // A ligação acaba quando o recebedor responde ou não atende (o stream da rota avisa) ou no teto.
         await waitUntil(() => realCallRouteRef.current === null || tourRealCallRef.current.skip, REAL_CALL_WAIT_MS);
@@ -904,8 +908,8 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
   useEffect(() => () => { void disconnectTourVoice(); }, []);
   useEffect(() => {
     if (!bridgeRoute || !API_BASE_URL) return;
-    return openDemoStream(API_BASE_URL, bridgeRoute, (effect) => bridgeRef.current(effect));
-  }, [bridgeRoute]);
+    return openDemoStream(API_BASE_URL, bridgeRoute, (effect) => bridgeRef.current(effect), bridgeRoute === realCallRoute ? realCallKey : null);
+  }, [bridgeRoute, realCallRoute, realCallKey]);
 
   // ---------------------------------------------------------------- telas (espelham o rodar-mobile)
   const plate = integrated && mobileTrip ? mobileTrip.plate : FALLBACK_PLATE;
@@ -1121,7 +1125,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
   };
 
   return <div className={`mobile-web-page${embedded ? ' mw-embedded' : ''}`}>
-    {!embedded && <header className="mw-topbar"><Link to="/home" aria-label={t('app.name')}><RodarLogo size={34} /></Link><div className="mw-topbar-actions"><Link to="/home" className="mw-top-link">{t('mobileWeb.back')}</Link><Link to="/login" className="mw-top-cco"><Icon name="dashboard" />{t('mobileWeb.dashboard')}</Link><select value={isEn ? 'en' : 'pt-BR'} onChange={(event) => void i18n.changeLanguage(event.target.value)} aria-label={t('app.language')}><option value="pt-BR">PT</option><option value="en">EN</option></select></div></header>}
+    {!embedded && <header className="mw-topbar"><Link to="/home" aria-label={t('app.name')}><RodarLogo size={34} /></Link><div className="mw-topbar-actions"><Link to="/home" className="mw-top-link">{t('mobileWeb.back')}</Link><Link to={APP_ROUTES.dashboard} className="mw-top-cco"><Icon name="dashboard" />{t('mobileWeb.dashboard')}</Link><select value={isEn ? 'en' : 'pt-BR'} onChange={(event) => void i18n.changeLanguage(event.target.value)} aria-label={t('app.language')}><option value="pt-BR">PT</option><option value="en">EN</option></select></div></header>}
     <main className={`mw-main${embedded ? ' mw-main-embedded' : ''}`}>
       {embedded ? <h1 className="sr-only">{t('mobileWeb.title')}</h1> : <section className="mw-intro"><p className="mw-eyebrow"><span />{t('mobileWeb.eyebrow')}</p><h1>{t('mobileWeb.title')}</h1><p className="mw-intro-copy">{t('mobileWeb.intro')}</p><span className="mw-demo-badge">◉ {t('mobileWeb.mockNote')}</span></section>}
       {tourVisible && createPortal(<>
@@ -1197,7 +1201,7 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
       </>, document.body)}
       {guided && tourDismissed && <button type="button" className="mw-tour-replay" onClick={restartTour}>{t('mobileDemo.tour.replay')}</button>}
       <div className={`mw-demo-grid${embedded ? ' mw-demo-grid-embedded' : ''}`}>
-        {!embedded && <aside className="mw-guide-panel"><p className="mw-guide-label">{t('mobileWeb.systemTitle')}</p><ul>{(t('mobileWeb.systemItems', { returnObjects: true }) as string[]).map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>)}</ul><p className="mw-guide-foot">{t('mobileWeb.systemFoot')}</p><Link to="/login" className="mw-guide-link">{t('mobileWeb.ccoLink')} ↗</Link></aside>}
+        {!embedded && <aside className="mw-guide-panel"><p className="mw-guide-label">{t('mobileWeb.systemTitle')}</p><ul>{(t('mobileWeb.systemItems', { returnObjects: true }) as string[]).map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span>{item}</li>)}</ul><p className="mw-guide-foot">{t('mobileWeb.systemFoot')}</p><Link to={APP_ROUTES.dashboard} className="mw-guide-link">{t('mobileWeb.ccoLink')} ↗</Link></aside>}
         <section className="mw-phone-column" aria-label={t('mobileWeb.phoneLabel')}>
           <div className="mw-phone-frame" data-tour-target="mobile-phone"><div className="mw-phone-camera" /><div className="mw-phone-screen da-app" ref={phoneScreenRef}>
           <div className="mw-phone-status"><span>{integrated ? currentClock : '9:41'}</span><span>●●●　◖　▰</span></div>
@@ -1223,9 +1227,9 @@ export function MobileWebDemoPage({ embedded = false, integrated = false, guided
           <ReceiverCallPhone open={receiverCallOpen} call={receiverCallLog} receiverName={destinationName} preview={receiverCallPreview} live={receiverCallLive} onClose={() => setReceiverCallOpen(false)} />
           </div>
           {!embedded && <p className="mw-phone-caption">{t('mobileWeb.phoneLabel')}</p>}
-          {embedded && <RealCallCard onCallStarted={(routeId) => startRealReceiverCall(routeId)} />}
+          {embedded && <RealCallCard onCallStarted={(routeId, _masked, streamKey) => startRealReceiverCall(routeId, streamKey)} />}
         </section>
-        {!embedded && <aside className="mw-control-panel"><div className="mw-control-heading"><span className="mw-demo-tag">DEMO</span><h2>{t('mobileWeb.controlsTitle')}</h2><p>{t('mobileWeb.controlsHint')}</p></div><div className="mw-control-status"><span>{t(`mobileWeb.phases.${phase}`)}</span><time>{currentClock}</time></div><div className="mw-control-actions">{!authenticated ? <button type="button" className="mw-control-primary" onClick={login}><span>01</span>{t('mobileWeb.enter')}<b>→</b></button> : <><button type="button" onClick={() => simulate('start')} disabled={!canStartTrip}><span>01</span>{t('mobileWeb.startTrip')}<b>→</b></button><button type="button" onClick={() => simulate('approach')} disabled={phase === 'idle' || phase === 'waiting' || phase === 'unloaded' || receiverNotified}><span>02</span>{t('mobileWeb.approach')}<b>→</b></button><button type="button" onClick={() => simulate('arrive')} disabled={phase === 'waiting' || phase === 'unloaded'}><span>03</span>{t('mobileWeb.arrival')}<b>→</b></button><button type="button" onClick={() => setCabinOpen(true)}><span>04</span>{t('mobileWeb.voiceOpen')}<b>✦</b></button><button type="button" onClick={() => simulate('unload')} disabled={!arrived || phase === 'unloaded'}><span>05</span>{t('mobileWeb.unload')}<b>✓</b></button></>}</div>{authenticated && <div className="mw-control-time"><span>{t('mobileWeb.queue.advanceHour')}</span><button type="button" onClick={() => advanceTime(60)} disabled={phase !== 'waiting'}>+60</button></div>}<button type="button" className="mw-reset-button" onClick={resetDemo}>↺ {t('mobileWeb.reset')}</button><RealCallCard onCallStarted={(routeId) => startRealReceiverCall(routeId)} /></aside>}
+        {!embedded && <aside className="mw-control-panel"><div className="mw-control-heading"><span className="mw-demo-tag">DEMO</span><h2>{t('mobileWeb.controlsTitle')}</h2><p>{t('mobileWeb.controlsHint')}</p></div><div className="mw-control-status"><span>{t(`mobileWeb.phases.${phase}`)}</span><time>{currentClock}</time></div><div className="mw-control-actions">{!authenticated ? <button type="button" className="mw-control-primary" onClick={login}><span>01</span>{t('mobileWeb.enter')}<b>→</b></button> : <><button type="button" onClick={() => simulate('start')} disabled={!canStartTrip}><span>01</span>{t('mobileWeb.startTrip')}<b>→</b></button><button type="button" onClick={() => simulate('approach')} disabled={phase === 'idle' || phase === 'waiting' || phase === 'unloaded' || receiverNotified}><span>02</span>{t('mobileWeb.approach')}<b>→</b></button><button type="button" onClick={() => simulate('arrive')} disabled={phase === 'waiting' || phase === 'unloaded'}><span>03</span>{t('mobileWeb.arrival')}<b>→</b></button><button type="button" onClick={() => setCabinOpen(true)}><span>04</span>{t('mobileWeb.voiceOpen')}<b>✦</b></button><button type="button" onClick={() => simulate('unload')} disabled={!arrived || phase === 'unloaded'}><span>05</span>{t('mobileWeb.unload')}<b>✓</b></button></>}</div>{authenticated && <div className="mw-control-time"><span>{t('mobileWeb.queue.advanceHour')}</span><button type="button" onClick={() => advanceTime(60)} disabled={phase !== 'waiting'}>+60</button></div>}<button type="button" className="mw-reset-button" onClick={resetDemo}>↺ {t('mobileWeb.reset')}</button><RealCallCard onCallStarted={(routeId, _masked, streamKey) => startRealReceiverCall(routeId, streamKey)} /></aside>}
       </div>
       {!embedded && <p className="mw-page-footer">{t('mobileWeb.footer')}</p>}
     </main>

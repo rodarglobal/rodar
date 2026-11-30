@@ -44,6 +44,9 @@ export function effectForEvent(type: unknown, message: unknown, data: unknown): 
   const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null);
   switch (type) {
     case 'fala_recebedor': {
+      // Ligação da Demo pública: o backend grava só a marca de que alguém respondeu; as palavras chegam
+      // pelo canal `fala_demo`, entregue a quem pediu a ligação (effectForReceiverSpeech).
+      if (values.omitida === true) return null;
       const line = text(message);
       return line ? { kind: 'receiver_line', who: 'receiver', text: line } : null;
     }
@@ -58,5 +61,12 @@ export function effectForEvent(type: unknown, message: unknown, data: unknown): 
 export function effectForSpeech(role: unknown, speech: unknown): DemoBridgeEffect | null {
   return role === 'recebedor' && typeof speech === 'string' && speech.trim()
     ? { kind: 'receiver_line', who: 'agent', text: speech.trim() }
+    : null;
+}
+
+/** `fala_demo`: o que quem atendeu a ligação real disse, ao vivo e sem gravação, só para quem a pediu. */
+export function effectForReceiverSpeech(speech: unknown): DemoBridgeEffect | null {
+  return typeof speech === 'string' && speech.trim()
+    ? { kind: 'receiver_line', who: 'receiver', text: speech.trim() }
     : null;
 }

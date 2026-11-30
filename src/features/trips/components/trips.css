@@ -24,8 +24,10 @@
 .trv-layout { display: grid; grid-template-columns: minmax(210px, 0.9fr) minmax(0, 2.2fr) minmax(260px, 1.1fr); grid-template-areas: 'driver history timeline' 'map dossier timeline'; align-items: stretch; gap: 16px; }
 .trv-driver { grid-area: driver; }
 .trv-history { grid-area: history; }
-.trv-dossier { display: flex; grid-area: dossier; min-width: 0; }
+.trv-dossier { display: flex; flex-direction: column; gap: 12px; grid-area: dossier; min-width: 0; }
 .trv-dossier > * { flex: 1; min-width: 0; }
+/* O OCOREN fica abaixo do dossiê com a altura do próprio conteúdo. */
+.trv-dossier > .edi-card { flex: none; }
 .trv-map { grid-area: map; min-width: 0; }
 /* Histórico ocupa a coluna inteira, até o fim do Dossiê, e rola por dentro (não estica a página). */
 .trv-right { grid-area: timeline; min-width: 0; min-height: 320px; contain: size; }

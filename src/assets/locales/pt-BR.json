@@ -1,7 +1,8 @@
 {
   "app": {
     "subtitle": "Central de operação",
-    "simClock": "1 segundo = 1 minuto simulado",
+    "simClock_one": "{{count}} segundo = 1 minuto simulado",
+    "simClock_other": "{{count}} segundos = 1 minuto simulado",
     "name": "RODAR",
     "pageTitle": "RODAR · Central de operação",
     "language": "Idioma",
@@ -196,9 +197,10 @@
   "auth": {
     "title": "Cada hora parada tem uma história.",
     "subtitle": "A central do RODAR transforma avisos de chegada e conversas em visibilidade para sua operação.",
-    "sso": "Entrar com SSO",
+    "enterDemo": "Entrar na demonstração",
+    "enterApi": "Entrar",
     "loading": "Entrando…",
-    "mockNotice": "SSO simulado. Acesso local, sem senha ou credencial.",
+    "mockNotice": "Demonstração com dados fictícios. Não há conta nem senha: o botão só abre o painel.",
     "logout": "Sair",
     "operator": "Operador CCO",
     "eyebrow": "Transporte rodoviário",

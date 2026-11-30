@@ -379,6 +379,21 @@ export interface BackendSsoResult {
   user: BackendUserProfile;
 }
 
+/** Perfil de parceiro de EDI (`GET /edi/parceiros`). O painel só usa o que mostra na tela. */
+export interface BackendEdiPartner {
+  id: number;
+  nome: string;
+  /** Hoje `ocoren-5.0` ou `ocoren-3.1`; outros valores são mostrados como vierem. */
+  layout: string;
+}
+
+/** Arquivo OCOREN devolvido por `GET /rotas/{id}/ocoren`. O texto preserva um caractere por byte (cp1252). */
+export interface BackendOcorenFile {
+  /** Nome do `Content-Disposition`. `null` quando o navegador não o expõe (CORS sem `expose_headers`) ou ele não é seguro. */
+  fileName: string | null;
+  text: string;
+}
+
 export type BackendFileCategory = 'documento' | 'nota_fiscal' | 'comprovante' | 'imagem' | 'outro';
 
 export interface BackendFile {
@@ -408,6 +423,8 @@ export interface BackendDemoCall {
   rota_id: number;
   status: string;
   numero: string;
+  /** Segredo da ligação: com ele o stream da rota entrega, só a quem pediu, o que foi dito ao telefone. */
+  chave?: string | null;
 }
 
 /** `POST /demo/sessao`: sessão de motorista na rota de demonstração, com URL e token LiveKit da sala. */

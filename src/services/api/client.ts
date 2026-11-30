@@ -13,7 +13,9 @@ import {
   type BackendLiveKitToken,
   type BackendEvent,
   type BackendGeocodeResponse,
+  type BackendEdiPartner,
   type BackendFile,
+  type BackendOcorenFile,
   type BackendMetrics,
   type BackendNewRoute,
   type BackendOccurrence,
@@ -195,7 +197,7 @@ const isLiveKitConfig: Guard<BackendLiveKitConfig> = (value): value is BackendLi
   configurado: (item) => typeof item === 'boolean', url: nullable(text), agente: nullable(text),
 });
 const isDemoCall: Guard<BackendDemoCall> = (value): value is BackendDemoCall => shape(value, {
-  ligacao_id: positiveId, rota_id: positiveId, status: text, numero: text,
+  ligacao_id: positiveId, rota_id: positiveId, status: text, numero: text, chave: optional(nullable(text)),
 });
 
 const isDemoSession: Guard<BackendDemoSession> = (value): value is BackendDemoSession => shape(value, {
@@ -626,6 +628,30 @@ export class ApiClient {
         const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
         if (!fileMime(mime)) throw new ApiError('invalid_response');
         return response.blob();
+      });
+  }
+
+  /** Perfis de parceiro de EDI da transportadora (layout e De-Para ficam no backend). */
+  listEdiPartners(signal?: AbortSignal) {
+    return this.request('GET', '/edi/parceiros',
+      (value): value is BackendEdiPartner[] => array((item) => shape(item, { id: positiveId, nome: text, layout: text }))(value), signal);
+  }
+
+  /**
+   * Gera o OCOREN da rota para um parceiro. Cada chamada avança a sequência do arquivo no backend,
+   * então só deve partir de um pedido explícito do operador, nunca de uma prévia automática.
+   */
+  downloadOcoren(routeId: ApiId, partnerId: ApiId, signal?: AbortSignal): Promise<BackendOcorenFile> {
+    const route = encodedId(routeId);
+    return this.request('GET', `/rotas/${route}/ocoren?parceiro=${encodedId(partnerId)}`,
+      (value): value is BackendOcorenFile => shape(value, { fileName: nullable(text), text: text }), signal, undefined, async (response) => {
+        const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+        if (mime !== 'text/plain') throw new ApiError('invalid_response');
+        // O backend grava em cp1252; um caractere por byte mantém as posições do layout e o arquivo salvo igual.
+        const fileText = Array.from(new Uint8Array(await response.arrayBuffer()), (byte) => String.fromCharCode(byte)).join('');
+        // Entre origens diferentes o navegador só expõe Content-Disposition se o backend liberar; sem ele, quem chama escolhe o nome.
+        const named = /filename="([\w.-]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
+        return { fileName: named ?? null, text: fileText };
       });
   }
 

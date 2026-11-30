@@ -93,7 +93,7 @@ export function LoginPage() {
           disabled={loading || !canLogin}
           className="w-full rounded-input bg-brand-500 px-4 py-3.5 text-sm font-semibold transition hover:bg-brand-600 disabled:cursor-wait disabled:opacity-60"
         >
-          {loading ? t('auth.loading') : t('auth.sso')}
+          {loading ? t('auth.loading') : t(mode === 'api' ? 'auth.enterApi' : 'auth.enterDemo')}
         </button>
         </form>
         {apiConfigured && <button type="button" disabled={loading} onClick={() => { setMode(mode === 'api' ? 'demo' : 'api'); setError(false); }}

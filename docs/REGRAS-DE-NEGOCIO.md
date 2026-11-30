@@ -17,13 +17,17 @@ Os quadros **Problemas resolvidos** abaixo trazem as decisões de produto do tim
 | Intervalo entre tentativas | 20 min |
 | Aproximação | 8 km restantes |
 | Velocidade | 70 km/h |
-| Relógio | 1 s real = 1 min simulado, iniciando às 08:00 |
+| Relógio | 2 s reais = 1 min simulado na velocidade 1x (0,5x, 1x ou 2x), iniciando às 08:00 |
+| Cena de abertura | 1 caminhão de 30 t parado há 11h20 no CD; descarrega em 20 min simulados |
+| Espera típica por recebedor | CD 11h40 · atacado 5h56 · home center 4h33 · supermercado 2h30 · mercado de bairro 2h (ordem do IER 2025) |
 | Resposta automática do operador | 35% por tentativa, ajustável de 0% a 100% |
 | Reinício de rota após descarga | 30 min |
 
 Os valores de negócio ficam em `src/lib/config.ts`. Recebedores, identidades e progresso operacional são dados fictícios locais; posições do caminhão são calculadas no caminho versionado da demo.
 
 ## Viagem e chegada
+
+**Cena de abertura.** O painel não abre com a frota inteira em viagem. Um dos oito caminhões (30 t, destino CD Varejo Norte) já está parado há 11h20 quando a Demo começa: chegou às 20:40 da véspera, o aviso de aproximação não foi atendido pelo recebedor, o operador assumiu a Task 12 minutos depois e o motorista relatou fila na portaria. Assim o primeiro alerta da fila é a espera acima da franquia e a estadia de R$ 525 aparece no primeiro segundo, sem esperar a franquia inteira no relógio simulado. Vinte minutos simulados depois ele descarrega com 11h40 de espera, o mesmo exemplo do README (7 h além da franquia × 30 t × R$ 2,50). Os parâmetros ficam em `OPENING_SCENE` (`src/lib/config.ts`); o motor só monta a cena quando recebe `openingScene: true`, como faz o store do painel, e os testes do motor continuam partindo da frota em viagem.
 
 Oito caminhões preservam suas placas e motoristas durante toda a sessão. Cada nova viagem recebe outro ID e pode ter outro destino. O motor mede distâncias e interpola posições ao longo de cinco caminhos rodoviários locais entre um CD de origem e recebedores fictícios na região de Campinas/SP.
 

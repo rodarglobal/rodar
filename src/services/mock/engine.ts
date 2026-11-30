@@ -1,6 +1,6 @@
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
-import { BUSINESS, DEFAULT_SIMULATION_SPEED, SIM_MINUTES_PER_SECOND, SIMULATION, SIMULATION_SPEED_OPTIONS } from '../../lib/config.js';
+import { BUSINESS, DEFAULT_SIMULATION_SPEED, OPENING_SCENE, SIM_MINUTES_PER_SECOND, SIMULATION, SIMULATION_SPEED_OPTIONS } from '../../lib/config.js';
 import type { DomainEvent, EventType } from '../../types/events.js';
 import type { CallLog, Delivery, Task, Trip, TripMetadata } from '../../types/ops.js';
 import { interpolateRoute } from '../../utils/routePath.js';
@@ -49,6 +49,8 @@ export interface EngineOptions {
   startDate?: Date;
   operatorResponsiveness?: number;
   speed?: number;
+  /** Abre com um caminhão já acima da franquia (OPENING_SCENE). Desligado por padrão para os testes do motor. */
+  openingScene?: boolean;
 }
 
 /** Store independente permite testar o motor sem React, temporizadores ou rede. */
@@ -90,6 +92,49 @@ export function createOpsStore(options: EngineOptions = {}) {
   };
   const historical = buildHistoricalData();
   const trips = PLATES.map((_, index) => makeTrip(index, true));
+
+  /**
+   * Cena de abertura: o caminhão chegou na noite anterior, o recebedor não atendeu o aviso, o
+   * operador assumiu a Task e a espera já passou da franquia. Tudo sai das mesmas regras do motor.
+   */
+  const buildOpeningScene = () => {
+    const index = OPENING_SCENE.tripIndex;
+    const base = trips[index];
+    // receiverById ainda não existe quando o store padrão é criado na carga do módulo.
+    const receiver = RECEIVERS.find((candidate) => candidate.id === base.receiverId);
+    if (!receiver) throw new Error(`Unknown mock receiver: ${base.receiverId}`);
+    const arrivedAtMin = -OPENING_SCENE.waitedMin;
+    const approachAtMin = arrivedAtMin - OPENING_SCENE.approachLeadMin;
+    const pickupAtMin = arrivedAtMin - Math.round(base.routeKm / SIMULATION.speedKmh * 60);
+    const trip: Trip = {
+      ...base, progress: 1, position: interpolateRoute(getMockRoadRoute(base.receiverId), 1)!, phase: 'waiting',
+      notifiedBeforeArrival: false, arrivedAtMin, unloadAtMin: OPENING_SCENE.unloadInMin,
+    };
+    const call = buildCall({
+      id: id('call'), tripId: trip.id, trip, receiver, moment: 'approach',
+      atMin: approachAtMin, random: callRandom[index], answered: false,
+    });
+    const acknowledgedAtMin = arrivedAtMin + OPENING_SCENE.acknowledgedAfterMin;
+    const task: Task = { id: id('task'), tripId: trip.id, createdAtMin: arrivedAtMin, attempts: 1, status: 'acknowledged', acknowledgedAtMin, ...escalationLevel(1) };
+    reports[trip.id] = true;
+    // Mesma ordem do feed: o mais recente primeiro.
+    const feed = [
+      event(trip, 'OccurrenceCreated', arrivedAtMin + OPENING_SCENE.gateQueueAfterMin, { messageKey: 'occurrences.gateQueue' }, 'driver'),
+      event(trip, 'TaskAcknowledged', acknowledgedAtMin, { by: 'operator_mock' }, 'cco'),
+      event(trip, 'ReportSubmitted', arrivedAtMin, { completeFirst: true }, 'driver'),
+      event(trip, 'TaskCreated', arrivedAtMin, { attempt: 1, channel: 'push' }, 'system'),
+      event(trip, 'ArrivalRegistered', arrivedAtMin, { geofence: true, voiceCheckin: true }, 'driver'),
+      event(trip, 'ReceiverNotified', approachAtMin, { channel: 'ligacao', delivered: false, beforeArrival: true }, 'agent'),
+      event(trip, 'ReceiverCallResult', approachAtMin, { moment: 'approach', answered: call.answered, resultCode: call.resultCode, dock: call.dock }, 'agent'),
+      event(trip, 'ApproachDetected', approachAtMin, { leftKm: BUSINESS.approachKm }, 'system'),
+      event(trip, 'PickupConfirmed', pickupAtMin, { capacityTons: trip.capacityTons }, 'driver'),
+      event(trip, 'RouteAssigned', pickupAtMin, { receiverId: trip.receiverId }, 'cco'),
+    ];
+    trips[index] = trip;
+    return { trip, task, call, feed };
+  };
+  const opening = options.openingScene ? buildOpeningScene() : null;
+
   const tripMeta: Record<string, TripMetadata> = {};
   trips.forEach((trip) => { tripMeta[trip.id] = { plate: trip.plate, driver: trip.driver, receiverId: trip.receiverId }; });
   historical.calls.forEach((call) => {
@@ -214,11 +259,16 @@ export function createOpsStore(options: EngineOptions = {}) {
       simMinutes: 0, running: true,
       speed: options.speed ?? DEFAULT_SIMULATION_SPEED,
       operatorResponsiveness: options.operatorResponsiveness ?? SIMULATION.operatorResponsiveness,
-      trips, tripMeta, tasks: [], calls: [], historicalCalls: historical.calls, history: historical.deliveries,
-      feed: trips.flatMap((trip) => [
-        event(trip, 'PickupConfirmed', 0, { capacityTons: trip.capacityTons }, 'driver'),
-        event(trip, 'RouteAssigned', 0, { receiverId: trip.receiverId }, 'cco'),
-      ]),
+      trips, tripMeta, tasks: opening ? [opening.task] : [], calls: opening ? [opening.call] : [],
+      historicalCalls: historical.calls, history: historical.deliveries,
+      feed: [
+        ...trips.filter((trip) => trip.id !== opening?.trip.id).flatMap((trip) => [
+          event(trip, 'PickupConfirmed', 0, { capacityTons: trip.capacityTons }, 'driver'),
+          event(trip, 'RouteAssigned', 0, { receiverId: trip.receiverId }, 'cco'),
+        ]),
+        // A cena de abertura aconteceu antes das 08:00, então fica depois (mais antiga) no feed.
+        ...(opening?.feed ?? []),
+      ],
       tick: (minutes) => {
         if (!get().running || !Number.isFinite(minutes) || minutes <= 0) return;
         // Processa fronteiras de minuto mesmo ao avançar vários minutos em um teste.
@@ -384,7 +434,7 @@ export function createOpsStore(options: EngineOptions = {}) {
   });
 }
 
-export const opsStore = createOpsStore();
+export const opsStore = createOpsStore({ openingScene: true });
 
 export function useOps(): OpsState;
 export function useOps<T>(selector: (state: OpsState) => T): T;

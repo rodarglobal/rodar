@@ -36,4 +36,16 @@ test('stream da rota não ganha barra dupla quando a URL da API termina em /', a
   assert.equal(demoStreamUrl('https://api.example.test//', 2), 'https://api.example.test/cco/stream?rota_id=2');
   assert.equal(demoStreamUrl(' http://127.0.0.1:8000 ', 7), 'http://127.0.0.1:8000/cco/stream?rota_id=7');
   assert.equal(demoStreamUrl('https://api.example.test/api/', 2), 'https://api.example.test/api/cco/stream?rota_id=2');
+  // Com a chave da ligação real, o stream entrega também o que foi dito ao telefone.
+  assert.equal(demoStreamUrl('https://api.example.test/', 2, 'a b/c'), 'https://api.example.test/cco/stream?rota_id=2&chave=a%20b%2Fc');
+  assert.equal(demoStreamUrl('https://api.example.test/', 2, null), 'https://api.example.test/cco/stream?rota_id=2');
+});
+
+test('na ligação da Demo pública a fala de quem atende vem pelo canal com chave, não pelo evento gravado', async () => {
+  const { effectForEvent, effectForReceiverSpeech } = await import('../.cache/tests/services/livekit/demoBridge.js');
+  // O evento gravado é só a marca de que alguém respondeu: não vira linha no celular nem fala do tour.
+  assert.equal(effectForEvent('fala_recebedor', '(fala de quem atende não é gravada na demo pública)', { omitida: true }), null);
+  assert.deepEqual(effectForReceiverSpeech(' Doca 1 daqui 20 minutos '), { kind: 'receiver_line', who: 'receiver', text: 'Doca 1 daqui 20 minutos' });
+  assert.equal(effectForReceiverSpeech('   '), null);
+  assert.equal(effectForReceiverSpeech(undefined), null);
 });

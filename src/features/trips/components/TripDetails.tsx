@@ -7,6 +7,7 @@ import { confirmUnload, receiverById, useConnection } from '../../../services/op
 import { brl, hhmm } from '../../../utils/format';
 import { stayValue } from '../../../utils/stay';
 import { isTripClosed } from '../../../types/ops';
+import { OcorenCard } from '../../edi';
 import { useDriverHistory } from '../hooks/useDriverHistory';
 import { useTrip } from '../hooks/useTrip';
 import { TripDossier } from './TripDossier';
@@ -91,7 +92,7 @@ export function TripDetails({ tripId, route }: { tripId: string; route?: ReactNo
           )}
         </section>
         <section id="trv-map" className="trv-map" aria-label={t('tripView.map')}>{route}</section>
-        <div className="trv-dossier"><TripDossier tripId={trip.id} /></div>
+        <div className="trv-dossier"><TripDossier tripId={trip.id} /><OcorenCard tripId={trip.id} /></div>
 
         <aside className="trv-right">
           <TripTimeline tripId={trip.id} />

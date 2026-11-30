@@ -9,7 +9,7 @@ type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'ringing'; masked:
  * Cartão da Demo: o agente de voz liga de verdade para o celular de quem está vendo, como se fosse o recebedor.
  * Some quando o servidor responde 503 em `POST /demo/ligar` (ligação não configurada) ou não há backend.
  */
-export function RealCallCard({ onCallStarted }: { onCallStarted?: (routeId: number, maskedPhone: string) => void }) {
+export function RealCallCard({ onCallStarted }: { onCallStarted?: (routeId: number, maskedPhone: string, streamKey: string | null) => void }) {
   const { t } = useTranslation();
   const id = useId();
   const [phone, setPhone] = useState('');
@@ -23,7 +23,7 @@ export function RealCallCard({ onCallStarted }: { onCallStarted?: (routeId: numb
     setState({ kind: 'sending' });
     const result = await requestRealCall(phone, consent);
     setState(result.ok ? { kind: 'ringing', masked: result.masked } : { kind: 'error', error: result.error });
-    if (result.ok) onCallStarted?.(result.routeId, result.masked);
+    if (result.ok) onCallStarted?.(result.routeId, result.masked, result.streamKey);
   };
 
   if (!available) return null;

@@ -10,6 +10,7 @@ import { RodarMark } from './RodarLogo';
 import { ConnectionBanner } from './ConnectionBanner';
 import '../cco.css';
 import { APP_ROUTES } from '../lib/routes';
+import { SIM_MINUTES_PER_SECOND } from '../lib/config';
 import { useTheme } from '../lib/theme';
 
 /* Demo mobile vem primeiro: é a página de entrada da Demo (login cai direto nela). No modo API, o link some (filtro abaixo). */
@@ -28,6 +29,9 @@ export function Layout() {
   const isDashboard = location.pathname === APP_ROUTES.dashboard;
   const simMinutes = useOps((state) => state.simMinutes);
   const running = useOps((state) => state.running);
+  const speed = useOps((state) => state.speed);
+  // Segundos reais por minuto simulado na velocidade escolhida (0,5x → 4, 1x → 2, 2x → 1).
+  const secondsPerSimMinute = Math.round(1 / (SIM_MINUTES_PER_SECOND * (speed || 1)));
   const connection = useConnection();
   const connectedMode = connection.mode === 'api';
   const logout = useSession((state) => state.logout);
@@ -58,7 +62,7 @@ export function Layout() {
         </nav>
         <div className="cco-clock">
           <time>{clock(simMinutes)}</time>
-          <span>{t(connectedMode ? 'api.clock' : 'app.simClock')}</span>
+          <span>{connectedMode ? t('api.clock') : t('app.simClock', { count: secondsPerSimMinute })}</span>
         </div>
         <div className="cco-topbar-actions">
           <details className="cco-mode-menu">

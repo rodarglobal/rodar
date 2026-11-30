@@ -30,9 +30,9 @@
 | **Trilha** | Logística & automação |
 | **Em uma frase** | Um agente de voz que avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
 | **Demo no ar** | [rodar-web-beta.vercel.app/home](https://rodar-web-beta.vercel.app/home): site e painel do CCO no modo Demo, com deploy automático na Vercel (o botão **Ver a demo** entra direto, sem tela de login; o link direto é `/demo`) · [app do motorista no navegador](https://rodar-web-beta.vercel.app/mobile-web) |
-| **Ver sem instalar nada** | [tour em vídeo de 1 min](https://github.com/rodarglobal/rodar-web/blob/main/docs/assets/readme/tour.mp4) do site e do painel · [tour do app do motorista (1 min)](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a api real: 33 de 33 etapas](https://github.com/rodarglobal/rodar-backend/blob/main/evidence/validacao.md) · [o que ouvimos de recebedores em Sorocaba e Itu](evidence/validacao-campo.md) · [telas do app](https://github.com/rodarglobal/rodar-mobile#telas-do-aplicativo) |
+| **Ver sem instalar nada** | [tour em vídeo de 1 min](https://github.com/rodarglobal/rodar-web/blob/main/docs/assets/readme/tour.mp4) do site e do painel · [tour do app do motorista (1 min)](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a api real: 34 etapas, completas em 3 de 4 rodadas e 33 de 34 na outra](https://github.com/rodarglobal/rodar-backend/blob/main/evidence/validacao.md) · [o que ouvimos de recebedores em Sorocaba e Itu](evidence/validacao-campo.md) · [telas do app](https://github.com/rodarglobal/rodar-mobile#telas-do-aplicativo) |
 | **Repositórios** | [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-web](https://github.com/rodarglobal/rodar-web) (este) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) |
-| **Qualidade** | CI configurado neste repositório (lint, typecheck, testes e build a cada push/PR na `main`, veja o badge no topo) · deploy contínuo na Vercel · 779 testes automatizados: 483 no backend, 156 no web, 140 no mobile · [teste ponta a ponta no celular](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/E2E-CELULAR.md) (app nativo + voz LiveKit real + este backend + CCO, 20 de 20 etapas) |
+| **Qualidade** | CI configurado neste repositório (lint, typecheck, testes e build a cada push/PR na `main`, veja o badge no topo) · deploy contínuo na Vercel · 837 testes automatizados: 513 no backend, 184 no web, 140 no mobile · [teste ponta a ponta no celular](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/E2E-CELULAR.md) (app nativo + voz LiveKit real + este backend + CCO, 20 de 20 etapas) |
 | **Segurança** | JWT assinado no login, papel `cco` nas ações da central, CORS restrito, segredo do LLM e limite de ligações ([detalhes](https://github.com/rodarglobal/rodar-backend#segurança)) |
 | **O que é simulado** | login sem senha, GPS da rota, documentos fiscais e o modo Demo do painel: [lista completa](#o-que-é-simulado) |
 | **Glossário** | **CCO**: a central de operações da transportadora · **recebedor**: quem descarrega (CD, atacado, loja) · **doca**: o portão de descarga · **estadia**: o valor que a lei manda pagar pelo caminhão parado além de 5 h (a **franquia**; Lei 11.442) · **geocerca**: o raio em volta do destino que marca a chegada · **Task**: o pedido que o CCO precisa responder |
@@ -156,7 +156,7 @@ Em `/dashboard/trips/:id` ficam o motorista e os últimos 7 dias dele, onde ele 
 <summary><strong>6 · Estadia fechada e análises</strong></summary>
 <br />
 
-A descarga, confirmada por voz ou pelo CCO, encerra o contador. Em `/dashboard/metrics`, as análises cruzam período, recebedor, motorista e tipo de ocorrência. Mostram o funil dos avisos, ligações do agente × escaladas ao CCO por dia, espera média, estadia devida e contatos evitados, com exportação em CSV.
+A descarga, confirmada por voz ou pelo CCO, encerra o contador. Na página da viagem, o cartão **Ocorrências para o embarcador** mostra o que vai no arquivo **EDI OCOREN** (retirada, aproximação, aviso não atendido, fila na doca e entrega) e deixa baixar o arquivo; a linha de entrega leva a chegada e o fim da descarga em campos próprios, que é a prova da espera para o embarcador. Em `/dashboard/metrics`, as análises cruzam período, recebedor, motorista e tipo de ocorrência. Mostram o funil dos avisos, ligações do agente × escaladas ao CCO por dia, espera média, estadia devida e contatos evitados, com exportação em CSV.
 
 <img src="docs/assets/readme/metrics.jpg" alt="Análises: indicadores, funil dos avisos do agente, Agente × CCO por dia e ocorrências por tipo" width="80%" />
 </details>
@@ -172,7 +172,7 @@ A descarga, confirmada por voz ou pelo CCO, encerra o contador. Em `/dashboard/m
   <tr>
     <td><img src="docs/assets/readme/home-calculator.jpg" alt="Home: calculadora de quanto a espera custa para a frota" /><br /><sub>Calculadora de estadia (MOCK, não envia dados)</sub></td>
     <td><img src="docs/assets/readme/home-plugin.jpg" alt="Home: a RODAR se encaixa na operação do cliente, como um plug-in" /><br /><sub>Encaixa no TMS/ERP, na telefonia e no CCO do cliente</sub></td>
-    <td><img src="docs/assets/readme/login.jpg" alt="Login do painel com globo 3D e rotas rodoviárias do Brasil" /><br /><sub><b>Login</b> · <code>/login</code>: SSO simulado</sub></td>
+    <td><img src="docs/assets/readme/login.jpg" alt="Login do painel com globo 3D e rotas rodoviárias do Brasil" /><br /><sub><b>Login</b> · <code>/login</code>: entrada simulada, sem senha; só aparece para quem sai do painel ou vai conectar à API</sub></td>
   </tr>
   <tr>
     <td><img src="docs/assets/readme/dashboard.jpg" alt="Monitoramento do CCO" /><br /><sub><b>Monitoramento</b> · <code>/dashboard</code></sub></td>
@@ -182,7 +182,7 @@ A descarga, confirmada por voz ou pelo CCO, encerra o contador. Em `/dashboard/m
   <tr>
     <td><img src="docs/assets/readme/trip.jpg" alt="Motorista e viagem" /><br /><sub><b>Motorista e viagem</b> · <code>/dashboard/trips/:id</code></sub></td>
     <td><img src="docs/assets/readme/metrics.jpg" alt="Análises" /><br /><sub><b>Análises</b> · <code>/dashboard/metrics</code></sub></td>
-    <td valign="top"><sub><b>Operador</b> · <code>/dashboard/operator</code>: atende o fallback de chamada do agente pela sala LiveKit (RTC no navegador).<br /><br /><code>/</code> e os endereços antigos (<code>/metrics</code>, <code>/trips/:id</code>…) redirecionam para o equivalente em <code>/dashboard</code>. <code>/dashboard/receivers</code> e <code>/dashboard/calls</code> abrem as abas das Análises.</sub></td>
+    <td valign="top"><sub><b>Operador</b> · <code>/dashboard/operator</code>: atende o fallback de chamada do agente pela sala LiveKit (RTC no navegador).<br /><br /><code>/</code> abre a home; os endereços antigos (<code>/metrics</code>, <code>/trips/:id</code>…) redirecionam para o equivalente em <code>/dashboard</code>. Sem sessão, qualquer endereço do painel entra na Demo sozinho e abre a tela pedida, inclusive ao recarregar a página. <code>/dashboard/receivers</code> e <code>/dashboard/calls</code> abrem as abas das Análises.</sub></td>
   </tr>
 </table>
 
@@ -207,7 +207,7 @@ npm install
 npm run dev
 ```
 
-Abra a URL indicada pelo Vite, normalmente `http://localhost:5173`. Sem `VITE_API_BASE_URL`, o painel roda a **Demo** no navegador. Basta clicar em **Entrar com SSO**.
+Abra a URL indicada pelo Vite, normalmente `http://localhost:5173`. Sem `VITE_API_BASE_URL`, o painel roda a **Demo** no navegador: abra `/demo` (ou clique em **Ver a demo** na home) e ela entra direto, sem login.
 
 ```bash
 npm test
@@ -279,7 +279,7 @@ docker compose exec -T api python -m app.seed
 
 O seed cria dois operadores CCO e quatro motoristas de demonstração, e reexecutá-lo preserva os registros existentes. `GET /usuarios?role=cco` lista os perfis do login; `?role=driver`, os do celular.
 
-**Alertas e voz do agente.** Cada fala do motorista gera `alerta_motorista` no stream, com tipo, resumo, transcrição e prioridade. **Enviar mensagem ao motorista** persiste a mensagem e pede que o agente a fale (`enviada`, `falada`, `respondida` ou `offline`). Sem sessão de voz, o backend inicia a cascata `ligar(operador, motivo)`: primeiro Twilio PSTN, depois LiveKit RTC em `/dashboard/operator`, e escalada crítica após 30 s. As credenciais ficam só no backend, nunca em `VITE_*` nem no repositório.
+**Alertas e voz do agente.** Cada fala do motorista gera `alerta_motorista` no stream, com tipo, resumo, transcrição e prioridade. **Enviar mensagem ao motorista** persiste a mensagem e pede que o agente a fale (`enviada`, `falada`, `respondida` ou `offline`). Sem sessão de voz, o backend inicia a cascata `ligar(operador, motivo)`: primeiro o trunk SIP do LiveKit (quando configurado), depois Twilio PSTN e, sem atendimento, a sala LiveKit RTC em `/dashboard/operator`, e escalada crítica após 30 s. As credenciais ficam só no backend, nunca em `VITE_*` nem no repositório.
 
 Mais detalhes: [matriz de integração](docs/INTEGRACAO-BACKEND.md), [modelo mobile](docs/CONTRATO-MOBILE.md) e [exemplo de cliente TypeScript](docs/examples/mobile-client.ts).
 </details>
@@ -306,17 +306,19 @@ Referências: [Maps JavaScript API](https://developers.google.com/maps/documenta
 
 No modo API, a operação, os KPIs/ranking e os anexos vêm do backend. **SSO, notas fiscais e complementos comerciais continuam MOCK** e aparecem identificados assim. Os itens abaixo valem para a **Demo local**:
 
-- **SSO:** atraso local de 600 ms e usuário fictício, sem provedor externo.
-- **Frota:** oito caminhões e cinco recebedores fictícios na região de Campinas/SP. Não existe GPS real.
+- **Entrada no painel:** não há conta nem senha. `/demo` e qualquer endereço do painel entram sozinhos com um operador fictício (atraso local de 600 ms, sem provedor externo); a tela `/login` fica para quem sai pelo botão ou vai conectar à API.
+- **Frota:** oito caminhões e cinco recebedores fictícios na região de Campinas/SP. Não existe GPS real. A espera típica de cada recebedor segue a ordem do IER 2025 (o CD é o mais lento, com 11h40; o mercado de bairro, o mais rápido, com 2h).
 - **Caminhos:** cinco snapshots OSRM/OpenStreetMap versionados (obtidos em 22/11/2026). Não há consulta de tráfego.
-- **Tempo:** cada segundo real avança um minuto da operação, a partir das 08:00. Pausar congela o relógio.
+- **Tempo:** na velocidade 1x, cada dois segundos reais avançam um minuto da operação, a partir das 08:00. Pausar congela o relógio.
+- **Cena de abertura:** o painel abre com um caminhão de 30 t já parado há 11h20 no CD Varejo Norte, acima da franquia, para a estadia (R$ 525) aparecer no primeiro segundo. Ele descarrega 20 minutos simulados depois, com 11h40 de espera. Os outros sete caminhões começam em viagem.
 - **Eventos e Tasks:** aproximação, chegada, avisos, resposta do operador, escalada, ocorrência e descarga são gerados localmente.
 - **Ligações:** na Demo local, resultado e transcrição são texto simulado, sem áudio, SIP ou chamada telefônica. Com o backend configurado, a ligação real é uma opção por ação do visitante: o cartão **Receba a ligação do agente** e a etapa de ligação do tour com voz pedem `POST /demo/ligar`, e o agente LiveKit liga pelo trunk SIP do backend. Sem ligação configurada no servidor (503) ou sem backend, o cartão não aparece.
-- **App do motorista:** o tour e os comandos sugeridos são simulados; o teste opcional de voz por LiveKit usa uma sala e um agente externos quando configurados.
+- **OCOREN:** na Demo o arquivo é gerado no navegador, no layout 5.0 do backend, com transportadora, embarcador e nota fiscal fictícios (os mesmos do seed do backend). Nada é enviado a um embarcador. No modo API quem gera o arquivo é o backend.
+- **App do motorista:** a tela do celular, o tour em texto e os comandos sugeridos são simulados. Com o backend configurado, a voz do tour e a conversa ao vivo usam o agente LiveKit de verdade, por ação explícita do visitante.
 - **Histórico:** 63 entregas fictícias (nove por dia em sete dias), com seed 42. Os indicadores não representam desempenho real.
 - **Dossiê:** carga, notas fiscais e mensagens são fictícias.
 - **Cobrança:** marca fictícia em cerca de 15% das entregas com estadia positiva.
-- **Home:** a seção **Fontes** (`#fontes`) lista os documentos públicos de onde vêm os números da página, com link para o original; a lista fica em `HOME_SOURCES` (`src/features/home/model.ts`) e foi conferida em 28/11/2026. A seção **Em campo** (`#campo`) mostra os relatos de `HOME_FIELD_REPORTS` (`src/features/home/model.ts`), registrados em [`evidence/validacao-campo.md`](evidence/validacao-campo.md); a estadia de cada relato sai de `stayValue` com a carga do exemplo. Os formulários da calculadora e de contato validam no navegador e não enviam dados. O **Registro da viagem** da primeira tela é um exemplo com dados fictícios (`LANDING_EXAMPLE` em `src/lib/config.ts`): a espera de 11h40 é o tempo médio em centros de distribuição do IER 2025, e a estadia sai da mesma regra da Demo.
+- **Home:** a seção **Fontes** (`#fontes`) lista os documentos públicos de onde vêm os números da página, com link para o original; a lista fica em `HOME_SOURCES` (`src/features/home/model.ts`) e foi conferida em 28/11/2026. A seção **Em campo** (`#campo`) mostra os relatos de `HOME_FIELD_REPORTS` (`src/features/home/model.ts`), registrados em [`evidence/validacao-campo.md`](evidence/validacao-campo.md); a estadia de cada relato sai de `stayValue` com a carga do exemplo. Os formulários da calculadora e de contato validam no navegador e não enviam dados; o de contato diz isso antes do envio e aponta o canal de verdade do time (uma conversa no GitHub). Os botões dos três cartões de plano abrem a parte da Demo que cada um descreve (app do motorista, fila de alertas, análises). O **Registro da viagem** da primeira tela é um exemplo com dados fictícios (`LANDING_EXAMPLE` em `src/lib/config.ts`): a espera de 11h40 é o tempo médio em centros de distribuição do IER 2025, e a estadia sai da mesma regra da Demo.
 - **Solicitações e mensagens:** a terceira tela do Monitoramento traz três chamados fictícios de motorista. Responder tira o chamado da fila; a mensagem ao motorista passa por enviada → falada (2 s) → respondida (6 s) com uma resposta fixa. Nada é enviado à API.
 - **Cadastros:** em Motoristas e viagens, a Demo cadastra motoristas e operadores do CCO só em memória (oito motoristas e um operador fictícios iniciais, e-mails `.test`). Operadores novos aparecem no login da Demo; nada é enviado à API. A tela tem os mesmos cards, colunas e ações da API; os status que a Demo não simula ficam em zero.
 
@@ -345,6 +347,7 @@ src/
 │   ├── fleet/           mapa e seleção da frota
 │   ├── dispatch/        motoristas, publicação, edição de rota e arquivos
 │   ├── trips/           viagem, linha do tempo, conversa e dossiê
+│   ├── edi/             OCOREN da viagem: prévia, download e gerador local da Demo
 │   ├── tasks/           Tasks e solicitações do motorista
 │   ├── analytics/       análises, filtros, funil e exportação CSV
 │   ├── metrics/         KPIs da API
