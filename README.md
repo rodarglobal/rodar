@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>O RODAR é uma plataforma com um agente de voz com IA que conecta motorista, recebedor e a central de operações da transportadora (CCO), para que o caminhão não fique parado de graça.</strong><br />
-  Este repositório é a <strong>identidade e o acesso</strong> do RODAR: o <strong>Keycloak</strong> que faz o login do app e do painel, organiza as transportadoras e traz a marca RODAR.
+  Este repositório é a <strong>identidade e o acesso</strong> do RODAR: o <strong>Keycloak</strong> que vai fazer o login do app e do painel, organizar as transportadoras e trazer a marca RODAR. Hoje é um <strong>protótipo pendente</strong>: funciona no ambiente local, mas ainda não está ligado ao backend.
 </p>
 
 <p align="center">
