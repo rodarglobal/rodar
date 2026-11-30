@@ -6,7 +6,7 @@ import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_
 /**
  * Versão em texto da home, gerada no build (plugin em `vite.config.ts`) a partir dos mesmos textos (`home.ts`)
  * e números (`model.ts`, `config.ts`) que a página usa. Vai escondida dentro do `#root` do `index.html` e em `/llms.txt`,
- * para leitores sem JavaScript, buscadores e robôs avaliadores; o React substitui o `#root` ao montar, então a
+ * para leitores sem JavaScript, buscadores e ferramentas automáticas; o React substitui o `#root` ao montar, então a
  * página vista no navegador não muda.
  */
 export const SITE_URL = 'https://rodar-web-beta.vercel.app';

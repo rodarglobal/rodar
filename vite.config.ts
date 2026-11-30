@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 /**
- * Versão em texto da home para quem lê o HTML sem rodar JavaScript (buscadores, robôs avaliadores).
+ * Versão em texto da home para quem lê o HTML sem rodar JavaScript (buscadores, ferramentas automáticas).
  * Só no build: carrega `staticContent.ts` (mesmos textos e números da página), põe o HTML escondido
  * dentro do `#root` (o React o substitui ao montar, então a página no navegador não muda) e publica `/llms.txt`.
  */

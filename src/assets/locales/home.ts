@@ -308,7 +308,7 @@ export const homePt = {
   },
   staticPage: {
     title: 'RODAR: versão em texto da página inicial',
-    intro: 'Este é o conteúdo da página inicial da RODAR em texto, para leitores sem JavaScript, buscadores e robôs avaliadores. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. Este texto aparece no HTML de qualquer endereço do site, inclusive do painel: o painel, a demo e o app do motorista precisam de JavaScript para abrir.',
+    intro: 'Este é o conteúdo da página inicial da RODAR em texto, para leitores sem JavaScript, buscadores e ferramentas automáticas. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. Este texto aparece no HTML de qualquer endereço do site, inclusive do painel: o painel, a demo e o app do motorista precisam de JavaScript para abrir.',
     linksTitle: 'Links',
     links: {
       home: 'Página inicial',
@@ -643,7 +643,7 @@ export const homeEn: typeof homePt = {
   },
   staticPage: {
     title: 'RODAR: text version of the home page',
-    intro: 'This is the RODAR home page as plain text, for readers without JavaScript, search engines and automated judges. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. This text is in the HTML of every address on the site, including the dashboard: the dashboard, the demo and the driver app need JavaScript to open.',
+    intro: 'This is the RODAR home page as plain text, for readers without JavaScript, search engines and other automated tools. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. This text is in the HTML of every address on the site, including the dashboard: the dashboard, the demo and the driver app need JavaScript to open.',
     linksTitle: 'Links',
     links: {
       home: 'Home page',
