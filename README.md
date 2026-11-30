@@ -21,7 +21,14 @@
   <sub>Ambiente local, com dados fictícios. À esquerda, captura do app do motorista num Android real; ao centro, o login em tela larga; à direita, o console de administração.</sub>
 </p>
 
-> **🧭 O repositório principal da submissão é o [rodar-web](https://github.com/rodarglobal/rodar-web).** Comece por lá ([Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)): landing, painel do CCO com os modos DEMO e LIVE, demo do app com voz e vídeo de apresentação. Este repositório é **auxiliar** e um **protótipo pendente**: o login com Keycloak funciona no ambiente local, mas não foi testado em produção. **Só faltou ligar no backend:** o [rodar-backend](https://github.com/rodarglobal/rodar-backend) ainda não valida o token do Keycloak, e a demo publicada segue com o login simulado.
+> **🧭 O repositório principal da submissão é o [rodar-web](https://github.com/rodarglobal/rodar-web).** Comece por lá ([Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)): landing, painel do CCO com os modos DEMO e LIVE, demo do app com voz e vídeo de apresentação.
+
+| Repositório | Papel |
+|---|---|
+| [rodar-web](https://github.com/rodarglobal/rodar-web) · **principal da submissão** | site público, painel do CCO e demo do app no navegador; os links no ar estão em [Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui) |
+| [rodar-backend](https://github.com/rodarglobal/rodar-backend) | API, agente de voz (LiveKit), regras de estadia e escalonamento, telefonia e infra AWS |
+| [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) | app nativo do motorista (Android, Expo + React Native) |
+| [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) · auxiliar, **protótipo pendente** (**você está aqui**) | login OIDC e base dos tenants (uma organização por transportadora, com a sua regra de negócio); não testado em produção, só faltou ligar no backend |
 
 ## Para o júri
 
@@ -32,7 +39,7 @@
 | **Estado** | **Protótipo pendente**, não testado em produção. Login OIDC + PKCE, Organizations e papéis funcionam no ambiente local e na CI; falta ligar no backend (validar o token e filtrar pela empresa) |
 | **Tenants** | O Keycloak vai ser a base dos tenants: cada transportadora é uma Organization, com a sua regra de negócio associada no backend |
 | **Estrutura** | Um realm `rodar` por ambiente · cada produto é um client · cada transportadora é uma Organization ([por quê](docs/adr/0001-estrutura-realm-clients-organizations.md)) |
-| **Repositórios** | [rodar-web](https://github.com/rodarglobal/rodar-web) (principal) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (este, auxiliar, protótipo pendente) |
+| **Repositórios** | [rodar-web](https://github.com/rodarglobal/rodar-web) (principal) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (auxiliar, protótipo pendente) · você está no **rodar-keycloak** |
 | **Qualidade** | CI sobe o Keycloak de verdade a cada push e PR, aplica temas e empresas e faz o login do app com PKCE para três perfis, conferindo papéis, empresas e o tema |
 | **Segurança** | Authorization Code + PKCE, sem password grant · token com audiência `rodar-api` · proteção contra força bruta · token sem dados do negócio ([detalhes](#segurança)) |
 | **O que é simulado** | usuários e transportadoras fictícios, senha única de teste e Keycloak em modo de desenvolvimento: [lista completa](#o-que-é-simulado) |
@@ -294,4 +301,4 @@ O tema de login herda as páginas do `keycloak.v2` (senha, OTP, erro, sessão ex
 
 **Histórico:** o projeto começou como *AvisAI*, em 21–22/11/2026, e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Este repositório foi criado em 25/11/2026 para o login real do app; começou com o realm `avisai` e, em 26/11, foi reorganizado no realm `rodar`, com clients por produto e transportadoras como Organizations. O AvisAI segue como o nome do agente de voz.
 
-Repositórios: [rodar-web](https://github.com/rodarglobal/rodar-web) (principal da submissão: [comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · este (rodar-keycloak, auxiliar, protótipo pendente).
+Repositórios: [rodar-web](https://github.com/rodarglobal/rodar-web) (principal da submissão: [comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (auxiliar, protótipo pendente). Você está no **rodar-keycloak**.
