@@ -22,16 +22,20 @@
   <sub>▶️ <a href="docs/assets/readme/tour.mp4">Ver em vídeo (MP4, 1 min)</a></sub>
 </p>
 
+> **🧭 O repositório principal da submissão é o [rodar-web](https://github.com/rodarglobal/rodar-web).** Comece por lá ([Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)): landing, painel do CCO com os modos DEMO e LIVE, demo do app com voz e vídeo de apresentação. **Este repositório é o app nativo do motorista**; a API e o agente de voz estão em [rodar-backend](https://github.com/rodarglobal/rodar-backend).
+
 ## Para o júri
 
 | | |
 |---|---|
 | **Trilha** | Logística & automação |
 | **Em uma frase** | Um agente de voz que avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
-| **Abrir o app no navegador** | [rodar-web-beta.vercel.app/mobile-web](https://rodar-web-beta.vercel.app/mobile-web): demonstração interativa do app do motorista, sem login e com dados fictícios (publicada pelo [rodar-web](https://github.com/rodarglobal/rodar-web)). O botão **Testar ao vivo (LiveKit)** fala com o agente de voz real |
-| **Ver sem instalar nada** | [tour do app (1 min)](docs/assets/readme/tour.mp4) · [tour do site e do painel (1 min)](https://github.com/rodarglobal/rodar-web/blob/main/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a API real: 33 de 33 etapas](https://github.com/rodarglobal/rodar-backend/blob/main/evidence/validacao.md) · [telas do app](#telas-do-aplicativo) |
-| **Repositórios** | [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-web](https://github.com/rodarglobal/rodar-web) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) (este) |
-| **Qualidade** | CI em cada repositório com lint e testes (e typecheck nos fronts) · 745 testes automatizados: 453 no backend, 152 no web, 140 no mobile · lint do mobile sem nenhum aviso · [teste ponta a ponta no celular](docs/E2E-CELULAR.md): app nativo + voz LiveKit real + backend + CCO, 20 de 20 etapas por voz |
+| **Repositório principal** | [rodar-web](https://github.com/rodarglobal/rodar-web): todos os links da avaliação estão em [Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui) |
+| **Abrir o app no navegador** | [rodar-web-beta.vercel.app/dashboard/mobile-demo](https://rodar-web-beta.vercel.app/dashboard/mobile-demo): demonstração do app do motorista ao lado do monitoramento do CCO, sem login e com dados fictícios (publicada pelo [rodar-web](https://github.com/rodarglobal/rodar-web)). Escolha **Começar com voz** para ouvir o AvisAI narrar o tour e conversar com ele; no fim, ele pode ligar para o seu celular, com você no papel do recebedor. O número completo não é guardado: só é usado para discar, e o backend registra apenas a forma mascarada para o limite de ligações. Em tela cheia: [/mobile-web](https://rodar-web-beta.vercel.app/mobile-web) |
+| **Backend em produção** | [d3fy4m7zwukr3x.cloudfront.net/docs](https://d3fy4m7zwukr3x.cloudfront.net/docs) (AWS, com banco), o mesmo que o app usa em `EXPO_PUBLIC_API_MODE=http` |
+| **Ver sem instalar nada** | [tour do app (1 min)](docs/assets/readme/tour.mp4) · [tour do site e do painel (1 min)](https://github.com/rodarglobal/rodar-web/blob/main/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a API real: 34 etapas, completas em 3 de 4 rodadas e 33 de 34 na outra](https://github.com/rodarglobal/rodar-backend/blob/main/evidence/validacao.md) · [telas do app](#telas-do-aplicativo) |
+| **Repositórios** | [rodar-web](https://github.com/rodarglobal/rodar-web) (principal) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) (este) |
+| **Qualidade** | CI em cada repositório com lint e testes (e typecheck nos fronts) · 837 testes automatizados: 513 no backend, 184 no web, 140 no mobile · lint do mobile sem nenhum aviso · [teste ponta a ponta no celular](docs/E2E-CELULAR.md): app nativo + voz LiveKit real + backend + CCO, 20 de 20 etapas por voz |
 | **Segurança** | JWT assinado no login, papel `cco` nas ações da central, CORS restrito, segredo do LLM e limite de ligações ([detalhes](https://github.com/rodarglobal/rodar-backend#segurança)) |
 | **O que é simulado** | login sem senha, GPS da rota, documentos fiscais e o modo Mock do app: [lista completa](#o-que-é-simulado) |
 | **Glossário** | **CCO**: a central de operações da transportadora · **recebedor**: quem descarrega (CD, atacado, loja) · **doca**: o portão de descarga · **estadia**: o valor que a lei manda pagar pelo caminhão parado além de 5 h (a **franquia**; Lei 11.442) · **geocerca**: o raio em volta do destino (300 m no app) que marca a chegada · **Task**: o pedido que o CCO precisa responder |
@@ -467,4 +471,4 @@ Nenhum código proprietário anterior ao hackathon foi usado. Só pacotes open-s
 
 **Histórico:** o projeto começou como *AvisAI*, em 21–22/11/2026, e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Os repositórios foram criados em 22/11/2026 e todo o histórico de commits está neles; o AvisAI virou o nome do agente de voz do RODAR.
 
-Repositórios: [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-web](https://github.com/rodarglobal/rodar-web) · este (rodar-mobile).
+Repositórios: [rodar-web](https://github.com/rodarglobal/rodar-web) (principal da submissão: [comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · este (rodar-mobile).
