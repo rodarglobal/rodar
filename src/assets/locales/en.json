@@ -180,6 +180,10 @@
         "start": "Great! Now keep an eye on the phone right here, and I'll show you everything.",
         "startNoCall": "No problem, we'll go without the call. Keep an eye on the phone right here, and I'll show you everything.",
         "callNow": "And this call is real: I'm calling your phone right now. Pick up as if you were the receiver of the load and tell me the dock and the time.",
+        "callHeard": "On the phone, the receiver said: “{{said}}”.",
+        "callRegistered": "Logged: {{result}}.",
+        "callDock": "dock {{dock}}",
+        "callNoAnswer": "The receiver didn't answer, and the attempt was logged as proof for detention.",
         "callDone": "Thanks! That's how the receiver learns the truck is arriving. Let's keep going.",
         "callFailed": "I couldn't complete the call right now, but the tour goes on.",
         "done": "That's RODAR! Feel free to explore the app and the dashboard. If you want to ask me something, just turn on the microphone."
