@@ -586,3 +586,60 @@ test('cancelamento REST prevalece sobre posição SSE antiga e não reabre a via
     runtime.stop();
   }
 });
+
+test('contrato /cco/estado: motivos aproximacao, cco_sem_resposta e atraso passam por isCall e projectSnapshot', async () => {
+  const data = sample();
+  data.ligacoes = [
+    { ...call, id: 41, motivo: 'aproximacao' },
+    { ...call, id: 42, task_id: 2, motivo: 'cco_sem_resposta', modo: 'sip', numero: '+55 (11) *****-0001', status: 'nao_atendida',
+      iniciada_em: '2026-11-22T08:10:00', encerrada_em: '2026-11-22T08:11:00', atendida: false, doca: null, previsao: null,
+      resposta_resumo: null, transcricao: [] },
+    { ...call, id: 43, motivo: 'atraso', status: 'em_andamento', iniciada_em: '2026-11-22T07:40:00', encerrada_em: null,
+      atendida: false, doca: null, resposta_resumo: null, transcricao: [] },
+  ];
+  const requests = [];
+  const api = new ApiClient('http://localhost:8000/api', {
+    fetch: async (url, options) => { requests.push(`${options.method} ${url}`); return json(data); },
+  });
+  const received = await api.getSnapshot();
+  assert.deepEqual(requests, ['GET http://localhost:8000/api/cco/estado']);
+  assert.deepEqual(received.ligacoes.map((item) => item.motivo), ['aproximacao', 'cco_sem_resposta', 'atraso']);
+
+  const projected = projectSnapshot(received, new Map(), now);
+  const byId = Object.fromEntries(projected.calls.map((item) => [item.id, item]));
+  assert.deepEqual(projected.calls.map((item) => item.id), ['api-call-41', 'api-call-42', 'api-call-43']);
+  assert.equal(byId['api-call-41'].moment, 'approach');
+  assert.equal(byId['api-call-41'].resultCode, 'dock_confirmed');
+  assert.equal(byId['api-call-41'].dock, 'A-2');
+  assert.equal(byId['api-call-42'].moment, 'escalation');
+  assert.equal(byId['api-call-42'].resultCode, 'no_answer');
+  assert.equal(byId['api-call-42'].answered, false);
+  assert.equal(byId['api-call-42'].dock, undefined);
+  assert.equal(byId['api-call-43'].moment, 'delay');
+  assert.equal(byId['api-call-43'].resultCode, 'in_progress');
+  for (const item of projected.calls) {
+    assert.equal(item.source, 'api');
+    assert.equal(item.tripId, routeKey(1));
+    assert.equal(item.plate, route.placa);
+  }
+  assert.deepEqual(byId['api-call-41'].transcript, [{ who: 'receiver', text: 'Doca A-2' }]);
+  // Aviso antes da chegada: a aproximação atendida e encerrada antes do início da estadia.
+  assert.equal(projected.trips[0].notifiedBeforeArrival, true);
+});
+
+test('contrato /cco/estado: escalada do CCO não conta como aviso antes da chegada', () => {
+  const data = sample();
+  data.ligacoes = [{ ...call, motivo: 'cco_sem_resposta', task_id: 2 }];
+  const projected = projectSnapshot(data, new Map(), now);
+  assert.equal(projected.calls[0].moment, 'escalation');
+  assert.equal(projected.trips[0].notifiedBeforeArrival, false);
+});
+
+test('contrato /cco/estado: motivo, modo ou status fora do contrato rejeitam o estado inteiro', async () => {
+  for (const override of [{ motivo: 'outro' }, { motivo: undefined }, { modo: 'pstn' }, { status: 'cancelada' }]) {
+    const data = sample();
+    data.ligacoes = [{ ...call, ...override }];
+    const api = new ApiClient('http://localhost:8000/api', { fetch: async () => json(data) });
+    await assert.rejects(api.getSnapshot(), (error) => error.code === 'invalid_response', JSON.stringify(override));
+  }
+});

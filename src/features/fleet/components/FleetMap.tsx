@@ -120,7 +120,12 @@ function RoadMap({ trips, selected, onSelect, following, fitRequest, tripId }: {
         mapRes.dirty = true;
         if (mapRes.renderedRoute.startsWith(`${trip.id}:`)) mapRes.renderedRoute = '';
         mapRes.base.get(trip.receiverId)?.setPath(road.geometry.points);
-      }).catch(() => { mapRes.snapping.delete(trip.id); });
+      }).catch(() => {
+        // Cache negativo: a falha fica com o traçado do backend até a rota mudar (novos recursos do mapa),
+        // em vez de repetir a consulta à Routes API a cada tick.
+        mapRes.snapped.set(trip.id, base);
+        mapRes.snapping.delete(trip.id);
+      });
     }
     return base;
   };
