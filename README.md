@@ -287,6 +287,6 @@ O tema de login herda as páginas do `keycloak.v2` (senha, OTP, erro, sessão ex
 
 [MIT](LICENSE) · **v0.1.0**
 
-**Histórico:** o projeto começou como *AvisAI* no hackathon UNMUTE by Agora (21–22/11/2026) e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Este repositório foi criado em 25/11/2026 para o login real do app; começou com o realm `avisai` e, em 26/11, foi reorganizado no realm `rodar`, com clients por produto e transportadoras como Organizations. O AvisAI segue como o nome do agente de voz.
+**Histórico:** o projeto começou como *AvisAI*, em 21–22/11/2026, e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Este repositório foi criado em 25/11/2026 para o login real do app; começou com o realm `avisai` e, em 26/11, foi reorganizado no realm `rodar`, com clients por produto e transportadoras como Organizations. O AvisAI segue como o nome do agente de voz.
 
 Repositórios: [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-web](https://github.com/rodarglobal/rodar-web) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · este (rodar-keycloak).
