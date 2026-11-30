@@ -91,14 +91,19 @@ def test_metadata_informa_identidade_do_agente_ou_usa_a_sala_como_fallback():
 
 
 class _Pacote:
-    def __init__(self, data: bytes, topic: str = "rodar.control"):
+    def __init__(self, data: bytes, topic: str = "rodar.control", participant=None):
         self.data = data
         self.topic = topic
+        self.participant = participant
 
 
 def test_comando_de_fala_valido_e_os_recusados():
     fala = va._comando_fala(_Pacote(json.dumps({"action": "speak", "text": " Oi ", "priority": "interrupt"}).encode()))
-    assert fala == {"text": "Oi", "priority": "INTERRUPT"}
+    assert fala == {"text": "Oi", "priority": "INTERRUPT", "id": None}
+    com_id = va._comando_fala(_Pacote(json.dumps({"action": "speak", "text": "Oi", "id": "fala-3"}).encode()))
+    assert com_id["id"] == "fala-3"
+    # Id fora do formato não vira destino de confirmação, mas a fala segue valendo.
+    assert va._comando_fala(_Pacote(json.dumps({"action": "speak", "text": "Oi", "id": "x y"}).encode()))["id"] is None
     assert va._comando_fala(_Pacote(b'{"action": "speak", "text": "oi"}', topic="outro")) is None
     assert va._comando_fala(_Pacote(b"nao e json")) is None
     assert va._comando_fala(_Pacote(b'{"action": "speak", "text": ""}')) is None
@@ -179,3 +184,99 @@ async def test_sem_chave_da_openai_nem_consulta_e_segue_no_gemini(monkeypatch):
 
     assert isinstance(await va._modelo_voz(), va.inference.RealtimeModel)
     assert not consulta.called
+
+
+class _Visitante:
+    identity = "visitante-1"
+
+
+class _Fala:
+    """SpeechHandle de mentira: aguardar = esperar o áudio tocar."""
+    def __init__(self, interrompida: bool = False):
+        self.interrupted = interrompida
+        self.tocada = False
+
+    def __await__(self):
+        async def tocar():
+            self.tocada = True
+            return self
+        return tocar().__await__()
+
+
+class _Sessao:
+    def __init__(self, falha: bool = False, interrompida: bool = False):
+        self.current_speech = None
+        self.falha = falha
+        self.falas: list[_Fala] = []
+        self.interrompida = interrompida
+
+    def generate_reply(self, **_kwargs):
+        if self.falha:
+            raise RuntimeError("AgentSession is closing, cannot use generate_reply()")
+        fala = _Fala(self.interrompida)
+        self.falas.append(fala)
+        return fala
+
+
+class _Local:
+    def __init__(self):
+        self.publicados: list[tuple[dict, dict]] = []
+        self.atributos: dict[str, str] = {}
+
+    async def publish_data(self, payload, **kwargs):
+        self.publicados.append((json.loads(payload), kwargs))
+
+    async def set_attributes(self, attributes):
+        self.atributos.update(attributes)
+
+
+class _Sala:
+    name = "rodar-tour-teste"
+
+    def __init__(self):
+        self.local_participant = _Local()
+        self.handlers = {}
+
+    def on(self, evento, handler):
+        self.handlers[evento] = handler
+
+
+class _Ctx:
+    def __init__(self):
+        self.room = _Sala()
+
+
+async def _pedir_fala(sessao: _Sessao, comando: dict) -> _Ctx:
+    import asyncio
+    ctx = _Ctx()
+    va._ouvir_falas(ctx, sessao, limite=va.MAX_FALA_TOUR)
+    ctx.room.handlers["data_received"](_Pacote(json.dumps(comando).encode(), participant=_Visitante()))
+    for _ in range(5):
+        await asyncio.sleep(0)
+    return ctx
+
+
+async def test_fala_pedida_com_id_e_confirmada_a_quem_pediu_depois_de_tocar():
+    sessao = _Sessao()
+    ctx = await _pedir_fala(sessao, {"action": "speak", "text": "Etapa 1", "id": "fala-1"})
+
+    assert sessao.falas and sessao.falas[0].tocada
+    assert ctx.room.local_participant.atributos == {va.ATRIBUTO_CONFIRMA_FALA: "1"}
+    corpo, opcoes = ctx.room.local_participant.publicados[-1]
+    assert corpo == {"event": "spoken", "id": "fala-1", "ok": True, "interrupted": False}
+    assert opcoes == {"reliable": True, "topic": "rodar.control", "destination_identities": ["visitante-1"]}
+
+
+async def test_fala_interrompida_tambem_e_confirmada():
+    ctx = await _pedir_fala(_Sessao(interrompida=True), {"action": "speak", "text": "Etapa 2", "id": "fala-2"})
+    assert ctx.room.local_participant.publicados[-1][0]["interrupted"] is True
+
+
+async def test_fala_que_falha_confirma_com_ok_false_para_a_tela_nao_esperar():
+    ctx = await _pedir_fala(_Sessao(falha=True), {"action": "speak", "text": "Etapa 3", "id": "fala-3"})
+    assert ctx.room.local_participant.publicados[-1][0] == {"event": "spoken", "id": "fala-3", "ok": False, "interrupted": False}
+
+
+async def test_fala_sem_id_nao_publica_confirmacao():
+    ctx = await _pedir_fala(_Sessao(), {"action": "speak", "text": "Aviso do backend"})
+    assert ctx.room.local_participant.publicados == []

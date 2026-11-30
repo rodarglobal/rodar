@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import re
 from typing import Any
 
 import httpx
@@ -130,6 +131,9 @@ async def accept_job(req: agents.JobRequest) -> None:
 
 
 MAX_FALA_TOUR = 600
+ID_FALA_VALIDO = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# Atributo do agente na sala: ele confirma cada fala pedida com id (a tela pode esperar o fim de verdade).
+ATRIBUTO_CONFIRMA_FALA = "rodar.fala_confirmada"
 
 
 def _instrucao_fala(texto: str, idioma: str = "pt-BR") -> str:
@@ -153,7 +157,25 @@ def _comando_fala(packet: rtc.DataPacket, limite: int | None = None) -> dict[str
     text = command["text"].strip()
     if not text or (limite is not None and len(text) > limite):
         return None
-    return {"text": text, "priority": str(command.get("priority", "APPEND")).upper()}
+    # Id opcional: quem pediu recebe a confirmação quando a fala termina de tocar (ver `_confirmar_fala`).
+    fala_id = command.get("id")
+    fala_id = fala_id if isinstance(fala_id, str) and ID_FALA_VALIDO.match(fala_id) else None
+    return {"text": text, "priority": str(command.get("priority", "APPEND")).upper(), "id": fala_id}
+
+
+async def _confirmar_fala(ctx: agents.JobContext, destino: str, fala_id: str, ok: bool, interrompida: bool) -> None:
+    """Avisa quem pediu a fala que ela acabou (tocada inteira, interrompida ou que falhou).
+
+    O tour da Demo só passa de etapa com essa confirmação: o indicador de "falando" da sala some nas pausas
+    entre frases e o início da fala pode demorar, e adivinhar pelo indicador deixava a voz atrás da tela.
+    """
+    payload = json.dumps({"event": "spoken", "id": fala_id, "ok": ok, "interrupted": interrompida})
+    try:
+        await ctx.room.local_participant.publish_data(
+            payload.encode(), reliable=True, topic="rodar.control", destination_identities=[destino],
+        )
+    except Exception:  # noqa: BLE001  (quem pediu pode já ter saído da sala)
+        log.warning("não foi possível confirmar a fala %s: room=%s", fala_id, ctx.room.name)
 
 
 def _ouvir_falas(ctx: agents.JobContext, session: AgentSession, idioma: str = "pt-BR", limite: int | None = None) -> None:
@@ -168,16 +190,33 @@ def _ouvir_falas(ctx: agents.JobContext, session: AgentSession, idioma: str = "p
             return
 
         async def speak() -> None:
-            async with speech_lock:
-                if command["priority"] == "INTERRUPT":
-                    await session.interrupt(force=True)
-                elif session.current_speech is not None:
-                    await session.current_speech.wait_for_playout()
-                await session.generate_reply(instructions=_instrucao_fala(command["text"], idioma), allow_interruptions=True)
+            ok, interrompida = False, False
+            try:
+                async with speech_lock:
+                    if command["priority"] == "INTERRUPT":
+                        await session.interrupt(force=True)
+                    elif session.current_speech is not None:
+                        await session.current_speech.wait_for_playout()
+                    fala = session.generate_reply(instructions=_instrucao_fala(command["text"], idioma), allow_interruptions=True)
+                    await fala  # espera o áudio terminar de tocar na sala, não só a geração
+                    ok, interrompida = True, fala.interrupted
+            except Exception:  # noqa: BLE001  (sessão encerrando: a confirmação sai com ok=false)
+                log.warning("fala pedida não saiu: room=%s", ctx.room.name)
+            finally:
+                if command["id"] and packet.participant is not None:
+                    await _confirmar_fala(ctx, packet.participant.identity, command["id"], ok, interrompida)
 
         asyncio.create_task(speak())
 
     ctx.room.on("data_received", on_data)
+
+    async def anunciar_confirmacao() -> None:
+        try:
+            await ctx.room.local_participant.set_attributes({ATRIBUTO_CONFIRMA_FALA: "1"})
+        except Exception:  # noqa: BLE001  (sem o atributo, a tela segue pelo indicador de fala)
+            log.warning("não foi possível anunciar a confirmação de fala: room=%s", ctx.room.name)
+
+    asyncio.create_task(anunciar_confirmacao())
 
 
 async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
