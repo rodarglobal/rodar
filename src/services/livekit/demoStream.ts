@@ -1,8 +1,16 @@
-import { type DemoBridgeEffect, effectForClientAction, effectForEvent, effectForSpeech } from './demoBridge';
+import { type DemoBridgeEffect, effectForClientAction, effectForEvent, effectForSpeech } from './demoBridge.js';
+
+/**
+ * URL do stream da rota. `VITE_API_BASE_URL` pode terminar em `/` (como na Vercel): sem tirar a barra,
+ * o pedido sai como `//cco/stream`, o backend devolve 404 e o tour nunca sabe que a ligação acabou.
+ */
+export function demoStreamUrl(baseUrl: string, routeId: number): string {
+  return `${baseUrl.trim().replace(/\/+$/, '')}/cco/stream?rota_id=${encodeURIComponent(String(routeId))}`;
+}
 
 /** Acompanha o `/cco/stream` da rota de demonstração enquanto a voz ao vivo ou a ligação real estão ativas. */
 export function openDemoStream(baseUrl: string, routeId: number, onEffect: (effect: DemoBridgeEffect) => void): () => void {
-  const source = new EventSource(`${baseUrl}/cco/stream?rota_id=${encodeURIComponent(String(routeId))}`);
+  const source = new EventSource(demoStreamUrl(baseUrl, routeId));
   const listen = (channel: string, read: (data: Record<string, unknown>) => DemoBridgeEffect | null) => {
     source.addEventListener(channel, (event) => {
       let data: unknown;

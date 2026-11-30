@@ -29,3 +29,11 @@ test('a ligação real ao recebedor aparece fala a fala e termina com a doca', (
   assert.deepEqual(effectForEvent('resposta_recebedor', 'Recebedor respondeu', { doca: '3', previsao: '15:30' }), { kind: 'receiver_answer', dock: '3', time: '15:30' });
   assert.deepEqual(effectForEvent('ligacao_nao_atendida', '', {}), { kind: 'receiver_no_answer' });
 });
+
+test('stream da rota não ganha barra dupla quando a URL da API termina em /', async () => {
+  const { demoStreamUrl } = await import('../.cache/tests/services/livekit/demoStream.js');
+  assert.equal(demoStreamUrl('https://api.example.test/', 2), 'https://api.example.test/cco/stream?rota_id=2');
+  assert.equal(demoStreamUrl('https://api.example.test//', 2), 'https://api.example.test/cco/stream?rota_id=2');
+  assert.equal(demoStreamUrl(' http://127.0.0.1:8000 ', 7), 'http://127.0.0.1:8000/cco/stream?rota_id=7');
+  assert.equal(demoStreamUrl('https://api.example.test/api/', 2), 'https://api.example.test/api/cco/stream?rota_id=2');
+});
