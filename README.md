@@ -22,7 +22,14 @@
   <sub>▶️ <a href="docs/assets/readme/tour.mp4">Ver em vídeo (MP4, 1 min)</a></sub>
 </p>
 
-> **🧭 O repositório principal da submissão é o [rodar-web](https://github.com/rodarglobal/rodar-web).** Comece por lá ([Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)): landing, painel do CCO com os modos DEMO e LIVE, demo do app com voz e vídeo de apresentação. **Este repositório é o app nativo do motorista**; a API e o agente de voz estão em [rodar-backend](https://github.com/rodarglobal/rodar-backend).
+> **🧭 O repositório principal da submissão é o [rodar-web](https://github.com/rodarglobal/rodar-web).** Comece por lá ([Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)): landing, painel do CCO com os modos DEMO e LIVE, demo do app com voz e vídeo de apresentação.
+
+| Repositório | Papel |
+|---|---|
+| [rodar-web](https://github.com/rodarglobal/rodar-web) · **principal da submissão** | site público, painel do CCO e demo do app no navegador; os links no ar estão em [Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui) |
+| [rodar-backend](https://github.com/rodarglobal/rodar-backend) | API, agente de voz (LiveKit), regras de estadia e escalonamento, telefonia e infra AWS |
+| [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) (**você está aqui**) | app nativo do motorista (Android, Expo + React Native) |
+| [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) · auxiliar, **protótipo pendente** | login OIDC e base dos tenants (uma organização por transportadora, com a sua regra de negócio); não testado em produção, só faltou ligar no backend |
 
 ## Para o júri
 
@@ -34,7 +41,7 @@
 | **Abrir o app no navegador** | [rodar-web-beta.vercel.app/dashboard/mobile-demo](https://rodar-web-beta.vercel.app/dashboard/mobile-demo): demonstração do app do motorista ao lado do monitoramento do CCO, sem login e com dados fictícios (publicada pelo [rodar-web](https://github.com/rodarglobal/rodar-web)). Escolha **Começar com voz** para ouvir o AvisAI narrar o tour e conversar com ele; no fim, ele pode ligar para o seu celular, com você no papel do recebedor. O número completo não é guardado: só é usado para discar, e o backend registra apenas a forma mascarada para o limite de ligações. Em tela cheia: [/mobile-web](https://rodar-web-beta.vercel.app/mobile-web) |
 | **Backend em produção** | [d3fy4m7zwukr3x.cloudfront.net/docs](https://d3fy4m7zwukr3x.cloudfront.net/docs) (AWS, com banco), o mesmo que o app usa em `EXPO_PUBLIC_API_MODE=http` |
 | **Ver sem instalar nada** | [tour do app (1 min)](docs/assets/readme/tour.mp4) · [tour do site e do painel (1 min)](https://github.com/rodarglobal/rodar-web/blob/main/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a API real: 34 etapas, completas em 3 de 4 rodadas e 33 de 34 na outra](https://github.com/rodarglobal/rodar-backend/blob/main/evidence/validacao.md) · [telas do app](#telas-do-aplicativo) |
-| **Repositórios** | [rodar-web](https://github.com/rodarglobal/rodar-web) (principal) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) (este) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (auxiliar, protótipo pendente: login OIDC e base dos tenants, uma organização por transportadora com a sua regra de negócio; não testado em produção) |
+| **Repositórios** | [rodar-web](https://github.com/rodarglobal/rodar-web) (principal) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (auxiliar, protótipo pendente) · você está no **rodar-mobile** |
 | **Qualidade** | CI em cada repositório com lint e testes (e typecheck nos fronts) · 839 testes automatizados: 515 no backend, 184 no web, 140 no mobile · lint do mobile sem nenhum aviso · [teste ponta a ponta no celular](docs/E2E-CELULAR.md): app nativo + voz LiveKit real + backend + CCO, 20 de 20 etapas por voz |
 | **Segurança** | JWT assinado no login, papel `cco` nas ações da central, CORS restrito, segredo do LLM e limite de ligações ([detalhes](https://github.com/rodarglobal/rodar-backend#segurança)) |
 | **O que é simulado** | login sem senha, GPS da rota, documentos fiscais e o modo Mock do app: [lista completa](#o-que-é-simulado) |
@@ -471,4 +478,4 @@ Nenhum código proprietário anterior ao hackathon foi usado. Só pacotes open-s
 
 **Histórico:** o projeto começou como *AvisAI*, em 21–22/11/2026, e continua como **RODAR** no Hack Brasil 2026, na trilha Logística & automação. Os repositórios foram criados em 22/11/2026 e todo o histórico de commits está neles; o AvisAI virou o nome do agente de voz do RODAR.
 
-Repositórios: [rodar-web](https://github.com/rodarglobal/rodar-web) (principal da submissão: [comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · este (rodar-mobile) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (auxiliar, protótipo pendente).
+Repositórios: [rodar-web](https://github.com/rodarglobal/rodar-web) (principal da submissão: [comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui)) · [rodar-backend](https://github.com/rodarglobal/rodar-backend) · [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) · [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak) (auxiliar, protótipo pendente). Você está no **rodar-mobile**.
