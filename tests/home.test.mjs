@@ -311,6 +311,8 @@ test('versão em texto da home: completa, sem marcador sobrando e com as fontes'
     assert.ok(html.includes(`href="${source.url}"`), `fonte ${source.key} no HTML`);
   }
   assert.match(markdown, /R\$\s525,00/);
+  assert.match(markdown, /6h40 além da franquia viram 7 h cobradas/);
+  assert.match(markdown, /\/mobile-web/);
   assert.match(markdown, /11h40/);
   assert.match(markdown, /Sorocaba/);
   assert.match(markdown, /Itu \(SP\)/);
