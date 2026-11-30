@@ -3,12 +3,13 @@ import { createStore } from 'zustand/vanilla';
 import { ParticipantKind, Room, RoomEvent, Track, type Participant, type RemoteTrack, type TranscriptionSegment } from 'livekit-client';
 import { API_BASE_URL } from '../../lib/apiConfig';
 import { ApiClient, ApiError } from '../api/client';
-import { hasLiveVoiceAgent } from './agent';
+import { agentConfirmsSpeech as anyAgentConfirmsSpeech, hasLiveVoiceAgent, spokenSpeechId } from './agent';
 
 /**
  * Voz do guia do tour da Demo: o agente LiveKit (LIVEKIT_MODEL) numa sala só do visitante (`POST /demo/tour`).
  * Ação explícita (botão "Começar com voz"). O agente pede o celular; a tela lê o número da transcrição local
  * (nada vai para o backend) e manda o roteiro de cada etapa pelo canal de controle da sala (`rodar.control`).
+ * Cada fala leva um id e o agente confirma quando ela terminou de tocar: o tour só avança com essa confirmação.
  * Sem repetição automática: erro mostra a escolha entre tentar de novo e seguir só com texto.
  */
 export type TourVoiceStatus = 'idle' | 'connecting' | 'waiting_agent' | 'live' | 'ended' | 'error';
@@ -36,6 +37,13 @@ const audioElements = new Set<HTMLMediaElement>();
 const heardSegments = new Map<string, string>();
 const set = (patch: Partial<TourVoiceState>) => tourVoiceStore.setState(patch);
 const speaking = { attribute: false, active: false };
+/** Falas pedidas com id esperando a confirmação do agente (`{event: 'spoken', id}` em `rodar.control`). */
+const pendingSpeech = new Map<string, () => void>();
+let speechSeq = 0;
+/** Rede de segurança: um guia travado não prende o tour para sempre (uma fala do roteiro dura bem menos). */
+const SPEECH_SAFETY_MS = 120_000;
+/** O agente confirma quando a fala acabou de tocar do lado dele; o navegador ainda toca o fim que está no buffer. */
+const AUDIO_TAIL_MS = 400;
 
 function syncSpeaking() {
   set({ agentSpeaking: speaking.attribute || speaking.active });
@@ -52,6 +60,7 @@ export function clearTourHeard() {
 }
 
 function cleanup() {
+  [...pendingSpeech.values()].forEach((finish) => finish());
   audioElements.forEach((element) => element.remove());
   audioElements.clear();
   heardSegments.clear();
@@ -99,6 +108,12 @@ export async function connectTourVoice(language: 'pt-BR' | 'en') {
     .on(RoomEvent.ParticipantDisconnected, () => {
       // O guia saiu (teto do tour no backend): a voz acaba, o tour segue em texto.
       if (agentLeft()) { generation++; cleanup(); set({ ...initial, status: 'ended' }); void current.disconnect(); }
+    })
+    .on(RoomEvent.DataReceived, (payload: Uint8Array, _participant?: Participant, _kind?: unknown, topic?: string) => {
+      if (room !== current || topic !== 'rodar.control') return;
+        const id = spokenSpeechId(payload);
+      const finish = id ? pendingSpeech.get(id) : undefined;
+      if (finish) window.setTimeout(finish, AUDIO_TAIL_MS);
     })
     .on(RoomEvent.ParticipantAttributesChanged, (_changed: Record<string, string>, participant: Participant) => {
       if (room !== current || participant.kind !== ParticipantKind.AGENT) return;
@@ -191,10 +206,53 @@ function waitForSpeech(startMs: number, maxMs: number) {
   });
 }
 
-/** Pede ao guia que fale o texto (na fila, depois da fala atual) e resolve quando ele termina de falar. */
+/** Agente antigo, sem o atributo: a tela segue pelo indicador de fala. */
+const agentConfirmsSpeech = (current: Room) => anyAgentConfirmsSpeech(current.remoteParticipants.values());
+
+/** O agente anuncia a confirmação logo ao entrar; dá a ele um instante antes de cair no indicador de fala. */
+async function waitConfirmsSpeech(current: Room, maxMs = 2_000) {
+  const startedAt = Date.now();
+  while (!agentConfirmsSpeech(current) && room === current && Date.now() - startedAt < maxMs) {
+    await new Promise((resolve) => window.setTimeout(resolve, 100));
+  }
+  return agentConfirmsSpeech(current);
+}
+
+/** Fala com confirmação: resolve quando o agente avisa que ela terminou de tocar (ou falhou, ou a voz caiu). */
+async function sayConfirmed(current: Room, text: string) {
+  const id = `fala-${++speechSeq}`;
+  const done = new Promise<void>((resolve) => {
+    const timer = window.setTimeout(() => finish(), SPEECH_SAFETY_MS);
+    const unsubscribe = tourVoiceStore.subscribe((state) => { if (state.status !== 'live') finish(); });
+    function finish() {
+      if (!pendingSpeech.has(id)) return;
+      pendingSpeech.delete(id);
+      window.clearTimeout(timer);
+      unsubscribe();
+      resolve();
+    }
+    pendingSpeech.set(id, finish);
+  });
+  try {
+    await current.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ action: 'speak', text, id })), { reliable: true, topic: 'rodar.control' });
+  } catch {
+    pendingSpeech.get(id)?.();
+  }
+  await done;
+}
+
+/**
+ * Pede ao guia que fale o texto (na fila, depois da fala atual) e resolve quando ele termina de falar.
+ * Com agente que confirma as falas, espera a confirmação; senão, segue pelo indicador de fala com prazos.
+ */
 export async function sayTour(text: string, { startMs = 8_000, maxMs = 45_000 } = {}) {
   const current = room;
   if (!current || tourVoiceStore.getState().status !== 'live' || !text.trim()) return;
+  if (await waitConfirmsSpeech(current)) {
+    if (room === current && tourVoiceStore.getState().status === 'live') await sayConfirmed(current, text);
+    return;
+  }
+  if (room !== current || tourVoiceStore.getState().status !== 'live') return;
   const done = waitForSpeech(startMs, maxMs);
   try {
     await current.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ action: 'speak', text })), { reliable: true, topic: 'rodar.control' });
