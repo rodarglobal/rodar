@@ -19,7 +19,7 @@ from .servicos import ferramentas
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("rodar.voice_agent")
 settings = Settings()
-server = agents.AgentServer()
+server = agents.AgentServer(initialize_process_timeout=settings.voz_init_processo_s)
 
 
 def _backend_headers(session_id: int) -> dict[str, str]:
@@ -98,7 +98,7 @@ async def _inference_sem_credito() -> bool:
         from livekit.agents.inference._utils import create_access_token, get_default_inference_url
 
         token = create_access_token(settings.livekit_api_key, settings.livekit_api_secret)
-        async with httpx.AsyncClient(timeout=5) as client:
+        async with httpx.AsyncClient(timeout=settings.voz_consulta_cota_s) as client:
             response = await client.get(
                 f"{get_default_inference_url().rstrip('/')}/realtime",
                 params={"model": settings.livekit_model},
@@ -188,8 +188,9 @@ def _avisar_voz_indisponivel(ctx: agents.JobContext, session: AgentSession) -> N
     session.on("close", on_close)
 
 
-async def _sessao_de_voz(ctx: agents.JobContext) -> AgentSession:
-    session = AgentSession(llm=await _modelo_voz(), user_away_timeout=None)
+async def _sessao_de_voz(ctx: agents.JobContext, modelo: "asyncio.Task | None" = None) -> AgentSession:
+    """Sessão do agente; `modelo` é a escolha principal/reserva já começada enquanto o agente entrava na sala."""
+    session = AgentSession(llm=await (modelo or _modelo_voz()), user_away_timeout=None)
     _avisar_voz_indisponivel(ctx, session)
     return session
 
@@ -376,14 +377,14 @@ def _ouvir_falas(ctx: agents.JobContext, session: AgentSession, idioma: str = "p
     asyncio.create_task(anunciar_confirmacao())
 
 
-async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
+async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any], modelo: "asyncio.Task | None" = None) -> None:
     """Tour da Demo web (POST /demo/tour): pede o celular, narra o roteiro que a tela manda e tira dúvidas curtas.
 
     Sem rota, ferramentas nem sincronização com o backend: nada da conversa (nem o número) é gravado.
     """
     idioma = "en" if metadata.get("idioma") == "en" else "pt-BR"
     instructions, greeting = prompts.tour_demo(idioma)
-    session = await _sessao_de_voz(ctx)
+    session = await _sessao_de_voz(ctx, modelo)
     await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
     _ouvir_falas(ctx, session, idioma, limite=MAX_FALA_TOUR)
 
@@ -407,10 +408,10 @@ async def tour_guiado(ctx: agents.JobContext, metadata: dict[str, Any]) -> None:
     )
 
 
-async def demo_ao_vivo(ctx: agents.JobContext) -> None:
+async def demo_ao_vivo(ctx: agents.JobContext, modelo: "asyncio.Task | None" = None) -> None:
     """Sala do teste ao vivo (POST /livekit/token): conversa sem rota, sem ferramentas e sem sincronizar com o backend."""
     instructions, greeting = prompts.demo_ao_vivo()
-    session = await _sessao_de_voz(ctx)
+    session = await _sessao_de_voz(ctx, modelo)
     await session.start(room=ctx.room, agent=Agent(instructions=_instrucoes({"instructions": instructions})))
     await ctx.wait_for_participant()
     await session.generate_reply(
@@ -425,15 +426,17 @@ async def demo_ao_vivo(ctx: agents.JobContext) -> None:
 @server.rtc_session(agent_name=settings.livekit_agent_name, on_request=accept_job)
 async def voice_agent(ctx: agents.JobContext) -> None:
     metadata = _metadata(ctx.job.metadata)
+    # A escolha principal/reserva (consulta de cota) corre junto com a entrada na sala, não depois dela.
+    modelo = asyncio.create_task(_modelo_voz())
     if metadata.get("modo") == "tour":
         log.info("tour guiado da demo na sala %s", ctx.room.name)
         await ctx.connect()
-        await tour_guiado(ctx, metadata)
+        await tour_guiado(ctx, metadata, modelo)
         return
     if "session_id" not in metadata:
         log.info("despacho sem sessão do backend: modo demo na sala %s", ctx.room.name)
         await ctx.connect()
-        await demo_ao_vivo(ctx)
+        await demo_ao_vivo(ctx, modelo)
         return
     session_id = int(metadata["session_id"])
     role = str(metadata["role"])
@@ -450,7 +453,7 @@ async def voice_agent(ctx: agents.JobContext) -> None:
     instructions = f"{base_instructions}\n\nSITUAÇÃO ATUAL DA OPERAÇÃO:\n{state}"
     utterance = {"text": ""}
     agent = Agent(instructions=instructions, tools=_model_tools(role, session_id, utterance))
-    session = await _sessao_de_voz(ctx)
+    session = await _sessao_de_voz(ctx, modelo)
     await session.start(room=ctx.room, agent=agent)
 
     desliga = _DesligaNaDespedida(ctx, session, base, headers) if role == "recebedor" else None
