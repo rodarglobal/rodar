@@ -11,7 +11,7 @@ export function normalizeBrazilianMobile(input: string): string | null {
 
 /**
  * Máscara do campo de celular, com o +55 fixo fora dele: só DDD + número, até 11 dígitos, formatado enquanto
- * digita ("15991949763" → "(15) 99194-9763"). Colar "+55 15 …" ou "015…" tira o país e o 0. O separador só
+ * digita ("11900000000" → "(11) 90000-0000"). Colar "+55 15 …" ou "015…" tira o país e o 0. O separador só
  * aparece com o dígito seguinte, então apagar nunca trava num parêntese ou hífen.
  */
 export function formatMobileInput(input: string) {
