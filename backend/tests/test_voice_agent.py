@@ -476,3 +476,78 @@ async def test_interrupt_corta_a_fala_em_curso_sem_esperar_o_lock():
     # Dentro do lock, o INTERRUPT esperaria a fala longa acabar sozinha e nunca a cortaria.
     assert sessao.interrupcoes == 1 and sessao.primeira.interrupted
     assert len(sessao.falas) == 2 and sessao.falas[1].tocada
+
+
+class _SessaoQueFecha:
+    def __init__(self):
+        self.handlers = {}
+
+    def on(self, evento, handler):
+        self.handlers[evento] = handler
+
+
+class _CtxQueSai:
+    def __init__(self):
+        self.room = _Sala()
+        self.desligado = None
+        self.ao_desligar = []
+
+    def add_shutdown_callback(self, callback):
+        self.ao_desligar.append(callback)
+
+    def shutdown(self, reason=""):
+        self.desligado = reason
+
+
+class _Fechamento:
+    def __init__(self, reason, error=None):
+        self.reason, self.error = reason, error
+
+
+async def _fechar_por_erro(monkeypatch, erro, codigo_no_log: str | None = None) -> _CtxQueSai:
+    import asyncio
+    import logging
+
+    monkeypatch.setattr(va, "AVISO_ANTES_DE_SAIR_S", 0)
+    ctx, sessao = _CtxQueSai(), _SessaoQueFecha()
+    va._avisar_voz_indisponivel(ctx, sessao)
+    if codigo_no_log:
+        logging.getLogger("livekit.agents").error("gpt-live returned an error", extra={"lk.pii.error": {"code": codigo_no_log}})
+    sessao.handlers["close"](_Fechamento(va.CloseReason.ERROR, erro))
+    for _ in range(5):
+        await asyncio.sleep(0)
+    for callback in ctx.ao_desligar:
+        await callback()
+    return ctx
+
+
+async def test_voz_sem_credito_na_openai_avisa_a_sala_e_o_agente_sai(monkeypatch):
+    ctx = await _fechar_por_erro(monkeypatch, RuntimeError("GPT-Live returned an error"), "credit_balance_exhausted")
+
+    assert ctx.room.local_participant.atributos == {va.ATRIBUTO_VOZ_INDISPONIVEL: "sem_credito"}
+    assert ctx.desligado == "voz indisponível: sem_credito"
+
+
+async def test_voz_que_cai_por_outro_erro_avisa_erro_generico(monkeypatch):
+    ctx = await _fechar_por_erro(monkeypatch, RuntimeError("socket fechado"), "server_error")
+
+    assert ctx.room.local_participant.atributos == {va.ATRIBUTO_VOZ_INDISPONIVEL: "erro"}
+    assert ctx.desligado == "voz indisponível: erro"
+
+
+async def test_cota_esgotada_citada_no_erro_tambem_e_sem_credito(monkeypatch):
+    ctx = await _fechar_por_erro(monkeypatch, RuntimeError("Realtime (sts) credit quota exhausted"))
+
+    assert ctx.room.local_participant.atributos == {va.ATRIBUTO_VOZ_INDISPONIVEL: "sem_credito"}
+
+
+async def test_fechamento_normal_nao_avisa_nem_derruba_o_agente():
+    ctx, sessao = _CtxQueSai(), _SessaoQueFecha()
+    va._avisar_voz_indisponivel(ctx, sessao)
+
+    sessao.handlers["close"](_Fechamento(va.CloseReason.PARTICIPANT_DISCONNECTED))
+
+    assert ctx.room.local_participant.atributos == {}
+    assert ctx.desligado is None
+    for callback in ctx.ao_desligar:
+        await callback()
