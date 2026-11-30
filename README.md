@@ -34,6 +34,7 @@
 
 | | |
 |---|---|
+| **Vídeo de apresentação** | [▶️ Assistir no YouTube](https://youtu.be/1K5iVs-vpV0) — explicação do projeto RODAR |
 | **Trilha** | Logística & automação |
 | **Em uma frase** | Um login só para o motorista e para a central, com cada transportadora como uma organização e o motorista agregado com uma conta para todas. |
 | **Estado** | **Protótipo pendente**, não testado em produção. Login OIDC + PKCE, Organizations e papéis funcionam no ambiente local e na CI; falta ligar no backend (validar o token e filtrar pela empresa) |
