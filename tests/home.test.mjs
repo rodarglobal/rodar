@@ -298,3 +298,28 @@ test('home: os cartões de por onde começar listam o que entra, sem bloco decor
   // A calculadora não promete recuperar dinheiro: mostra a estadia que a espera gera.
   assert.doesNotMatch(locale, /sua frota recupera|your fleet recovers/);
 });
+
+import { homeStaticBlocks, homeStaticHtml, homeStaticMarkdown, interpolate } from '../.cache/tests/features/home/staticContent.js';
+
+test('versão em texto da home: completa, sem marcador sobrando e com as fontes', () => {
+  const blocks = homeStaticBlocks();
+  const markdown = homeStaticMarkdown(blocks);
+  const html = homeStaticHtml(blocks);
+  assert.doesNotMatch(markdown, /\{\{\w+\}\}/);
+  for (const source of HOME_SOURCES) {
+    assert.ok(markdown.includes(source.url), `fonte ${source.key} no markdown`);
+    assert.ok(html.includes(`href="${source.url}"`), `fonte ${source.key} no HTML`);
+  }
+  assert.match(markdown, /R\$\s525,00/);
+  assert.match(markdown, /11h40/);
+  assert.match(markdown, /Sorocaba/);
+  assert.match(markdown, /Itu \(SP\)/);
+  assert.match(markdown, /evidence\/validacao-campo\.md/);
+  assert.match(markdown, /\/dashboard\/mobile-demo/);
+  assert.match(html, /^<article id="rodar-texto" style="[^"]*clip-path:inset\(50%\)/);
+  assert.doesNotMatch(html, /<script/i);
+});
+
+test('interpolate troca as chaves conhecidas e preserva as desconhecidas', () => {
+  assert.equal(interpolate('{{a}} e {{b}}', { a: 1 }), '1 e {{b}}');
+});
