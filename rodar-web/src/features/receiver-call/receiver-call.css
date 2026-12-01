@@ -1,0 +1,60 @@
+/* Celular simulado do recebedor, usado pela Demo mobile · cores só por tokens (src/index.css). */
+
+/*
+ * Ancorado no próprio .mw-phone-frame (posicionado relativamente, igual nos 3 contextos: dashboard
+ * embutido, tour público /mobile-web e aviso do modo API) — não no viewport, para nunca colidir com
+ * botões fixos da página (ex.: "Replay tour") nem com o painel de controle ao lado.
+ */
+.rc-overlay { position: absolute; z-index: 22; top: 46px; right: 10px; width: min(196px, 62%); pointer-events: none; }
+.rc-phone { width: 100%; pointer-events: auto; animation: rc-pop-in 260ms ease-out; }
+.rc-phone-camera { width: 36px; height: 6px; margin: 0 auto 6px; border-radius: 999px; background: var(--color-ink-800); }
+.rc-phone-screen {
+  position: relative; display: grid; gap: 10px; min-height: 240px; border: 1px solid var(--color-ink-700);
+  border-radius: 22px; background: var(--color-ink-950); padding: 16px 14px 14px; color: var(--color-ink-50);
+  box-shadow: 0 20px 48px color-mix(in srgb, var(--color-ink-950) 55%, transparent);
+}
+.rc-close { position: absolute; top: 10px; right: 10px; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: var(--color-ink-800); color: var(--color-ink-50); }
+.rc-close:focus-visible { outline: 2px solid var(--color-rodar-mark); outline-offset: 2px; }
+.rc-head { display: grid; justify-items: center; gap: 2px; padding-top: 6px; text-align: center; }
+.rc-avatar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: var(--color-ink-800); font-size: 15px; font-weight: 700; }
+.rc-head strong { font-size: 14px; }
+.rc-head small { color: var(--color-ink-300); font-size: 11px; }
+.rc-preview-tag { margin-top: 2px; border-radius: 999px; background: color-mix(in srgb, var(--color-wait-500) 18%, transparent); padding: 2px 9px; color: var(--color-wait-500); font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: .04em; }
+.rc-live-tag { background: color-mix(in srgb, var(--color-ok-500) 18%, transparent); color: var(--color-ok-500); }
+.rc-ringing { display: grid; justify-items: center; gap: 10px; margin-top: 6px; color: var(--color-ink-300); font-size: 12px; text-align: center; }
+.rc-transcript { display: grid; gap: 8px; overflow: auto; max-height: 190px; }
+.rc-transcript li { animation: rc-line-in 200ms ease-out; border-radius: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.4; }
+.rc-transcript li[data-who='agent'] { background: var(--color-ink-800); }
+.rc-transcript li[data-who='receiver'] { margin-left: 14px; border: 1px solid color-mix(in srgb, var(--color-brand-500) 35%, transparent); background: color-mix(in srgb, var(--color-brand-500) 14%, transparent); }
+.rc-transcript li small { display: block; margin-bottom: 2px; color: var(--color-ink-300); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.rc-transcript li p { margin: 0; }
+.rc-result { border-radius: 10px; background: color-mix(in srgb, var(--color-ok-500) 14%, transparent); padding: 7px 10px; color: var(--color-ok-500); font-size: 11px; font-weight: 700; text-align: center; }
+
+@keyframes rc-pop-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@keyframes rc-line-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-phone, .rc-transcript li { animation: none !important; }
+}
+
+
+/* Ligação real da Demo: o visitante recebe a ligação do agente no próprio celular. */
+.rc-real { display: grid; gap: 8px; margin-top: 16px; border: 1px solid var(--color-ink-700); border-radius: 16px; background: var(--color-ink-900); padding: 14px; color: var(--color-ink-50); }
+.rc-real h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.rc-real-tag { margin: 0; color: var(--color-brand-500); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.rc-real-hint, .rc-real-privacy { margin: 0; color: var(--color-ink-300); font-size: 12px; line-height: 1.45; }
+.rc-real label { font-size: 12px; font-weight: 600; }
+.rc-real-phone { display: flex; align-items: center; border: 1px solid var(--color-ink-700); border-radius: 10px; background: var(--color-ink-950); }
+.rc-real-phone:has(input[aria-invalid='true']) { border-color: var(--color-alert-500); }
+.rc-real-phone:focus-within { outline: 2px solid var(--color-rodar-mark); outline-offset: 2px; }
+.rc-real-country { padding-left: 11px; color: var(--color-ink-300); font-size: 14px; font-weight: 600; }
+.rc-real input[type='tel'] { flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 11px 9px 6px; color: var(--color-ink-50); font-size: 14px; }
+.rc-real input[type='tel']:focus-visible { outline: none; }
+.rc-real-consent { display: flex; align-items: flex-start; gap: 8px; font-weight: 400 !important; line-height: 1.4; }
+.rc-real-consent input { margin-top: 2px; accent-color: var(--color-brand-500); }
+.rc-real button { border-radius: 10px; background: var(--color-brand-500); padding: 10px 12px; color: var(--color-on-accent); font-size: 13px; font-weight: 700; }
+.rc-real button:disabled { cursor: wait; opacity: .6; }
+.rc-real :focus-visible { outline: 2px solid var(--color-rodar-mark); outline-offset: 2px; }
+.rc-real-status { margin: 0; min-height: 1em; font-size: 12px; font-weight: 600; }
+.rc-real-status[data-kind='ringing'] { color: var(--color-ok-500); }
+.rc-real-status[data-kind='error'] { color: var(--color-alert-500); }

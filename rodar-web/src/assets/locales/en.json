@@ -1,0 +1,835 @@
+{
+  "app": {
+    "subtitle": "Operations center",
+    "simClock_one": "{{count}} second = 1 simulated minute",
+    "simClock_other": "{{count}} seconds = 1 simulated minute",
+    "name": "RODAR",
+    "pageTitle": "RODAR · Operations center",
+    "language": "Language",
+    "languages": {
+      "pt": "PT",
+      "en": "EN"
+    },
+    "themeLight": "Light theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "skipContent": "Skip to content",
+    "localMock": "Local demo · fictional data"
+  },
+  "nav": {
+    "dashboard": "Operations",
+    "metrics": "Metrics",
+    "receivers": "Receivers",
+    "calls": "Calls",
+    "workspace": "Control center",
+    "main": "Main navigation",
+    "monitoring": "Monitoring",
+    "dispatch": "Trip dispatch",
+    "analytics": "Analytics",
+    "mobileDemo": "Mobile demo"
+  },
+  "mobileDemo": {
+    "title": "Mobile app demo",
+    "viewLabel": "Demo layout",
+    "views": {
+      "split": "Side by side",
+      "mobile": "App only",
+      "dashboard": "Dashboard only"
+    },
+    "dashboardPane": "Demo fleet monitoring dashboard",
+    "mobilePane": "Driver mobile app",
+    "apiNotice": "Interactive sync uses the local Demo. In API mode, the demo app stays separate from server data.",
+    "tour": {
+      "label": "Automatic app tour",
+      "step": "Step {{current}} of {{total}}",
+      "pause": "Pause tour",
+      "resume": "Resume tour",
+      "skip": "Skip tour",
+      "replay": "Replay tour",
+      "complete": "Tour complete",
+      "doneTitle": "You have seen the full workflow",
+      "doneBody": "Driver and control center actions are recorded in the demo. You can keep exploring the app and dashboard.",
+      "close": "Close tutorial",
+      "steps": {
+        "login": {
+          "title": "Driver sign in",
+          "body": "The app opens with a simulated sign in and no password. The tour signs in as the trip's driver and AvisAI greets them in the bubble.",
+          "say": "This is the driver's app. Sign in here is simulated, no password. I'll sign in as the trip's driver."
+        },
+        "orb": {
+          "title": "AvisAI, the voice copilot",
+          "body": "The green orb is AvisAI. It floats over every screen and can be dragged. The tour taps it to talk.",
+          "say": "See that little green ball? That's me, AvisAI. I float over every screen, and the driver talks to me without typing anything."
+        },
+        "sayStart": {
+          "title": "Conversation: trip start",
+          "body": "The driver says “Got the load, truck ok”. AvisAI listens, confirms the pickup and starts the trip.",
+          "say": "Now the driver says: got the load, truck's ok. I confirm the pickup and start the trip."
+        },
+        "reply": {
+          "title": "Agent reply",
+          "body": "The reply shows in the bubble next to the orb and is spoken on the phone. The trip already shows on the dashboard.",
+          "say": "My answer shows up here in the bubble and is spoken on the phone. And look: the trip is already on the control center dashboard."
+        },
+        "approach": {
+          "title": "Approaching the destination",
+          "body": "At 8 km, AvisAI notifies the receiver and tells the driver the confirmed dock.",
+          "say": "Getting close to the destination, about eight kilometers out, I call the receiver, say the truck is coming and confirm the dock."
+        },
+        "cabin": {
+          "title": "Talking while driving",
+          "body": "With the truck moving, the driver talks without touching the screen. The tour opens AvisAI again.",
+          "say": "With the truck moving, the driver doesn't need to touch the screen. I'll open the conversation again."
+        },
+        "openCabin": {
+          "title": "Full screen",
+          "body": "The full-screen conversation shows the large orb and the last line, readable at a glance.",
+          "say": "This is the full-screen conversation: the big orb and the last line, easy to read at a glance without looking away from the road."
+        },
+        "sayArrive": {
+          "title": "Conversation: arrival",
+          "body": "He says “I arrived at the receiver”. AvisAI checks in, creates the CCO Task and starts counting the wait.",
+          "say": "Then the driver says: I'm at the receiver. I check in, open a task for the control center and start counting the wait."
+        },
+        "closeCabin": {
+          "title": "Back home",
+          "body": "Closing the conversation brings the orb back to float over the app.",
+          "say": "Closing the conversation, I go back to floating over the app."
+        },
+        "queue": {
+          "title": "Unloading queue",
+          "body": "Here are the expected dock, time stopped, the 5 h free time and accrued detention.",
+          "say": "This is the unloading queue: expected dock, time stopped and the five hour free time. After that, detention starts counting."
+        },
+        "push": {
+          "title": "Escalation to the CCO",
+          "body": "Notices to the CCO move in steps: immediate push, panel and call.",
+          "say": "If nobody at the control center acts, the notice moves up: first a push, then the panel, then a call."
+        },
+        "panel": {
+          "title": "Control panel update",
+          "body": "If the wait continues, the operation records a panel update for the control center to follow.",
+          "say": "Some time goes by and nothing? The notice goes up to the panel, so the control center can follow it."
+        },
+        "call": {
+          "title": "Phone contact",
+          "body": "If it remains unresolved, the workflow records a call attempt linked to the trip.",
+          "say": "Still no answer after a while, and the call comes."
+        },
+        "escalation": {
+          "title": "Task escalated",
+          "body": "After one hour, the Task is escalated and AvisAI tells the driver by voice.",
+          "say": "After an hour, the task is escalated and I tell the driver by voice."
+        },
+        "acknowledge": {
+          "title": "Control center action",
+          "body": "The tour takes the Task on the dashboard. AvisAI tells the driver the CCO took over.",
+          "say": "Now the control center takes the task on the dashboard, and I tell the driver they're on it."
+        },
+        "acknowledgeLocal": {
+          "title": "CCO takes the Task",
+          "body": "The tour records that the CCO took over. AvisAI tells the driver in the bubble.",
+          "say": "Now the control center takes the task, and I tell the driver they're on it."
+        },
+        "home": {
+          "title": "Trip summary",
+          "body": "On the home screen, the driver sees the route, status and the journey of recorded events.",
+          "say": "Back on the home screen: the driver sees the route, the status and everything that happened on the trip."
+        },
+        "orbUnload": {
+          "title": "Unloading by voice",
+          "body": "With unloading done, the driver calls AvisAI again.",
+          "say": "Done unloading? Just call me again."
+        },
+        "sayUnload": {
+          "title": "Conversation: unloading",
+          "body": "He says “I unloaded”. AvisAI closes the detention, notifies the CCO and the delivery joins the metrics.",
+          "say": "The driver says: unloaded. I close the detention, tell the control center, and the delivery goes into the metrics."
+        }
+      }
+    },
+    "voiceTour": {
+      "chooseTitle": "Want the tour with the AvisAI voice?",
+      "chooseBody": "AvisAI explains each step out loud. First it asks for your mobile number: at the end of the tour it calls you and you play the receiver of the load.",
+      "startVoice": "Start with voice",
+      "textOnly": "Text only",
+      "connecting": "Calling AvisAI…",
+      "waitingAgent": "AvisAI is joining…",
+      "phoneTitle": "Your mobile for the final call",
+      "phoneBody": "Say your Brazilian mobile number with area code to AvisAI, or type it here. At the end of the tour it calls, and you answer as the receiver.",
+      "phoneLabel": "Mobile with area code",
+      "phoneHeard": "I heard this number. Check it before confirming.",
+      "consent": "By confirming, you state the number is yours and agree to receive a demo call from AvisAI. It is only used to dial.",
+      "confirm": "It's mine, call me",
+      "noCall": "Continue without the call",
+      "micOn": "Turn microphone off",
+      "micOff": "Ask AvisAI",
+      "live": "Live voice",
+      "agentSays": "AvisAI: {{text}}",
+      "calling": "Calling {{phone}}. Pick up and answer as the receiver: dock and time. The tour continues when the call ends.",
+      "skipWait": "Continue the tour",
+      "retry": "Try again",
+      "errors": {
+        "unavailable": "The guide voice is not available on this server.",
+        "rate_limited": "Too many voice tours right now. Try again later.",
+        "connection": "Couldn't reach AvisAI.",
+        "ended": "The guide voice ended. The tour continues as text.",
+        "no_credit": "The AvisAI voice service is out of credit right now. The tour continues as text.",
+        "agent_failed": "The AvisAI voice dropped because of a voice service error. The tour continues as text."
+      },
+      "say": {
+        "start": "Great! Now keep an eye on the phone right here, and I'll show you everything.",
+        "startNoCall": "No problem, we'll go without the call. Keep an eye on the phone right here, and I'll show you everything.",
+        "callNow": "And this call is real: I'm calling your phone right now. Pick up as if you were the receiver of the load and tell me the dock and the time.",
+        "callHeard": "On the phone, the receiver said: “{{said}}”.",
+        "callRegistered": "Logged: {{result}}.",
+        "callDock": "dock {{dock}}",
+        "callNoAnswer": "The receiver didn't answer, and the attempt was logged as proof for detention.",
+        "callDone": "Thanks! That's how the receiver learns the truck is arriving. Let's keep going.",
+        "callFailed": "I couldn't complete the call right now, but the tour goes on.",
+        "done": "That's RODAR! Feel free to explore the app and the dashboard. If you want to ask me something, just turn on the microphone."
+      },
+      "micBlocked": "No microphone access: AvisAI still narrates, and you type the number here."
+    }
+  },
+  "auth": {
+    "title": "Every waiting hour tells a story.",
+    "subtitle": "The RODAR control center turns arrival alerts and conversations into visibility for your operation.",
+    "enterDemo": "Enter the demo",
+    "enterApi": "Sign in",
+    "loading": "Signing in…",
+    "mockNotice": "Demo with fictional data. There is no account or password: the button just opens the panel.",
+    "logout": "Sign out",
+    "operator": "Operations operator",
+    "eyebrow": "Road transportation",
+    "benefits": {
+      "arrival": "Notify the receiver before arrival.",
+      "waiting": "Track fleet waiting times.",
+      "evidence": "Keep events and transcripts visible."
+    },
+    "globe": {
+      "label": "3D globe highlighting Brazil, the road route network and trucks on the move",
+      "title": "Live road network",
+      "stats": "{{corridors}} corridors · {{cities}} cities",
+      "roads": "Road routes",
+      "trucks": "Trucks on route",
+      "hub": "Control center · São Paulo",
+      "demo": "Illustrative view · demo data"
+    }
+  },
+  "kpi": {
+    "stopped": "Stopped hours per delivery",
+    "stoppedHint": "average of {{n}} deliveries",
+    "stay": "Detention owed",
+    "stayHint": "charged: {{charged}}",
+    "notified": "Receiver warned in advance",
+    "notifiedHint": "condition for detention",
+    "ccoAction": "Time to control center action",
+    "ccoActionHint": "{{n}} escalated now",
+    "latency": "Voice latency (p50)",
+    "latencyHint": "p95 {{p95}} s",
+    "answered": "Calls answered",
+    "completeFirst": "Report complete on 1st try",
+    "escalated": "Currently escalated tasks",
+    "escalatedHint": "{{n}} in completed deliveries",
+    "contactsAvoided": "Contacts avoided",
+    "contactsAvoidedHint": "control center ↔ driver calls",
+    "deliveries": "Deliveries",
+    "deliveriesHint": "7 days + today",
+    "answeredHint": "history + demo calls",
+    "completeFirstHint": "without a follow-up question"
+  },
+  "charts": {
+    "stoppedVsNotified": "Stopped hours × receivers warned in advance",
+    "stoppedHours": "Stopped hours (avg)",
+    "notifiedPct": "% warned in advance",
+    "stayDueVsCharged": "Detention owed × charged (R$)",
+    "due": "Owed",
+    "charged": "Charged",
+    "today": "Today",
+    "relativeDay": "D{{day}}",
+    "stoppedDescription": "Average wait per delivery and advance notification rate, by day.",
+    "stayDescription": "Amounts calculated using the demo rule; charges recorded in the fictional history."
+  },
+  "tasks": {
+    "title": "Arrival tasks",
+    "count": "{{n}} being monitored",
+    "empty": "No truck waiting.",
+    "waiting": "stopped for {{time}}",
+    "attempts": "{{n}}/{{max}} alerts",
+    "take": "Take",
+    "status": {
+      "open": "open",
+      "acknowledged": "taken",
+      "escalated": "escalated",
+      "closed": "closed"
+    }
+  },
+  "driverRequests": {
+    "title": "Driver requests",
+    "count": "{{n}} open",
+    "empty": "No driver request is waiting for the control center.",
+    "route": "Route {{id}}",
+    "locationMissing": "location not provided",
+    "attempts": "{{n}}/{{max}} reminders",
+    "replyPlaceholder": "Message for the driver",
+    "reply": "Reply",
+    "replying": "Sending…",
+    "loadError": "Could not load driver requests.",
+    "replyError": "Could not send the reply.",
+    "message": "Message the driver",
+    "demo": {
+      "flatTire": {
+        "subject": "Flat tire",
+        "description": "The driver reports a flat tire and asks for guidance to reach the nearest tire shop."
+      },
+      "gateClosed": {
+        "subject": "Gate closed",
+        "description": "The receiver has not opened the gate yet. The driver asks whether to wait in the outer yard."
+      },
+      "traffic": {
+        "subject": "Traffic stopped",
+        "description": "Accident ahead. The agent is still collecting the location to suggest a detour."
+      }
+    },
+    "status": {
+      "coletando": "collecting details",
+      "aguardando_cco": "awaiting reply",
+      "respondido": "answered",
+      "timeout": "timed out"
+    }
+  },
+  "push": {
+    "title": "Unanswered arrival",
+    "body": "Truck {{plate}} waiting at the receiver. Open the dashboard to take it.",
+    "enableTitle": "Enable browser notifications for unanswered arrivals",
+    "enableHint": "Different from the on-screen alerts: this reaches you even with this tab in the background. Without it, the alerts here in the dashboard keep appearing normally.",
+    "enable": "Enable",
+    "dismiss": "Close notifications prompt"
+  },
+  "alerts": {
+    "live": "Real-time alerts",
+    "received": "Alert received from the backend.",
+    "more_one": "+{{count}} other alert",
+    "more_other": "+{{count}} other alerts",
+    "dismiss": "Dismiss alert",
+    "openTrip": "Open trip",
+    "sendMessage": "Reply to driver",
+    "replyToAlert": "Open a message for the driver of trip {{plate}}",
+    "openOperator": "Open operator",
+    "supervisor": "Supervisor escalation",
+    "priority": {
+      "info": "Information",
+      "atencao": "Attention",
+      "critico": "Critical"
+    },
+    "types": {
+      "aproximacao": "Approach",
+      "atraso": "Delay",
+      "chegada": "Arrival",
+      "problema": "Problem",
+      "descarga": "Unloading"
+    }
+  },
+  "decisions": {
+    "title": "Agent decisions",
+    "recent": "Real-time audit trail",
+    "empty": "No agent decision yet.",
+    "trip": "View trip",
+    "perceived": "Perceived",
+    "decided": "Decided",
+    "executed": "Executed",
+    "result": "Result"
+  },
+  "driverMessages": {
+    "title": "Driver messages",
+    "alertTitle": "Operator message",
+    "hint": "The agent speaks the message and links the voice reply to this thread.",
+    "alertHint": "Reply to {{driver}}'s alert. When sent, the agent speaks the message on the phone.",
+    "open": "Message driver",
+    "empty": "No message has been sent to this driver.",
+    "loadError": "Could not load messages.",
+    "sendError": "Could not send the message.",
+    "modalTitle": "Message driver",
+    "modalHint": "The agent will speak this message; when the app is offline, the call cascade is recorded.",
+    "sender": "Sender",
+    "message": "Message",
+    "close": "Close",
+    "dismiss": "Close reply",
+    "cancel": "Cancel",
+    "send": "Send and speak",
+    "sending": "Sending…",
+    "connectionRequired": "The API connection must be active to send the message.",
+    "response": "Driver reply",
+    "demoReply": "Understood, control center. Proceeding as instructed.",
+    "status": {
+      "enviada": "sent",
+      "falada": "spoken to driver",
+      "respondida": "answered",
+      "offline": "driver offline"
+    }
+  },
+  "operator": {
+    "title": "RODAR call",
+    "eyebrow": "LiveKit RTC fallback",
+    "hint": "When the PSTN call fails, the operator answers here in the browser.",
+    "waiting": "Waiting for an agent call.",
+    "loading": "Checking calls…",
+    "answer": "Answer",
+    "connecting": "Connecting audio…",
+    "answered": "Call answered",
+    "missingRtc": "This call has no LiveKit credentials; check backend configuration.",
+    "error": "Could not join the voice call.",
+    "callReason": "Reason: {{reason}}",
+    "callStatus": "Status: {{status}}",
+    "leave": "Leave call",
+    "micBlocked": "Microphone blocked: you hear the agent, but it cannot hear you. Allow the browser microphone to talk."
+  },
+  "fleet": {
+    "title": "Fleet",
+    "mock": "simulated map",
+    "origin": "Origin DC",
+    "driving": "on the road",
+    "waiting": "waiting",
+    "unloaded": "unloaded",
+    "mapDescription": "Google Maps with local road paths and simulated tracking. Select a truck or a route.",
+    "openTrip": "Open trip {{plate}}: {{phase}}",
+    "routeTitle": "Trip route",
+    "maps": {
+      "retry": "Try again"
+    },
+    "cancelled": "cancelled"
+  },
+  "feed": {
+    "title": "Agent events",
+    "empty": "No events yet.",
+    "recent": "Newest first"
+  },
+  "sources": {
+    "driver": "driver",
+    "agent": "agent",
+    "cco": "control center",
+    "system": "system"
+  },
+  "receivers": {
+    "hint": "Sorted by average wait. Use it to renegotiate with the shipper.",
+    "name": "Receiver",
+    "avgWait": "Average wait",
+    "deliveries": "Deliveries",
+    "stoppedHours": "Stopped hours",
+    "stayDue": "Detention owed",
+    "answered": "Answers the agent",
+    "overFranchise": "over free time",
+    "eyebrow": "Receiving performance"
+  },
+  "calls": {
+    "hint": "Advance notices and calls after escalation, with simulated results and transcripts.",
+    "empty": "No calls yet.",
+    "moment": {
+      "approach": "advance notice",
+      "escalation": "after 3 alerts"
+    },
+    "who": {
+      "agent": "Agent",
+      "receiver": "Receiver"
+    },
+    "eyebrow": "Agent records",
+    "transcriptTitle": "Simulated transcript",
+    "noReply": "Attempt recorded. The receiver did not answer.",
+    "results": {
+      "dock_confirmed": "Dock {{dock}} · 30 min",
+      "next_day": "Receiving tomorrow at 7 a.m.",
+      "no_answer": "No answer"
+    },
+    "transcript": {
+      "approach": "Hello, I am the carrier's virtual assistant. Truck {{plate}} is approaching. Which dock and receiving time should we use?",
+      "escalation": "Hello, I am the carrier's virtual assistant. Truck {{plate}} is waiting at the gate. Could you confirm the dock and receiving time?",
+      "dockConfirmed": "Send it in; dock {{dock}} will be available in 30 minutes.",
+      "nextDay": "We are no longer receiving today; tomorrow at 7 a.m. only."
+    }
+  },
+  "metricsPage": {
+    "hint": "Fictional 7-day history and deliveries completed in the simulation. Indicators updated by the local engine.",
+    "eyebrow": "Operational performance"
+  },
+  "trip": {
+    "gone": "This trip has ended.",
+    "stopped": "Time stopped",
+    "stay": "Detention: {{value}} ({{t}} t vehicle)",
+    "eyebrow": "Trip details",
+    "goneHint": "The truck has started a new delivery. Check operations to follow its current route.",
+    "back": "Back to operations",
+    "route": "{{driver}} · {{receiver}}",
+    "capacity": "Total vehicle capacity: {{tons}} t",
+    "franchise": "Demo free waiting time: {{hours}} hours",
+    "clockStopped": "Counter stopped at unloading confirmation."
+  },
+  "phase": {
+    "driving": "on the road",
+    "approaching": "approaching",
+    "waiting": "waiting to unload",
+    "unloaded": "unloaded",
+    "cancelled": "cancelled"
+  },
+  "demo": {
+    "title": "Demo controls (simulation)",
+    "pause": "Pause",
+    "play": "Resume",
+    "responsiveness": "Operator answers: {{v}}%",
+    "hint": "An operator response is simulated at each alert. Use 0% to observe escalation.",
+    "operator": "Operator response",
+    "running": "Simulation running",
+    "paused": "Paused",
+    "speed": "Simulation speed",
+    "speedOption": "{{v}}x"
+  },
+  "events": {
+    "RouteAssigned": "Route received",
+    "PickupConfirmed": "Pickup confirmed",
+    "ReportSubmitted": "Report",
+    "ReportFieldMissing": "Missing field",
+    "OccurrenceCreated": "Incident",
+    "ApproachDetected": "Approach detected",
+    "ReceiverNotified": "Receiver notified",
+    "ReceiverCallResult": "Receiver answer",
+    "ArrivalRegistered": "Arrival (geofence + voice)",
+    "TaskCreated": "Task created",
+    "TaskEscalated": "Control center alert",
+    "TaskAcknowledged": "Control center took it",
+    "UnloadConfirmed": "Unloading confirmed",
+    "DriverMessageSent": "Driver message sent",
+    "DocumentQuestionAnswered": "Document question",
+    "TripCancelled": "Trip cancelled"
+  },
+  "dashboard": {
+    "title": "Live operations",
+    "eyebrow": "Control center overview",
+    "hint": "Track arrivals, acknowledge alerts and record every minute of waiting."
+  },
+  "common": {
+    "unavailable": "—"
+  },
+  "units": {
+    "minutes": "{{value}} min",
+    "seconds": "{{value}} s",
+    "hours": "{{value}} h"
+  },
+  "drivers": {
+    "name": "Driver {{letter}}"
+  },
+  "channels": {
+    "push": "push",
+    "painel": "panel",
+    "ligacao": "call",
+    "app": "mobile app"
+  },
+  "occurrences": {
+    "gateQueue": "Queue at the gate, no estimated time"
+  },
+  "cco": {
+    "monitoring": "Fleet monitoring",
+    "monitoringHint": "Routes, arrivals and waiting in a single operational view.",
+    "workspace": "Monitoring",
+    "demoWorkspace": "Demo workspace",
+    "controlRoom": "Control center",
+    "roadOperations": "Road operations",
+    "demoControls": "Simulation",
+    "operatorRole": "Operations center",
+    "viewMetrics": "View metrics",
+    "summary": "Operational summary",
+    "followUp": "Operational alerts and events",
+    "performance": "Performance summary",
+    "performanceHint": "Completed delivery indicators · history and demo",
+    "stats": {
+      "notified": "Receivers notified",
+      "notifiedHint": "before arrival",
+      "stopped": "Wait per delivery",
+      "stoppedHint": "history and demo average",
+      "stay": "Detention owed",
+      "stayHint": "demo calculation",
+      "escalated": "Escalated tasks",
+      "escalatedHint": "awaiting operator action"
+    },
+    "brand": "RODAR · CCO",
+    "brandSubtitle": "Operations control center",
+    "mode": {
+      "demo": "Demo mode",
+      "demoLabel": "DEMO",
+      "live": "Live mode",
+      "liveLabel": "LIVE",
+      "menu": "Operation mode",
+      "useDemo": "Use demo",
+      "useLive": "Connect to live mode",
+      "liveUnavailable": "Live mode unavailable: configure the API URL.",
+      "retry": "Retry connection"
+    },
+    "access": {
+      "title": "Access and profiles",
+      "subtitle": "Hierarchical access flow",
+      "admin": "An administrator registers the user, corporate email, and access role.",
+      "invite": "The invitation is sent to the provided corporate email.",
+      "password": "The user opens the temporary link and sets their own password.",
+      "twoFactor": "Sign-in requires two-factor authentication (2FA) through Keycloak.",
+      "note": "Interface preview. Sending invitations and validating 2FA require identity-service integration."
+    }
+  },
+  "dossier": {
+    "title": "Trip dossier",
+    "mockBadge": "Fictional data",
+    "mockNotice": "Invoices, products and messages are fictional demonstration data. No tax document is retrieved or issued.",
+    "gone": "The simulator has completed or replaced this trip.",
+    "kg": "{{value}} kg",
+    "totalWeight": "Total cargo weight",
+    "declaredValue": "Cargo value",
+    "manifestSummary": "{{invoices}} invoices · {{packages}} packages · {{tons}} t vehicle",
+    "tabsLabel": "Dossier contents",
+    "tabs": {
+      "cargo": "Cargo",
+      "invoices": "Invoices",
+      "communications": "Communications"
+    },
+    "originLabel": "Origin",
+    "receiverLabel": "Receiver",
+    "origin": "RODAR Campinas distribution center — fictional",
+    "cargoHint": "A local manifest generated for this trip. Weights, packages and values match the fictional invoices below.",
+    "itemPackaging": "{{count}} packages × {{weight}} kg",
+    "itemUnitValue": "{{value}} / package",
+    "invoiceTitle": "Invoice {{number}}",
+    "invoiceStatuses": {
+      "simulated": "Simulated"
+    },
+    "series": "Series",
+    "issueDate": "Fictional issue date",
+    "invoiceSummary": "{{packages}} packages · {{weight}} kg",
+    "products": {
+      "rice": "Packaged rice",
+      "beverages": "Non-alcoholic beverages",
+      "cleaning": "Cleaning products",
+      "packagedFood": "Packaged food",
+      "paperGoods": "Paper products",
+      "dryGoods": "Dry groceries"
+    },
+    "communications": {
+      "paginationLabel": "Communications pagination",
+      "range": "{{from}}–{{to}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}",
+      "kinds": {
+        "event": "Event",
+        "message": "Fictional report"
+      },
+      "driverReport": "Driver report",
+      "agentNote": "Agent record"
+    },
+    "messages": {
+      "cargoChecked": "Cargo and packages checked at origin. A fictional report associated with this trip’s departure.",
+      "onRoute": "Trip in progress. A fictional report appears as the route progresses.",
+      "approaching": "Approaching the receiver. Waiting for entry guidance in the simulated scenario.",
+      "atGate": "Arrival at the gate recorded. Waiting for unloading clearance in the simulated scenario.",
+      "waitingEvidence": "The simulator recorded the arrival time to track waiting and detention.",
+      "unloaded": "Unloading completed and trip finished in the simulated scenario.",
+      "reportIncomplete": "The simulated arrival report is incomplete. Pending fields are handled through the incident flow.",
+      "reportComplete": "The simulated arrival report is complete.",
+      "taskEscalated": "Incident escalated to the control center in the simulated scenario.",
+      "taskAttempt": "Control center notification attempt {{attempt}} in the simulated scenario."
+    }
+  },
+  "tracking": {
+    "title": "Fleet monitoring",
+    "subtitle": "Real road paths · simulated operations and GPS",
+    "region": "Campinas region · SP",
+    "localMap": "Local view",
+    "localDescription": "Local road paths with simulated positions. Select a truck.",
+    "loading": "Loading Google Maps. Local tracking is already available.",
+    "keyMissing": "Local view active. Configure the key to display Google Maps.",
+    "mapUnavailable": "Google Maps unavailable. Tracking continues in the local view.",
+    "traveled": "Traveled",
+    "remaining": "Remaining",
+    "mockGps": "Simulated GPS",
+    "selectTruck": "Select truck {{plate}}: {{phase}}",
+    "fitFleet": "Show entire fleet",
+    "fitRoute": "Show entire route",
+    "follow": "Follow truck",
+    "fleetList": "Fleet in operation",
+    "vehicleCount": "{{count}} vehicles",
+    "search": "Plate, driver or invoice",
+    "filters": "Filter fleet",
+    "filter": {
+      "all": "All",
+      "alerts": "Alerts",
+      "waiting": "Waiting",
+      "driving": "On route"
+    },
+    "eta": "{{minutes}} min",
+    "arrived": "At destination",
+    "noResults": "No vehicles match your search.",
+    "fleetHint": "Click a truck or a route to inspect the trip.",
+    "entireFleet": "Entire fleet",
+    "routeDirection": "Origin DC → {{city}}",
+    "distanceLeft": "Distance remaining",
+    "arrivalEstimate": "Estimated arrival · demo",
+    "km": "{{value}} km",
+    "routeData": "Local demonstration routes",
+    "selectedTruck": "Details for truck {{plate}}",
+    "selectedVehicle": "Selected vehicle",
+    "closeDetails": "Close truck details",
+    "fullTrip": "Open full trip",
+    "vehicleCount_one": "{{count}} vehicle",
+    "vehicleCount_other": "{{count}} vehicles"
+  },
+  "api": {
+    "workspace": "Connected operations",
+    "clock": "Local time · backend",
+    "summaryMock": "Simulated indicators · no metrics API",
+    "rankingMock": "Simulated ranking · no receivers API",
+    "callsHint": "Calls, results and transcripts received from the backend.",
+    "loginHint": "Local access; the API does not provide SSO authentication.",
+    "trackingSubtitle": "Positions and status received from the backend",
+    "arrivalEstimate": "Estimated arrival · backend",
+    "gps": "Backend position",
+    "region": "Operations area",
+    "backendRoute": "Route supplied by the backend",
+    "noGeometry": "Route unavailable",
+    "noPosition": "No GPS position",
+    "lastPosition": "GPS updated {{time}}",
+    "stalePosition": "Last position · no recent update",
+    "connection": {
+      "title": "Operations connection",
+      "loading": "Loading API data…",
+      "empty": "No trips received",
+      "emptyHint": "The backend is connected but returned no trips to display.",
+      "error": "Could not connect to the API.",
+      "retry": "Try again",
+      "useDemo": "Use local demo",
+      "useApi": "Connect to API",
+      "mockAreas": "SSO and generated fiscal documents are mocks. Uploaded attachments are real files.",
+      "lastSync": "Updated {{time}}",
+      "status": {
+        "connecting": "Connecting",
+        "connected": "Connected",
+        "reconnecting": "Reconnecting",
+        "error": "Connection failed",
+        "closed": "Disconnected"
+      }
+    },
+    "routeStatus": {
+      "planejada": "planned",
+      "em_transito": "in transit",
+      "aproximando": "approaching",
+      "no_destino": "at destination",
+      "descarregada": "unloaded",
+      "publicada": "awaiting driver",
+      "na_origem": "at origin",
+      "cancelada": "cancelled"
+    },
+    "events": {
+      "sessao_iniciada": "Session started",
+      "aproximacao": "Approach detected",
+      "chegada": "Arrival recorded",
+      "chegada_confirmada_voz": "Arrival confirmed by voice",
+      "notificacao_cco": "Control center notification",
+      "escalada_recebedor": "Escalated to receiver",
+      "task_confirmada": "Task confirmed",
+      "ligacao_recebedor": "Receiver call",
+      "ligacao_falhou": "Call failed",
+      "fallback_plano_b": "Alternative contact activated",
+      "ligacao_nao_atendida": "Call unanswered",
+      "resposta_recebedor": "Receiver response",
+      "ocorrencia": "Incident recorded",
+      "descarga": "Unloading confirmed",
+      "fala_motorista": "Driver speech",
+      "fala_recebedor": "Receiver speech",
+      "fala_agente": "Agent speech",
+      "rota_publicada": "Trip published",
+      "rota_atribuida": "Driver assigned",
+      "arquivo_adicionado": "File available to driver",
+      "sessao_encerrada": "Session ended",
+      "retirada_detectada": "Truck at origin",
+      "retirada": "Pickup confirmed",
+      "relatorio": "Driver report",
+      "campo_faltante": "Report missing a field",
+      "task_criada": "Task created",
+      "aviso_recebedor": "Receiver notification recorded",
+      "nao_recebe_hoje": "Receiver unavailable today",
+      "pedido_central": "Control center question",
+      "resposta_central": "Answer to control center",
+      "divergencia_gps": "GPS source mismatch",
+      "evento_app": "App event",
+      "pergunta_documento": "Document query",
+      "rota_cancelada": "Trip cancelled"
+    },
+    "actions": {
+      "failed": "The backend did not confirm the action.",
+      "taking": "Taking ownership…",
+      "confirmUnload": "Confirm unloading",
+      "confirmingUnload": "Confirming unloading…"
+    },
+    "tasks": {
+      "waitingUnavailable": "Waiting time unavailable",
+      "attempts": "{{n}} notifications recorded"
+    },
+    "trip": {
+      "eyebrow": "Trip received from backend",
+      "unavailable": "Trip unavailable",
+      "unavailableHint": "This trip is not available in the received data. Check operations and connection status.",
+      "stayUnavailable": "Detention has not yet been provided by the backend.",
+      "franchise": "Free time reported by the backend: {{hours}} hours",
+      "detention": "Detention calculated by backend",
+      "calculationTons": "Tonnage used by backend: {{tons}} t",
+      "serverState": "Backend status:"
+    },
+    "dossier": {
+      "basicData": "Basic API data",
+      "basicNotice": "Fields received from the backend. Missing information remains unavailable.",
+      "cargoWeight": "Reported cargo weight",
+      "invoiceNumber": "Invoice reference",
+      "tons": "{{tons}} t",
+      "origin": "Origin",
+      "destination": "Destination",
+      "driver": "Driver",
+      "arrivalWindow": "Unloading window",
+      "receiverContact": "Receiver contact",
+      "cargoDescription": "Cargo description",
+      "invoiceReference": "Invoice reference {{number}}",
+      "receivedReference": "Received reference",
+      "invoiceNotice": "The number was provided in the trip record. The API does not provide the complete tax document or its validation.",
+      "communicationsNotice": "Events and transcripts received from the backend. Captured text is preserved in its original language.",
+      "mockComplements": "Mock supplements · fictional data",
+      "mockNotice": "Local cargo and invoice examples, independent of API data. Weights, packages, values and documents are fictional and have no tax validity.",
+      "mockReceiver": "Fictional supplement receiver"
+    },
+    "calls": {
+      "transcriptTitle": "Transcript received from backend",
+      "noTranscript": "No transcript received for this call.",
+      "statusLabel": "Status:",
+      "moment": {
+        "approach": "approach notification",
+        "escalation": "contact after no control center response",
+        "delay": "delay notification"
+      },
+      "results": {
+        "dock_confirmed": "Dock {{dock}} reported",
+        "next_day": "Next-day receiving reported",
+        "no_answer": "Unanswered",
+        "answered": "Answered",
+        "in_progress": "In progress",
+        "failed": "Failed"
+      },
+      "status": {
+        "chamando": "calling",
+        "em_andamento": "in progress",
+        "respondida": "responded",
+        "nao_atendida": "unanswered",
+        "falhou": "failed"
+      }
+    },
+    "positionSource": "GPS source: {{source}}",
+    "positionSources": {
+      "celular": "phone",
+      "rastreador": "truck tracker"
+    }
+  }
+}

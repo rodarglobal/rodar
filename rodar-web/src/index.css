@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-50: #e8f2ea;
+  --color-brand-500: #3d7a52;
+  --color-brand-600: #285c3b;
+  --color-ink-950: #090b09;
+  --color-ink-900: #111511;
+  --color-ink-800: #1c231d;
+  --color-ink-700: #354037;
+  --color-ink-300: #aeb8b0;
+  --color-ink-50: #f6f8f6;
+  --color-wait-500: #f5a524;
+  --color-alert-500: #f04438;
+  --color-ok-500: #17b26a;
+  --color-rodar-400: #9be22d;
+  --color-rodar-mark: #a2f200;
+  --color-night-950: #050806;
+  --color-paper-50: #f3f5f2;
+  --color-paper-100: #e7ebe6;
+  --color-paper-200: #d6ddd6;
+  --color-paper-400: #b7c0b8;
+  --color-paper-600: #5a655c;
+  --color-forest-950: #0f2a22;
+  --color-forest-800: #1d4033;
+  --color-moss-600: #4f5d47;
+  --color-rodar-600: #5f9e0f;
+  --color-on-accent: #f6f8f6;
+  --color-on-wait: #050806;
+  --color-depth: #090b09;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-brand: 'Kumbh Sans', 'Space Grotesk', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --radius-card: 12px;
+  --radius-input: 8px;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/SpaceGrotesk-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+/* Variável (100–900): a assinatura RODAR usa o peso 750. */
+@font-face {
+  font-family: 'Kumbh Sans';
+  src: url('/fonts/KumbhSans-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Tema claro do painel CCO: o Layout grava data-theme no <html> enquanto o painel está montado.
+ * Os nomes ink-* seguem o papel (950 = fundo, 50 = texto principal), não a luminosidade.
+ * Acentos escurecem para manter contraste AA como texto sobre fundo claro.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ink-950: #f3f5f2;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #e9eee8;
+  --color-ink-700: #cfd7d0;
+  --color-ink-300: #566159;
+  --color-ink-50: #111511;
+  --color-wait-500: #b54708;
+  --color-alert-500: #c4291d;
+  --color-ok-500: #067647;
+  --color-rodar-400: #3f6d06;
+  --color-rodar-mark: var(--color-rodar-600);
+  --color-on-wait: #ffffff;
+  --color-depth: rgb(17 21 17 / 0.28);
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+button, input, select, summary, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled), select, input[type='range'] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--color-brand-600);
+  color: var(--color-ink-50);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-700) transparent;
+}
+
+input[type='range'] {
+  min-height: 24px;
+}
+
+/* Espaço reservado enquanto o chunk da página carrega (React.lazy). */
+.page-loading {
+  min-height: 100dvh;
+}
