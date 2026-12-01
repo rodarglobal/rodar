@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://rodar-web-beta.vercel.app/home"><img src="https://img.shields.io/badge/demo-no%20ar-a2f200?logo=vercel" alt="Demo no ar" /></a>
   <a href="https://d3fy4m7zwukr3x.cloudfront.net/docs"><img src="https://img.shields.io/badge/api-online%20(AWS%2C%20com%20banco)-2ea44f?logo=amazonaws" alt="API na AWS" /></a>
-  <a href="https://youtu.be/1K5iVs-vpV0"><img src="https://img.shields.io/badge/v%C3%ADdeo-apresenta%C3%A7%C3%A3o-red?logo=youtube" alt="Vídeo de apresentação" /></a>
+  <a href="https://youtu.be/88lBMsY6Y_I"><img src="https://img.shields.io/badge/v%C3%ADdeo-apresenta%C3%A7%C3%A3o-red?logo=youtube" alt="Vídeo de apresentação" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT" /></a>
 </p>
 
@@ -22,7 +22,7 @@
 
 <p align="center">
   <sub>Gravado em modo Demo, com dados fictícios. Voz, GPS e telefonia são simulados nesta gravação.</sub><br />
-  <sub>▶️ <a href="https://youtu.be/1K5iVs-vpV0">Vídeo de apresentação (YouTube)</a> · <a href="rodar-web/docs/assets/readme/tour.mp4">tour do site e do painel (1 min)</a> · <a href="rodar-mobile/docs/assets/readme/tour.mp4">tour do app do motorista (1 min)</a></sub>
+  <sub>▶️ <a href="https://youtu.be/88lBMsY6Y_I">Vídeo de apresentação (YouTube)</a> · <a href="rodar-web/docs/assets/readme/tour.mp4">tour do site e do painel (1 min)</a> · <a href="rodar-mobile/docs/assets/readme/tour.mp4">tour do app do motorista (1 min)</a></sub>
 </p>
 
 ## Comece por aqui
@@ -42,7 +42,7 @@ As pastas têm os mesmos nomes dos repositórios, então os caminhos entre eles 
 
 | O quê | Link | O que esperar |
 |---|---|---|
-| **Vídeo de apresentação** | [▶️ Assistir no YouTube](https://youtu.be/1K5iVs-vpV0) | Explicação do projeto RODAR. |
+| **Vídeo de apresentação** | [▶️ Assistir no YouTube](https://youtu.be/88lBMsY6Y_I) | Explicação do projeto RODAR. |
 | **Landing page** | [rodar-web-beta.vercel.app/home](https://rodar-web-beta.vercel.app/home) | O produto em uma página: o problema, como o agente funciona, os relatos de campo e as fontes dos números. |
 | **Demo do app mobile, com voz** | [rodar-web-beta.vercel.app/dashboard/mobile-demo](https://rodar-web-beta.vercel.app/dashboard/mobile-demo) | O app do motorista ao lado do monitoramento daquela viagem. Escolha **Começar com voz**: o AvisAI narra cada etapa e você pode conversar com ele pelo microfone. No fim, ele pode **ligar de verdade** para o seu celular, com você no papel do recebedor. O número não é guardado: o backend registra só a forma mascarada, para o limite de ligações. Sem voz: **Só texto**. |
 | **Painel do CCO** | [rodar-web-beta.vercel.app/dashboard](https://rodar-web-beta.vercel.app/dashboard) | Abre no modo **DEMO** (frota fictícia). No seletor **DEMO / LIVE** da barra superior, **Conectar ao modo ao vivo** lê a operação real do backend em produção. |
@@ -58,7 +58,7 @@ O login (SSO) existe, mas o painel **pula o SSO de propósito**: os avaliadores 
 |---|---|
 | **Trilha** | Logística & automação |
 | **Em uma frase** | O RODAR é uma plataforma com um agente de voz com IA que conecta motorista, recebedor e a central de operações da transportadora (CCO), para que o caminhão não fique parado de graça: avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
-| **Ver sem instalar nada** | [vídeo de apresentação](https://youtu.be/1K5iVs-vpV0) · [tour do site e do painel (1 min)](rodar-web/docs/assets/readme/tour.mp4) · [tour do app do motorista (1 min)](rodar-mobile/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a API real](rodar-backend/evidence/validacao.md) (34 etapas, completas em 3 de 4 rodadas e 33 de 34 na outra) · [teste ponta a ponta no celular](rodar-mobile/docs/E2E-CELULAR.md) (20 de 20 etapas) · [o que ouvimos de recebedores em Sorocaba e Itu](rodar-web/evidence/validacao-campo.md) |
+| **Ver sem instalar nada** | [vídeo de apresentação](https://youtu.be/88lBMsY6Y_I) · [tour do site e do painel (1 min)](rodar-web/docs/assets/readme/tour.mp4) · [tour do app do motorista (1 min)](rodar-mobile/docs/assets/readme/tour.mp4) · [validação ponta a ponta com a API real](rodar-backend/evidence/validacao.md) (34 etapas, completas em 3 de 4 rodadas e 33 de 34 na outra) · [teste ponta a ponta no celular](rodar-mobile/docs/E2E-CELULAR.md) (20 de 20 etapas) · [o que ouvimos de recebedores em Sorocaba e Itu](rodar-web/evidence/validacao-campo.md) |
 | **Qualidade** | 841 testes automatizados: 515 no backend, 186 no web e 140 no mobile · CI com lint, typecheck e testes em cada repositório original · deploy contínuo do web na Vercel e do backend na AWS |
 | **Segurança** | JWT assinado no login, papel `cco` nas ações da central, motorista só na própria rota, CORS restrito e limite de ligações ([detalhes](rodar-backend/README.md#segurança)) |
 | **O que é simulado** | login sem senha, GPS da rota, documentos fiscais (NF-e/CT-e) e o modo Demo do painel: [resumo abaixo](#o-que-é-simulado) |
