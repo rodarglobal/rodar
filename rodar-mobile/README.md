@@ -35,7 +35,7 @@
 
 | | |
 |---|---|
-| **Vídeo de apresentação** | [▶️ Assistir no YouTube](https://youtu.be/1K5iVs-vpV0) — explicação do projeto RODAR |
+| **Vídeo de apresentação** | [▶️ Assistir no YouTube](https://youtu.be/88lBMsY6Y_I) — explicação do projeto RODAR |
 | **Trilha** | Logística & automação |
 | **Em uma frase** | O RODAR é uma plataforma com um agente de voz com IA que conecta motorista, recebedor e a central de operações da transportadora (CCO), para que o caminhão não fique parado de graça: avisa o recebedor antes da chegada, conta a estadia do caminhão parado (Lei 11.442) e só chama a central quando alguém precisa decidir. |
 | **Repositório principal** | [rodar-web](https://github.com/rodarglobal/rodar-web): todos os links da avaliação estão em [Comece por aqui](https://github.com/rodarglobal/rodar-web#comece-por-aqui) |
