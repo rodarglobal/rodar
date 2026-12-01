@@ -1,0 +1,23 @@
+node_modules/
+.expo/
+dist/
+web-build/
+build/
+*.log
+*.apk
+*.aab
+*.keystore
+*.jks
+google-services.json
+.env
+.env.*
+!.env.example
+ios/
+android/
+
+# IDE
+.idea/
+.vscode/
+
+# Saída do e2e no celular (scripts/e2e/celular.py)
+e2e-resultados/

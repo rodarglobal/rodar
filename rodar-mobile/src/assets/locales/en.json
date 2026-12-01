@@ -1,0 +1,610 @@
+{
+  "brand": {
+    "name": "RODAR",
+    "tagline": "with AvisAI, your voice copilot",
+    "poweredBy": "Voice AI · Powered by LiveKit"
+  },
+  "lang": {
+    "label": "Language",
+    "ptBR": "PT-BR",
+    "en": "EN",
+    "ptShort": "PT",
+    "enShort": "EN"
+  },
+  "auth": {
+    "title": "Sign in to see your route",
+    "subtitle": "The agent warns the receiver, counts the wait and proves every stopped hour.",
+    "sso": "Sign in with SSO",
+    "ssoAs": "Sign in as {{name}}",
+    "loading": "Signing in…",
+    "mockNotice": "Simulated SSO for the demo.",
+    "keycloakNotice": "Sign-in via Keycloak (test environment).",
+    "keycloakError": {
+      "cancelled": "Sign-in cancelled. Tap sign in to try again.",
+      "unreachable": "Sign-in server unreachable or no network. Try again.",
+      "failed": "Could not sign in. Try again."
+    },
+    "logout": "Sign out",
+    "profileSwitcher": {
+      "title": "Choose driver profile (3 options)",
+      "selectedBadge": "Selected",
+      "tripTag": "Route #{{id}}",
+      "noTrip": "No active route"
+    },
+    "confirmLogout": {
+      "title": "Sign out?",
+      "message": "You will return to the SSO login screen.",
+      "cancel": "Cancel",
+      "confirm": "Sign out"
+    },
+    "demoDriverName": "Carlos Andrade",
+    "demoCompanyName": "Transportadora Rota Sul",
+    "pillars": {
+      "voiceTitle": "Real-time voice",
+      "voiceDesc": "Hands-free check-in and incident reporting on the road",
+      "receiverTitle": "Advance receiver alert",
+      "receiverDesc": "Automatic call at 8 km to confirm dock and schedule",
+      "stayTitle": "Detention proof",
+      "stayDesc": "Legal wait timer, control center escalation and BRL billing"
+    }
+  },
+  "tabs": {
+    "trip": "Trip",
+    "map": "Map",
+    "documents": "Documents",
+    "outbox": "Queue",
+    "home": "Home",
+    "messages": "Messages",
+    "messagesPending_one": "Messages, {{count}} queued",
+    "messagesPending_other": "Messages, {{count}} queued"
+  },
+  "map": {
+    "title": "Route Map",
+    "geofenceBadge": "Geofence {{meters}} m · Alert {{km}} km",
+    "talkToAvisai": "Talk to AvisAI",
+    "etaShort": "ETA ~{{min}} min",
+    "speedLabel": "{{kmh}} km/h",
+    "focusTruck": "Truck",
+    "fitRoute": "Route",
+    "headingTo": "Heading to",
+    "kmAndMin": "{{km}} km · {{min}} min",
+    "navigate": "Navigate",
+    "navigateErrorTitle": "Could not open navigation",
+    "navigateError": "Check that a maps app is installed.",
+    "arrivalA11y": "Expected arrival at {{time}}"
+  },
+  "headsUp": {
+    "receiverConfirmedTitle": "Receiver confirmed dock!",
+    "receiverAlertTitle": "Receiving Alert"
+  },
+  "voiceCommands": {
+    "toast": {
+      "openMap": "Voice command: Opening Map",
+      "openDocuments": "Voice command: Opening Documents",
+      "openDocument": "Voice command: Opening {{name}}",
+      "documentNotFound": "Voice command: couldn't find “{{name}}”, opening Documents",
+      "openMessages": "Voice command: Opening Messages",
+      "openQueue": "Voice command: Opening Receiver queue",
+      "backToTrip": "Voice command: Back to Home",
+      "goBack": "Voice command: Going back",
+      "endVoice": "Voice command: Ending the conversation",
+      "logout": "Voice command: Signing out",
+      "logoutConfirmHint": "To sign out, say “confirm, sign out”",
+      "startTrip": "Voice command: Trip started",
+      "startGps": "Voice command: GPS enabled",
+      "exitDrivingMode": "Voice command: exiting driving mode",
+      "openNavigation": "Voice command: Opening the route in your maps app",
+      "navigationError": "Couldn't open the maps app",
+      "deferredWhileMoving": "Voice command: the truck is moving, I'll open it when you stop",
+      "messageSent": "Voice command: Message sent to the CCO"
+    }
+  },
+  "trip": {
+    "start": "Start trip",
+    "restart": "New trip",
+    "viewMapShortcut": "View map →",
+    "mapMock": "Simulated map (SVG)",
+    "mapGoogle": "Google Maps",
+    "left": "{{km}} km to go",
+    "receiver": "Receiver:",
+    "ccoOperatorMock": "Control Center Operator (mock)",
+    "receiverEscalationEta": "in 40 minutes",
+    "demoButton": "Demo",
+    "originLabel": "Origin",
+    "destinationLabel": "Destination",
+    "totalDistanceLabel": "Total distance",
+    "totalDistanceValue": "{{km}} km",
+    "plateLabel": "Vehicle",
+    "routeSummaryTitle": "Today's route summary",
+    "routeSummarySubtitle": "Start the trip to activate the voice copilot and geofence monitoring.",
+    "routeAssignedBanner": {
+      "title": "New route assigned by carrier",
+      "defaultMessage": "Your active route was updated by the Control Center.",
+      "dismiss": "OK"
+    },
+    "centralRequest": {
+      "title": "Control Center Question (CCO)",
+      "answeredTitle": "Reply sent to Control Center",
+      "voiceHint": "Answer by voice to AvisAI",
+      "dismiss": "Close"
+    },
+    "gpsDivergence": {
+      "title": "GPS divergence detected (R6)",
+      "dismiss": "Dismiss"
+    },
+    "confirmReset": {
+      "title": "Start new trip?",
+      "message": "This will clear the timeline and wait timer for the current trip.",
+      "cancel": "Cancel",
+      "confirm": "Restart"
+    },
+    "quickActions": {
+      "label": "Cabin quick actions (1 tap):",
+      "arrived": "I arrived",
+      "reportQueue": "Report queue / dock",
+      "unloaded": "Unloaded",
+      "queueReportText": "Queue at gate / waiting for dock release"
+    },
+    "timeline": {
+      "title": "Detention Proof ({{count}} events)",
+      "routeAssigned": "Route assigned: {{origin}} → {{destination}}",
+      "pickupDetected": "Entered origin geofence",
+      "pickupConfirmed": "Pickup confirmed by driver",
+      "approachDetected": "Approach detected ({{km}} km)",
+      "receiverCalling": "Automated call to receiver started",
+      "receiverConfirmed": "Receiver confirmed: dock {{dock}}, {{time}}",
+      "receiverNotToday": "Receiver reported no unloading today",
+      "receiverNoAnswer": "Receiver did not answer (logged as proof)",
+      "geofenceEntered": "Entered destination geofence (300 m)",
+      "arrivalConfirmed": "Arrival confirmed (GPS + Voice) · detention started",
+      "ccoTaskCreated": "Task created on Control Center panel",
+      "ccoEscalated": "Control Center escalation {{n}}/{{max}} ({{channel}})",
+      "ccoAcknowledged": "Control Center acknowledged task",
+      "escalationCallingReceiver": "{{max}}/{{max}} no CCO response · calling receiver",
+      "centralQuestion": "CCO question: “{{question}}”",
+      "centralAnswered": "Reply sent to CCO: “{{answer}}”",
+      "documentQueried": "Voice query on document ({{doc}})",
+      "occurrenceReported": "Incident logged: {{text}}",
+      "unloadCompleted": "Unloading completed · detention closed",
+      "voiceNoteSaved": "Message recorded without signal; sends when the network is back"
+    },
+    "steps": {
+      "pickup": "Pickup",
+      "driving": "Route",
+      "approaching": "8 km",
+      "arrived": "Arrival",
+      "unloaded": "Unload"
+    },
+    "phase": {
+      "idle": "Ready to leave",
+      "pickup": "At origin",
+      "driving": "On the road",
+      "approaching": "Approaching",
+      "arrived": "At destination",
+      "waiting": "Waiting to unload",
+      "unloaded": "Unloaded"
+    },
+    "receiverStatus": {
+      "pending": "not notified",
+      "calling": "calling…",
+      "confirmed": "dock {{dock}}, {{time}}",
+      "not_today": "not receiving today",
+      "no_answer": "no answer"
+    },
+    "voice": {
+      "originPrompt": "You are at the origin DC. Can you confirm pickup and tell me how the truck is?",
+      "arrivedPrompt": "You arrived at the destination. Tell me: how is the cargo, any damage or incidents?",
+      "receiverConfirmed": "Receiving confirmed: dock {{dock}}, {{time}}.",
+      "receiverNotToday": "Receiving said they won't unload today. I notified the control center; follow carrier instructions.",
+      "receiverNoAnswer": "Receiving did not answer. I logged the attempt as proof and notified the control center.",
+      "ccoAcknowledged": "The control center took your case and is speaking with receiving.",
+      "ccoNoResponseCallingReceiver": "Control center did not respond after {{max}} alerts. I am calling receiving now."
+    },
+    "routeCancelledBanner": {
+      "title": "Trip cancelled by the Control Center",
+      "message": "Reason: {{reason}}",
+      "defaultMessage": "The Control Center cancelled this trip. Wait for a new route."
+    }
+  },
+  "stay": {
+    "waiting": "Time stopped",
+    "value": "Detention so far: {{value}}",
+    "franchiseLeft": "Free time left: {{left}}",
+    "ccoAck": "Control center took the case",
+    "ccoAttempts": "Control center alerts: {{n}}/{{max}}",
+    "unloadedBadge": "Unloaded · detention closed",
+    "franchiseBarLabel": "Free time allowance ({{hours}}h)",
+    "franchiseExceeded": "Allowance exceeded",
+    "channels": {
+      "push": "1 Push",
+      "painel": "2 Panel",
+      "ligacao": "3 Call"
+    }
+  },
+  "voice": {
+    "title": "Agent",
+    "talk": "Talk",
+    "listening": "Listening",
+    "interrupt": "Interrupt",
+    "privacyBadge": "Online, direct voice with no recording. Offline, your speech is recorded until it is sent.",
+    "emptyTitle": "Voice copilot ready",
+    "emptyHint": "Tap the microphone below to talk to AvisAI or report an incident.",
+    "directVoiceTitle": "Direct voice is active",
+    "directVoiceHint": "Just talk, no need to touch the screen. To end: “bye, AvisAI”.",
+    "agentTag": "AvisAI",
+    "driverTag": "You",
+    "liveStreamingTag": "live",
+    "bargeInHint": "Tap to interrupt the agent (barge-in)",
+    "bargeInBanner": "⚡ Interrupted · listening to you",
+    "tapToSpeakHint": "Tap to talk to the agent",
+    "selectQuickHint": "Pick a simulated utterance below or tap mic to cancel",
+    "liveKitLiveHint": "Live voice session active · speak freely or tap to mute",
+    "unmuteHint": "Microphone muted · tap to unmute",
+    "muted": "Muted",
+    "muteButton": "Mute",
+    "unmuteButton": "Unmute",
+    "endSessionButton": "End session",
+    "audioRoute": {
+      "speaker": "Speaker",
+      "bluetooth": "Bluetooth",
+      "headset": "Headset"
+    },
+    "cabinMode": {
+      "openButton": "Cabin Mode",
+      "exitButton": "Exit Cabin Mode",
+      "lastAgentSpeech": "AvisAI · Last speech",
+      "directVoice": "AvisAI · Direct voice",
+      "voiceOnlyWhileMoving": "Voice only while moving"
+    },
+    "activeBar": {
+      "agentSpeaking": "AvisAI speaking",
+      "liveKitMuted": "LiveKit · Muted",
+      "listening": "Listening to you",
+      "goToVoice": "Go to Voice",
+      "endShort": "End"
+    },
+    "useLiveKitButton": "Use LiveKit",
+    "configureBackendButton": "Configure Backend",
+    "connectLiveKit": "Connect LiveKit",
+    "connectLiveKitHint": "Tap to join the voice room",
+    "liveKitConnecting": "Connecting…",
+    "liveKitConnectingHint": "Creating voice session on backend…",
+    "liveKitWaitingAgent": "Waiting for agent…",
+    "liveKitWaitingAgentHint": "Room connected · waiting for agent…",
+    "modePill": {
+      "liveKitLive": "LiveKit · Live",
+      "liveKitWaitingAgent": "Waiting for agent…",
+      "liveKitDisconnected": "LiveKit · Disconnected",
+      "offlineRecording": "No signal · recording",
+      "mock": "Simulated Voice"
+    },
+    "offlineNotes": {
+      "title": "No signal",
+      "body": "Without internet, AvisAI records what you say and sends it when the network is back. Dispatch gets everything in order, with the time you said it.",
+      "pending": "{{count}} message waiting for the network",
+      "pending_other": "{{count}} messages waiting for the network"
+    },
+    "offlineAck": {
+      "first": "No signal. I saved what you said and will send it as soon as the network is back.",
+      "next": "Saved."
+    },
+    "quickPromptsLabel": "Quick phrases (simulation):",
+    "state": {
+      "idle": "ready",
+      "listening": "listening",
+      "thinking": "thinking",
+      "speaking": "speaking",
+      "interrupted": "interrupted"
+    },
+    "agent": {
+      "ask": {
+        "carga": "Did you pick up the cargo?",
+        "caminhao": "And how is the truck?",
+        "status_carga": "How is the cargo?",
+        "avarias": "Was there any damage?",
+        "ocorrencias": "And on the trip, any incidents?",
+        "descarga": "Is unloading finished?"
+      },
+      "done": {
+        "pickup": "Pickup confirmed and report sent to control center. Have a safe trip.",
+        "checkin": "Check-in complete. I notified the control center and the wait timer started.",
+        "unload": "Unloading recorded. Detention closed and sent to control center.",
+        "free": ""
+      },
+      "occurrenceRecorded": "Understood, I logged the incident and notified the control center.",
+      "occurrenceStart": "Sure. What is the problem? Then tell me the kilometer and which highway you are on.",
+      "occurrenceAsk": {
+        "problema": "What is the problem?",
+        "km": "Which kilometer did it happen at?",
+        "br": "Which highway are you on?"
+      },
+      "returningToTopic": " Back to check-in: {{question}}",
+      "freePrompt": "I'm here. You can report an incident or ask about the invoice.",
+      "gotItPrefix": "Got it. ",
+      "didNotCatchPrefix": "Didn't catch that. "
+    },
+    "dock": {
+      "open": "Open AvisAI, {{state}}",
+      "openHint": "Opens voice commands",
+      "bubbleDismissHint": "Tap to hide",
+      "panelTitle": "AvisAI {{state}}",
+      "panelSubtitle": "Talk from any screen. I'll switch screens for you.",
+      "simulateLabel": "Tap to simulate what you'd say:",
+      "openChat": "Open full-screen conversation",
+      "dismissErrorHint": "Tap to dismiss the error",
+      "commandsHint": "Try: “open the map”, “take me to the receiver”, “tell the CCO that…”, “repeat” or “bye, AvisAI”.",
+      "dragHint": "Tap to open. Drag to move the orb somewhere else.",
+      "moved": "AvisAI orb moved"
+    },
+    "wake": {
+      "title": "Listen for “Hey AvisAI”",
+      "hint": "With the app open, say “Hey AvisAI” to start talking without touching the screen. The phone only looks for those words and discards the rest.",
+      "listening": "Say “Hey AvisAI”",
+      "unavailable": "This phone has no speech recognition for the wake word.",
+      "permissionDenied": "No microphone permission: the wake word was turned off.",
+      "on": "On",
+      "off": "Off"
+    },
+    "notice": {
+      "toast": "AvisAI: {{text}}"
+    }
+  },
+  "documents": {
+    "title": "Documents",
+    "hint": "“Show me the invoice” and it opens it for you.",
+    "viewer": "Document",
+    "mockNotice": "Simulated viewer (fictitious PDF).",
+    "realFileReady": "Real route attachment ready to open",
+    "realFileNotice": "This is a real attachment linked to the route. Open it in your device viewer.",
+    "openRealFileButton": "Open file",
+    "openFileErrorTitle": "Could not open file",
+    "openFileError": "Check your connection and that a compatible app is installed.",
+    "page": "Page {{n}} of {{total}}",
+    "extractedFields": "{{count}} extracted fields",
+    "verifiedTitle": "Verified fields (anti-hallucination)",
+    "verifiedSubtitle": "The voice agent answers strictly from these extracted data points.",
+    "openDoc": "Open",
+    "askAboutDocumentButton": "Ask AvisAI about this document",
+    "askPromptForDoc": "I have {{title}} open. What would you like to know about this document?",
+    "answerByField": "According to {{title}}: {{field}} {{value}}.",
+    "answerByChunk": "Found in {{title}}: {{excerpt}}",
+    "notFound": "I couldn't find that in the trip documents.",
+    "listAnswer": "The available documents are: {{documents}}.",
+    "fieldLabels": {
+      "peso": "weight",
+      "peso_kg": "weight",
+      "valor": "value",
+      "numero": "number",
+      "emitente": "issuer",
+      "destinatario": "recipient",
+      "produto": "product",
+      "itens": "items",
+      "chave": "access key",
+      "frete": "freight",
+      "nfe_referenciada": "ref. NF-e",
+      "transportadora": "carrier",
+      "origem": "origin",
+      "destino": "destination",
+      "placa": "plate",
+      "janela": "window",
+      "arquivo": "file",
+      "tipo": "type",
+      "descricao": "description"
+    },
+    "eyebrow": "Trip {{trip}} · {{plate}}",
+    "askTitle": "Ask AvisAI",
+    "openHint": "Opens the document",
+    "allDocuments": "All documents",
+    "numberShort": "No. {{number}}",
+    "countBadge_one": "{{count}} document",
+    "countBadge_other": "{{count}} documents",
+    "groups": {
+      "cargo": "Cargo",
+      "transport": "Transport",
+      "files": "Attachments"
+    },
+    "badge": {
+      "verified": "Verified",
+      "file": "Attachment"
+    },
+    "reading": {
+      "intro": "{{title}}.",
+      "item": "{{label}}: {{value}}",
+      "noFields": "This document has no fields read by the system. You can see the file once you stop.",
+      "fileOnlyInPdf": "The rest is in the file; I will open it for you when you stop.",
+      "pdfWhenStopped": "When you stop, say “open {{title}}” and I will show the PDF.",
+      "pdfOffer": "Want to see the PDF? Say “open {{title}}”."
+    },
+    "readAloudButton": "Read aloud",
+    "stopReadingButton": "Stop reading",
+    "readAloudHint": "AvisAI reads the fields of this document.",
+    "readAloudRequest": "Read me the document {{title}}",
+    "allDocumentsShort": "Documents"
+  },
+  "outbox": {
+    "title": "Send queue",
+    "hint": "Everything the app sends goes through here. Offline, it waits and resends without duplicates.",
+    "empty": "Queue is empty.",
+    "emptyHint": "Trip events will appear here with offline-first delivery guarantee.",
+    "attempts": "{{n}} attempts",
+    "retry": "Retry failed items",
+    "idempotencyPrefix": "ID",
+    "metrics": {
+      "sent": "Sent",
+      "pending": "Queued",
+      "failed": "Failed"
+    },
+    "status": {
+      "pending": "queued",
+      "sending": "sending",
+      "sent": "sent",
+      "failed": "failed"
+    }
+  },
+  "network": {
+    "online": "Syncing",
+    "weak": "Weak signal: critical events only",
+    "offline": "Offline",
+    "queue": "{{count}} queued"
+  },
+  "demo": {
+    "title": "Demo controls (simulation)",
+    "close": "Close",
+    "simBadge": "E8 SIMULATION",
+    "networkSection": "Network condition",
+    "timeAndRouteSection": "Route & detention fast-forward",
+    "adaptersSection": "Runtime adapters",
+    "net": {
+      "real": "Real network",
+      "weak": "Weak signal",
+      "offline": "Offline"
+    },
+    "ccoResponds": "Control center answers on 2nd alert",
+    "skipHour": "+1 h",
+    "jumpApproach": "Jump to Approach (8 km)",
+    "jumpArrival": "Jump to Arrival",
+    "voiceModeLabel": "Voice:",
+    "voiceMock": "Mock",
+    "voiceLiveKit": "LiveKit",
+    "mapModeLabel": "Map:",
+    "mapAuto": "Auto",
+    "mapSvg": "SVG",
+    "apiModeLabel": "API:",
+    "apiMock": "Mock",
+    "apiHttp": "Backend",
+    "backendAndLiveKitSection": "Backend Connection & LiveKit Voice",
+    "backendUrlLabel": "Backend URL (Lucas)",
+    "backendUrlPlaceholder": "https://xxxx.trycloudflare.com or http://localhost:8000",
+    "urlPresetsLabel": "Presets:",
+    "deviceGpsToggle": "Real Device GPS",
+    "deviceGpsHint": "Uses the real location on the map (camera follows the truck) and sends (fonte: celular) to POST /rotas/{id}/posicao",
+    "connectBackendAndLiveKit": "Connect Backend + LiveKit Voice",
+    "connectingBackendAndLiveKit": "Connecting Backend + LiveKit…",
+    "comboReadyStatus": "Online · WS connected · LiveKit ready!",
+    "backendPipelineStatus": "LLM: {{mode}} · {{upstream}}",
+    "llmUpstreamOk": "Upstream OK",
+    "llmContingency": "Contingency",
+    "livekitNotConfiguredWarning": "Warning: backend is missing LiveKit credentials (LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET).",
+    "testHealthButton": "Test",
+    "testingHealth": "Testing…",
+    "healthOnline": "Online",
+    "healthError": "Offline ({{error}})",
+    "wsStatus": {
+      "connected": "WS connected",
+      "connecting": "WS connecting…",
+      "disconnected": "WS disconnected"
+    },
+    "resetBackendRoute": "Reset route on backend",
+    "resettingBackendRoute": "Resetting…",
+    "fallback": {
+      "livekit_native_unavailable": "Mock fallback: LiveKit native module unavailable in this build",
+      "livekit_requires_http_api": "Mock fallback: LiveKit requires the HTTP backend (rodar-backend)",
+      "livekit_backend_unreachable": "Mock fallback: rodar-backend unreachable to start LiveKit session",
+      "livekit_permission_denied": "Mock fallback: microphone permission denied",
+      "maps_no_key": "SVG fallback: GOOGLE_MAPS_API_KEY_ANDROID not configured",
+      "maps_native_unavailable": "SVG fallback: Google Maps native module unavailable"
+    }
+  },
+  "events": {
+    "RouteAssigned": "Route received",
+    "PickupConfirmed": "Pickup confirmed",
+    "ReportSubmitted": "Report",
+    "ReportFieldMissing": "Missing field",
+    "OccurrenceCreated": "Incident",
+    "ApproachDetected": "Approaching",
+    "ReceiverNotified": "Receiver notified",
+    "ReceiverCallResult": "Receiver answer",
+    "ArrivalRegistered": "Arrival",
+    "TaskCreated": "Control center task",
+    "TaskEscalated": "Control center alert",
+    "TaskAcknowledged": "Control center took it",
+    "UnloadConfirmed": "Unloaded",
+    "DocumentQuestionAnswered": "Document question",
+    "TripCancelled": "Trip cancelled"
+  },
+  "common": {
+    "back": "Back"
+  },
+  "splash": {
+    "loading": "connecting to CCO · loading trip"
+  },
+  "settings": {
+    "title": "Settings",
+    "voice": "Voice",
+    "demoHint": "Simulation: network, CCO, time, voice, map and backend"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning,",
+      "afternoon": "Good afternoon,",
+      "evening": "Good evening,"
+    },
+    "avisaiState": "AvisAI {{state}}",
+    "nextTrip": "Next trip",
+    "currentTrip": "Trip",
+    "windowAndKm": "Window {{window}} · {{km}} km",
+    "startHint": "or just say “Start trip, AvisAI!”",
+    "stepProgress": "Step {{step}} of {{total}}: {{name}}",
+    "tripMode": "Trip mode",
+    "tripModeSpeed": "Trip mode · {{kmh}} km/h",
+    "shortcuts": {
+      "cco": {
+        "title": "Talk to CCO",
+        "subtitle": "message the control room"
+      },
+      "queue": {
+        "title": "Receiver queue",
+        "subtitle": "dock and time stopped"
+      },
+      "map": {
+        "title": "See on map",
+        "subtitle": "where I am and where I'm going"
+      }
+    }
+  },
+  "messages": {
+    "eyebrow": "To the CCO",
+    "title": "Messages",
+    "counts": {
+      "queued_one": "{{count}} queued",
+      "queued_other": "{{count}} queued",
+      "sending_one": "{{count}} sending",
+      "sending_other": "{{count}} sending",
+      "sent_one": "{{count}} delivered",
+      "sent_other": "{{count}} delivered",
+      "failed_one": "{{count}} failed",
+      "failed_other": "{{count}} failed"
+    },
+    "offline": "No signal. Messages wait in the queue and go out on their own when the network is back.",
+    "placeholder": "Type (only while parked)",
+    "voiceOnlyWhileMoving": "While moving, voice only",
+    "dictate": "Dictate a message to AvisAI",
+    "send": "Send",
+    "progressA11y": "Delivery: stage {{step}} of {{total}}"
+  },
+  "queue": {
+    "title": "Unloading queue",
+    "expectedDock": "Expected dock",
+    "dockAt": "Dock {{dock}} · {{time}}",
+    "stoppedTime": "Time stopped",
+    "stayStartsOnArrival": "The count starts when you arrive at the receiver (geofence + voice).",
+    "noPositionNote": "The receiver does not report your queue position yet."
+  },
+  "driving": {
+    "title": "Driving mode",
+    "speed": "{{kmh}} km/h",
+    "speedUnknown": "Moving",
+    "sourceGps": "Phone GPS",
+    "sourceSimulator": "Simulated GPS",
+    "body": "The screen stays locked while the truck is moving. Talk to AvisAI: it reads documents, notifies the CCO and logs incidents.",
+    "talkHint": "Say “Hey AvisAI” or tap the orb.",
+    "orbLabel": "Talk to AvisAI. State: {{state}}",
+    "unlockHint": "Unlocks by itself when the truck stops.",
+    "exitHint": "Or say “exit driving mode”.",
+    "exitPhrase": "Exit driving mode",
+    "demoTitle": "Demo (simulated)",
+    "demoSimulateLabel": "Simulate an utterance",
+    "demoControls": "Demo controls",
+    "demoClose": "Close controls"
+  }
+}

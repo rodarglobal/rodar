@@ -1,0 +1,604 @@
+{
+  "brand": {
+    "name": "RODAR",
+    "tagline": "com AvisAI, seu copiloto de voz",
+    "poweredBy": "Voice AI · Powered by LiveKit"
+  },
+  "lang": {
+    "label": "Idioma",
+    "ptBR": "PT-BR",
+    "en": "EN",
+    "ptShort": "PT",
+    "enShort": "EN"
+  },
+  "auth": {
+    "title": "Entre para ver sua rota",
+    "subtitle": "O agente avisa o recebedor, conta a espera e prova cada hora parada.",
+    "sso": "Entrar com SSO",
+    "ssoAs": "Entrar como {{name}}",
+    "loading": "Entrando…",
+    "mockNotice": "SSO simulado para a demo.",
+    "keycloakNotice": "Login pelo Keycloak (ambiente de teste).",
+    "keycloakError": {
+      "cancelled": "Login cancelado. Toque em entrar para tentar de novo.",
+      "unreachable": "Servidor de login fora do ar ou sem rede. Tente de novo.",
+      "failed": "Não foi possível entrar. Tente de novo."
+    },
+    "logout": "Sair",
+    "profileSwitcher": {
+      "title": "Escolha o perfil de motorista (3 opções)",
+      "selectedBadge": "Selecionado",
+      "tripTag": "Rota #{{id}}",
+      "noTrip": "Sem rota ativa"
+    },
+    "confirmLogout": {
+      "title": "Sair da conta?",
+      "message": "Você voltará para a tela de login SSO.",
+      "cancel": "Cancelar",
+      "confirm": "Sair"
+    },
+    "demoDriverName": "Carlos Andrade",
+    "demoCompanyName": "Transportadora Rota Sul",
+    "pillars": {
+      "voiceTitle": "Voz em tempo real",
+      "voiceDesc": "Check-in e ocorrências sem tirar a mão do volante",
+      "receiverTitle": "Aviso prévio ao recebedor",
+      "receiverDesc": "Ligação automática aos 8 km para confirmar doca e horário",
+      "stayTitle": "Prova de estadia",
+      "stayDesc": "Cronômetro legal, escalonamento ao CCO e cálculo em R$"
+    }
+  },
+  "tabs": {
+    "trip": "Viagem",
+    "map": "Mapa",
+    "documents": "Documentos",
+    "outbox": "Fila",
+    "home": "Início",
+    "messages": "Mensagens",
+    "messagesPending_one": "Mensagens, {{count}} na fila",
+    "messagesPending_other": "Mensagens, {{count}} na fila"
+  },
+  "map": {
+    "title": "Mapa da Rota",
+    "geofenceBadge": "Geocerca {{meters}} m · Aviso {{km}} km",
+    "talkToAvisai": "Falar com AvisAI",
+    "etaShort": "ETA ~{{min}} min",
+    "speedLabel": "{{kmh}} km/h",
+    "focusTruck": "Caminhão",
+    "fitRoute": "Rota",
+    "headingTo": "Indo para",
+    "kmAndMin": "{{km}} km · {{min}} min",
+    "navigate": "Navegar",
+    "navigateErrorTitle": "Não foi possível abrir a navegação",
+    "navigateError": "Verifique se há um app de mapas instalado.",
+    "arrivalA11y": "Chegada prevista às {{time}}"
+  },
+  "headsUp": {
+    "receiverConfirmedTitle": "Recebedor confirmou doca!",
+    "receiverAlertTitle": "Alerta do Recebimento"
+  },
+  "voiceCommands": {
+    "toast": {
+      "openMap": "Comando de voz: Abrindo Mapa",
+      "openDocuments": "Comando de voz: Abrindo Documentos",
+      "openDocument": "Comando de voz: Abrindo {{name}}",
+      "documentNotFound": "Comando de voz: não achei “{{name}}”, abrindo Documentos",
+      "openMessages": "Comando de voz: Abrindo Mensagens",
+      "openQueue": "Comando de voz: Abrindo Fila no recebedor",
+      "backToTrip": "Comando de voz: Voltando para o Início",
+      "goBack": "Comando de voz: Voltando",
+      "endVoice": "Comando de voz: Encerrando a conversa",
+      "logout": "Comando de voz: Saindo da conta",
+      "logoutConfirmHint": "Para sair da conta, diga “confirmo, sair da conta”",
+      "startTrip": "Comando de voz: Viagem iniciada",
+      "startGps": "Comando de voz: GPS ativado",
+      "exitDrivingMode": "Comando de voz: saindo do modo direção",
+      "openNavigation": "Comando de voz: Abrindo a rota no mapa do celular",
+      "navigationError": "Não consegui abrir o app de mapas",
+      "deferredWhileMoving": "Comando de voz: com o caminhão andando, abro quando você parar",
+      "messageSent": "Comando de voz: Recado enviado ao CCO"
+    }
+  },
+  "trip": {
+    "start": "Iniciar viagem",
+    "restart": "Nova viagem",
+    "viewMapShortcut": "Ver mapa →",
+    "mapMock": "Mapa simulado (SVG)",
+    "mapGoogle": "Google Maps",
+    "left": "Faltam {{km}} km",
+    "receiver": "Recebedor:",
+    "ccoOperatorMock": "Operador CCO (mock)",
+    "receiverEscalationEta": "em 40 minutos",
+    "demoButton": "Demo",
+    "originLabel": "Origem",
+    "destinationLabel": "Destino",
+    "totalDistanceLabel": "Distância total",
+    "totalDistanceValue": "{{km}} km",
+    "plateLabel": "Veículo",
+    "routeSummaryTitle": "Resumo da rota do dia",
+    "routeSummarySubtitle": "Inicie a viagem para ativar o copiloto de voz e o monitoramento de geocerca.",
+    "routeAssignedBanner": {
+      "title": "Nova rota atribuída pela transportadora",
+      "defaultMessage": "Sua rota atual foi atualizada pelo CCO.",
+      "dismiss": "OK"
+    },
+    "centralRequest": {
+      "title": "Pergunta da Central (CCO)",
+      "answeredTitle": "Resposta enviada à Central",
+      "voiceHint": "Responda por voz ao AvisAI",
+      "dismiss": "Fechar"
+    },
+    "gpsDivergence": {
+      "title": "Divergência de GPS detectada (R6)",
+      "dismiss": "Dispensar"
+    },
+    "confirmReset": {
+      "title": "Iniciar nova viagem?",
+      "message": "Isso limpará a linha do tempo e o cronômetro da viagem atual.",
+      "cancel": "Cancelar",
+      "confirm": "Reiniciar"
+    },
+    "quickActions": {
+      "label": "Ações rápidas na cabine (1 toque):",
+      "arrived": "Cheguei",
+      "reportQueue": "Reportar fila / doca",
+      "unloaded": "Descarreguei",
+      "queueReportText": "Fila na portaria / aguardando liberação de doca"
+    },
+    "timeline": {
+      "title": "Prova da Espera ({{count}} eventos)",
+      "routeAssigned": "Rota atribuída: {{origin}} → {{destination}}",
+      "pickupDetected": "Entrada na geocerca de origem",
+      "pickupConfirmed": "Retirada confirmada pelo motorista",
+      "approachDetected": "Aproximação detectada ({{km}} km)",
+      "receiverCalling": "Ligação automática ao recebedor iniciada",
+      "receiverConfirmed": "Recebedor confirmou: doca {{dock}}, {{time}}",
+      "receiverNotToday": "Recebedor informou que não recebe hoje",
+      "receiverNoAnswer": "Recebedor não atendeu (registrado como prova)",
+      "geofenceEntered": "Entrada na geocerca do destino (300 m)",
+      "arrivalConfirmed": "Chegada confirmada (GPS + Voz) · estadia iniciada",
+      "ccoTaskCreated": "Task aberta no painel do CCO",
+      "ccoEscalated": "Escalonamento CCO {{n}}/{{max}} ({{channel}})",
+      "ccoAcknowledged": "CCO assumiu o atendimento",
+      "escalationCallingReceiver": "{{max}}/{{max}} sem resposta do CCO · ligando ao recebedor",
+      "centralQuestion": "Pergunta do CCO: “{{question}}”",
+      "centralAnswered": "Resposta enviada ao CCO: “{{answer}}”",
+      "documentQueried": "Consulta por voz ao documento ({{doc}})",
+      "occurrenceReported": "Ocorrência registrada: {{text}}",
+      "unloadCompleted": "Descarga concluída · estadia encerrada",
+      "voiceNoteSaved": "Fala gravada sem sinal; sai quando a rede voltar"
+    },
+    "steps": {
+      "pickup": "Retirada",
+      "driving": "Rota",
+      "approaching": "8 km",
+      "arrived": "Chegada",
+      "unloaded": "Descarga"
+    },
+    "phase": {
+      "idle": "Pronto para sair",
+      "pickup": "Na origem",
+      "driving": "Em viagem",
+      "approaching": "Chegando",
+      "arrived": "No destino",
+      "waiting": "Aguardando descarga",
+      "unloaded": "Descarga concluída"
+    },
+    "receiverStatus": {
+      "pending": "não avisado",
+      "calling": "ligando…",
+      "confirmed": "doca {{dock}}, {{time}}",
+      "not_today": "não recebe hoje",
+      "no_answer": "não atendeu"
+    },
+    "voice": {
+      "originPrompt": "Você tá no CD de origem. Pegou a carga? E o caminhão, tá tudo certo?",
+      "arrivedPrompt": "Chegou no destino. Como tá a carga? Teve avaria ou algum problema?",
+      "receiverConfirmed": "Boa, o pessoal do recebimento confirmou a doca {{dock}} pra {{time}}.",
+      "receiverNotToday": "O pessoal do recebimento não consegue receber hoje. Já avisei o CCO. Aguarda a orientação deles, beleza?",
+      "receiverNoAnswer": "O pessoal do recebimento não atendeu. Registrei a tentativa e avisei o CCO.",
+      "ccoAcknowledged": "O CCO assumiu seu caso e já tá falando com o recebimento.",
+      "ccoNoResponseCallingReceiver": "O CCO não respondeu depois de {{max}} tentativas. Vou ligar pro pessoal do recebimento."
+    }
+  },
+  "stay": {
+    "waiting": "Tempo parado",
+    "value": "Estadia acumulada: {{value}}",
+    "franchiseLeft": "Franquia restante: {{left}}",
+    "ccoAck": "CCO assumiu o caso",
+    "ccoAttempts": "Avisos ao CCO: {{n}}/{{max}}",
+    "unloadedBadge": "Descarga concluída · estadia encerrada",
+    "franchiseBarLabel": "Franquia legal ({{hours}}h)",
+    "franchiseExceeded": "Franquia excedida",
+    "channels": {
+      "push": "1 Push",
+      "painel": "2 Painel",
+      "ligacao": "3 Ligação"
+    }
+  },
+  "voice": {
+    "title": "Agente",
+    "talk": "Falar",
+    "listening": "Ouvindo",
+    "interrupt": "Interromper",
+    "privacyBadge": "Com sinal, voz direta sem gravação. Sem sinal, a fala fica gravada até ser enviada.",
+    "emptyTitle": "Copiloto de voz pronto",
+    "emptyHint": "Toque no microfone abaixo para falar com o AvisAI ou relatar ocorrências.",
+    "directVoiceTitle": "Voz direta ativa",
+    "directVoiceHint": "Fale normalmente, sem tocar na tela. Para encerrar: “tchau, AvisAI”.",
+    "agentTag": "AvisAI",
+    "driverTag": "Você",
+    "liveStreamingTag": "ao vivo",
+    "bargeInHint": "Toque para interromper o agente (barge-in)",
+    "bargeInBanner": "⚡ Interrompido · ouvindo você",
+    "tapToSpeakHint": "Toque para falar com o agente",
+    "selectQuickHint": "Escolha uma fala simulada abaixo ou toque para cancelar",
+    "liveKitLiveHint": "Sessão de voz ativa · fale livremente ou toque para mudo",
+    "unmuteHint": "Microfone em mudo · toque para ativar",
+    "muted": "Mudo",
+    "muteButton": "Mudo",
+    "unmuteButton": "Ativar microfone",
+    "endSessionButton": "Encerrar sessão",
+    "audioRoute": {
+      "speaker": "Viva-voz",
+      "bluetooth": "Bluetooth",
+      "headset": "Fone"
+    },
+    "cabinMode": {
+      "openButton": "Modo Cabine",
+      "exitButton": "Sair do Modo Cabine",
+      "lastAgentSpeech": "AvisAI · Última fala",
+      "directVoice": "AvisAI · Voz direta",
+      "voiceOnlyWhileMoving": "Só voz em movimento"
+    },
+    "activeBar": {
+      "agentSpeaking": "AvisAI falando",
+      "liveKitMuted": "LiveKit · Mudo",
+      "listening": "Ouvindo você",
+      "goToVoice": "Ir p/ Voz",
+      "endShort": "Encerrar"
+    },
+    "useLiveKitButton": "Usar LiveKit",
+    "configureBackendButton": "Configurar Backend",
+    "connectLiveKit": "Conectar LiveKit",
+    "connectLiveKitHint": "Toque para entrar na sala de voz",
+    "liveKitConnecting": "Conectando…",
+    "liveKitConnectingHint": "Criando sessão de voz no backend…",
+    "liveKitWaitingAgent": "Aguardando agente…",
+    "liveKitWaitingAgentHint": "Sala conectada · aguardando agente…",
+    "modePill": {
+      "liveKitLive": "LiveKit · Ao vivo",
+      "liveKitWaitingAgent": "Aguardando agente…",
+      "liveKitDisconnected": "LiveKit · Desconectado",
+      "offlineRecording": "Sem sinal · gravando",
+      "mock": "Voz Simulada"
+    },
+    "offlineNotes": {
+      "title": "Sem sinal",
+      "body": "Sem internet, o AvisAI grava o que você fala e manda quando a rede voltar. A central recebe tudo na ordem, com o horário em que você falou.",
+      "pending": "{{count}} fala esperando a rede",
+      "pending_other": "{{count}} falas esperando a rede"
+    },
+    "offlineAck": {
+      "first": "Estou sem sinal. Guardei o que você falou e mando assim que a rede voltar.",
+      "next": "Guardado."
+    },
+    "quickPromptsLabel": "Falas rápidas (simulação):",
+    "state": {
+      "idle": "pronto",
+      "listening": "ouvindo",
+      "thinking": "pensando",
+      "speaking": "falando",
+      "interrupted": "interrompido"
+    },
+    "agent": {
+      "ask": {
+        "carga": "Já pegou a carga?",
+        "caminhao": "E o caminhão, tá tudo certo?",
+        "status_carga": "Como tá a carga?",
+        "avarias": "Teve avaria?",
+        "ocorrencias": "Aconteceu alguma coisa na viagem?",
+        "descarga": "Já terminou de descarregar?"
+      },
+      "done": {
+        "pickup": "Fechou: retirada confirmada e CCO avisado. Boa viagem!",
+        "checkin": "Pronto, check-in feito. Já avisei o CCO e comecei a contar o tempo parado.",
+        "unload": "Fechou, descarga registrada. Encerrei a estadia e avisei o CCO.",
+        "free": ""
+      },
+      "occurrenceRecorded": "Beleza, registrei a ocorrência e avisei o CCO.",
+      "occurrenceStart": "Claro. O que aconteceu? Me fala o km e a BR também.",
+      "occurrenceAsk": {
+        "problema": "O que aconteceu?",
+        "km": "Lembra em que km foi?",
+        "br": "Qual BR?"
+      },
+      "returningToTopic": " Beleza, voltando: {{question}}",
+      "freePrompt": "Tô por aqui. Quer registrar alguma coisa ou consultar a nota?",
+      "gotItPrefix": "Beleza, anotei. ",
+      "didNotCatchPrefix": "Não entendi direito. "
+    },
+    "dock": {
+      "open": "Abrir AvisAI, {{state}}",
+      "openHint": "Abre os comandos de voz",
+      "bubbleDismissHint": "Toque para esconder",
+      "panelTitle": "AvisAI {{state}}",
+      "panelSubtitle": "Fale de qualquer tela. Eu troco a tela para você.",
+      "simulateLabel": "Toque para simular o que você diria:",
+      "openChat": "Abrir conversa em tela cheia",
+      "dismissErrorHint": "Toque para dispensar o erro",
+      "commandsHint": "Diga, por exemplo: “abre o mapa”, “me leva até o recebedor”, “avisa o CCO que…”, “repete” ou “tchau, AvisAI”.",
+      "dragHint": "Toque para abrir. Arraste para levar a esfera para outro lugar.",
+      "moved": "Esfera do AvisAI movida"
+    },
+    "wake": {
+      "title": "Escutar “Ei AvisAI”",
+      "hint": "Com o app aberto, diga “Ei AvisAI” para começar a conversa sem tocar na tela. O aparelho só procura essas palavras e descarta o resto.",
+      "listening": "Diga “Ei AvisAI”",
+      "unavailable": "Este aparelho não tem reconhecimento de fala para a wake word.",
+      "permissionDenied": "Sem permissão de microfone: a wake word ficou desligada.",
+      "on": "Ligada",
+      "off": "Desligada"
+    },
+    "notice": {
+      "toast": "AvisAI: {{text}}"
+    }
+  },
+  "documents": {
+    "title": "Documentos",
+    "hint": "“Mostra a nota fiscal” e ele abre para você.",
+    "viewer": "Documento",
+    "mockNotice": "Visualizador simulado (PDF fictício).",
+    "realFileReady": "Anexo real da rota pronto para abrir",
+    "realFileNotice": "Este é um anexo real vinculado à rota. Abra-o no visualizador do dispositivo.",
+    "openRealFileButton": "Abrir arquivo",
+    "openFileErrorTitle": "Não foi possível abrir o arquivo",
+    "openFileError": "Verifique sua conexão e se há um aplicativo compatível instalado.",
+    "page": "Página {{n}} de {{total}}",
+    "extractedFields": "{{count}} campos extraídos",
+    "verifiedTitle": "Campos verificados (anti-alucinação)",
+    "verifiedSubtitle": "O agente de voz responde exclusivamente com base nestes dados extraídos.",
+    "openDoc": "Abrir",
+    "askAboutDocumentButton": "Perguntar ao AvisAI sobre este documento",
+    "askPromptForDoc": "Abri a {{title}} pra você. O que quer saber dela?",
+    "answerByField": "Na {{title}}, achei {{field}}: {{value}}.",
+    "answerByChunk": "Achei isto na {{title}}: {{excerpt}}",
+    "notFound": "Não achei essa informação nos documentos da viagem.",
+    "listAnswer": "Tem estes documentos na viagem: {{documents}}.",
+    "fieldLabels": {
+      "peso": "peso",
+      "peso_kg": "peso",
+      "valor": "valor",
+      "numero": "número",
+      "emitente": "emitente",
+      "destinatario": "destinatário",
+      "produto": "produto",
+      "itens": "itens",
+      "chave": "chave",
+      "frete": "frete",
+      "nfe_referenciada": "NF-e ref.",
+      "transportadora": "transportadora",
+      "origem": "origem",
+      "destino": "destino",
+      "placa": "placa",
+      "janela": "janela",
+      "arquivo": "arquivo",
+      "tipo": "tipo",
+      "descricao": "descrição"
+    },
+    "eyebrow": "Viagem {{trip}} · {{plate}}",
+    "askTitle": "Peça ao AvisAI",
+    "openHint": "Abre o documento",
+    "allDocuments": "Todos os documentos",
+    "numberShort": "Nº {{number}}",
+    "countBadge_one": "{{count}} documento",
+    "countBadge_other": "{{count}} documentos",
+    "groups": {
+      "cargo": "Carga",
+      "transport": "Transporte",
+      "files": "Anexos"
+    },
+    "badge": {
+      "verified": "Verificado",
+      "file": "Anexo"
+    },
+    "reading": {
+      "intro": "{{title}}.",
+      "item": "{{label}}: {{value}}",
+      "noFields": "Esse documento não tem campos lidos pelo sistema. Dá pra ver o arquivo quando você parar.",
+      "fileOnlyInPdf": "O restante está no arquivo; abro pra você quando parar.",
+      "pdfWhenStopped": "Quando parar, diga “abrir a {{title}}” que eu mostro o PDF.",
+      "pdfOffer": "Quer ver o PDF? Diga “abrir a {{title}}”."
+    },
+    "readAloudButton": "Ouvir em voz alta",
+    "stopReadingButton": "Parar a leitura",
+    "readAloudHint": "O AvisAI lê os campos deste documento.",
+    "readAloudRequest": "Lê o documento {{title}} pra mim",
+    "allDocumentsShort": "Documentos"
+  },
+  "outbox": {
+    "title": "Fila de envio",
+    "hint": "Tudo o que o app manda passa por aqui. Sem rede, espera e reenvia sem duplicar.",
+    "empty": "Nada na fila.",
+    "emptyHint": "Os eventos da viagem aparecerão aqui com garantia de entrega offline-first.",
+    "attempts": "{{n}} tentativas",
+    "retry": "Tentar de novo os que falharam",
+    "idempotencyPrefix": "ID",
+    "metrics": {
+      "sent": "Enviados",
+      "pending": "Na fila",
+      "failed": "Falhas"
+    },
+    "status": {
+      "pending": "na fila",
+      "sending": "enviando",
+      "sent": "enviado",
+      "failed": "falhou"
+    }
+  },
+  "network": {
+    "online": "Sincronizando",
+    "weak": "Rede fraca: só eventos críticos",
+    "offline": "Sem conexão",
+    "queue": "{{count}} na fila"
+  },
+  "demo": {
+    "title": "Controles da demo (simulação)",
+    "close": "Fechar",
+    "simBadge": "SIMULAÇÃO E8",
+    "networkSection": "Condição de rede",
+    "timeAndRouteSection": "Avanço rápido de rota e estadia",
+    "adaptersSection": "Adaptadores de execução",
+    "net": {
+      "real": "Rede real",
+      "weak": "Rede fraca",
+      "offline": "Sem rede"
+    },
+    "ccoResponds": "CCO responde na 2ª tentativa",
+    "skipHour": "+1 h",
+    "jumpApproach": "Ir p/ Aproximação (8 km)",
+    "jumpArrival": "Ir p/ Chegada",
+    "voiceModeLabel": "Voz:",
+    "voiceMock": "Mock",
+    "voiceLiveKit": "LiveKit",
+    "mapModeLabel": "Mapa:",
+    "mapAuto": "Auto",
+    "mapSvg": "SVG",
+    "apiModeLabel": "API:",
+    "apiMock": "Mock",
+    "apiHttp": "Backend",
+    "backendAndLiveKitSection": "Conexão Backend & Voz LiveKit",
+    "backendUrlLabel": "URL do Backend (Lucas)",
+    "backendUrlPlaceholder": "https://xxxx.trycloudflare.com ou http://localhost:8000",
+    "urlPresetsLabel": "Presets:",
+    "deviceGpsToggle": "GPS Real do Celular",
+    "deviceGpsHint": "Usa a localização real no mapa (a câmera segue o caminhão) e envia (fonte: celular) para POST /rotas/{id}/posicao",
+    "connectBackendAndLiveKit": "Conectar Backend + Voz LiveKit",
+    "connectingBackendAndLiveKit": "Conectando Backend + LiveKit…",
+    "comboReadyStatus": "Online · WS conectado · LiveKit pronto!",
+    "backendPipelineStatus": "LLM: {{mode}} · {{upstream}}",
+    "llmUpstreamOk": "Upstream OK",
+    "llmContingency": "Contingência",
+    "livekitNotConfiguredWarning": "Aviso: backend sem credenciais do LiveKit (LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET).",
+    "testHealthButton": "Testar",
+    "testingHealth": "Testando…",
+    "healthOnline": "Online",
+    "healthError": "Offline ({{error}})",
+    "wsStatus": {
+      "connected": "WS conectado",
+      "connecting": "WS conectando…",
+      "disconnected": "WS desconectado"
+    },
+    "resetBackendRoute": "Resetar rota no backend",
+    "resettingBackendRoute": "Resetando…",
+    "fallback": {
+      "livekit_native_unavailable": "Fallback Mock: módulo nativo LiveKit indisponível neste build",
+      "livekit_requires_http_api": "Fallback Mock: LiveKit requer o backend HTTP (rodar-backend)",
+      "livekit_backend_unreachable": "Fallback Mock: rodar-backend indisponível para iniciar sessão LiveKit",
+      "livekit_permission_denied": "Fallback Mock: permissão de microfone negada",
+      "maps_no_key": "Fallback SVG: GOOGLE_MAPS_API_KEY_ANDROID não configurada",
+      "maps_native_unavailable": "Fallback SVG: módulo nativo Google Maps indisponível"
+    }
+  },
+  "events": {
+    "RouteAssigned": "Rota recebida",
+    "PickupConfirmed": "Retirada confirmada",
+    "ReportSubmitted": "Relatório",
+    "ReportFieldMissing": "Campo faltante",
+    "OccurrenceCreated": "Ocorrência",
+    "ApproachDetected": "Aproximação",
+    "ReceiverNotified": "Aviso ao recebedor",
+    "ReceiverCallResult": "Resposta do recebedor",
+    "ArrivalRegistered": "Chegada",
+    "TaskCreated": "Task no CCO",
+    "TaskEscalated": "Aviso ao CCO",
+    "TaskAcknowledged": "CCO assumiu",
+    "UnloadConfirmed": "Descarga",
+    "DocumentQuestionAnswered": "Pergunta sobre documento"
+  },
+  "common": {
+    "back": "Voltar"
+  },
+  "splash": {
+    "loading": "conectando ao CCO · carregando viagem"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "voice": "Voz",
+    "demoHint": "Simulação: rede, CCO, tempo, voz, mapa e backend"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Bom dia,",
+      "afternoon": "Boa tarde,",
+      "evening": "Boa noite,"
+    },
+    "avisaiState": "AvisAI {{state}}",
+    "nextTrip": "Próxima viagem",
+    "currentTrip": "Viagem",
+    "windowAndKm": "Janela {{window}} · {{km}} km",
+    "startHint": "ou só diga “Iniciar viagem, AvisAI!”",
+    "stepProgress": "Etapa {{step}} de {{total}}: {{name}}",
+    "tripMode": "Modo viagem",
+    "tripModeSpeed": "Modo viagem · {{kmh}} km/h",
+    "shortcuts": {
+      "cco": {
+        "title": "Falar com o CCO",
+        "subtitle": "mensagem para a central"
+      },
+      "queue": {
+        "title": "Fila no recebedor",
+        "subtitle": "doca e tempo parado"
+      },
+      "map": {
+        "title": "Ver no mapa",
+        "subtitle": "onde estou e para onde vou"
+      }
+    }
+  },
+  "messages": {
+    "eyebrow": "Para o CCO",
+    "title": "Mensagens",
+    "counts": {
+      "queued_one": "{{count}} na fila",
+      "queued_other": "{{count}} na fila",
+      "sending_one": "{{count}} enviando",
+      "sending_other": "{{count}} enviando",
+      "sent_one": "{{count}} entregue",
+      "sent_other": "{{count}} entregues",
+      "failed_one": "{{count}} falhou",
+      "failed_other": "{{count}} falharam"
+    },
+    "offline": "Sem sinal. As mensagens ficam na fila e saem sozinhas quando a rede voltar.",
+    "placeholder": "Escreva (só com o veículo parado)",
+    "voiceOnlyWhileMoving": "Em movimento, só por voz",
+    "dictate": "Ditar mensagem ao AvisAI",
+    "send": "Enviar",
+    "progressA11y": "Envio: trecho {{step}} de {{total}}"
+  },
+  "queue": {
+    "title": "Fila de descarga",
+    "expectedDock": "Doca prevista",
+    "dockAt": "Doca {{dock}} · {{time}}",
+    "stoppedTime": "Tempo parado",
+    "stayStartsOnArrival": "A contagem começa quando você chega ao recebedor (cerca + voz).",
+    "noPositionNote": "A posição na fila ainda não é informada pelo recebedor."
+  },
+  "driving": {
+    "title": "Modo direção",
+    "speed": "{{kmh}} km/h",
+    "speedUnknown": "Em movimento",
+    "sourceGps": "GPS do celular",
+    "sourceSimulator": "GPS simulado",
+    "body": "A tela fica travada enquanto o caminhão anda. Fale com o AvisAI: ele lê documentos, avisa o CCO e registra ocorrências.",
+    "talkHint": "Diga “Ei AvisAI” ou toque na esfera.",
+    "orbLabel": "Falar com o AvisAI. Estado: {{state}}",
+    "unlockHint": "Libera sozinho quando o caminhão parar.",
+    "exitHint": "Ou diga “sair do modo direção”.",
+    "exitPhrase": "Sair do modo direção",
+    "demoTitle": "Demo (simulado)",
+    "demoSimulateLabel": "Simular uma fala",
+    "demoControls": "Controles da demo",
+    "demoClose": "Fechar controles"
+  }
+}
