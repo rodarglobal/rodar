@@ -1,0 +1,11 @@
+# Copie para terraform.tfvars (não commitado) e ajuste se precisar.
+# Os defaults já batem com a conta AWS de desenvolvimento; só o account_id
+# precisa ser informado (aqui ou em TF_VAR_account_id).
+
+# account_id = "<ACCOUNT_ID>"
+
+# aws_profile = "cdk-manager-dev"
+# region      = "us-east-1"
+
+# api_image         = "<ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/rumolog-backend:api-latest"
+# voice_agent_image = "<ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/rumolog-backend:voice-agent-latest"

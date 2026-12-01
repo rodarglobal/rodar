@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+psycopg[binary]
+alembic
+pydantic-settings
+httpx
+python-multipart
+PyJWT
+livekit-api>=1.0,<2
+livekit-agents==1.9.0
+livekit-plugins-openai==1.9.0

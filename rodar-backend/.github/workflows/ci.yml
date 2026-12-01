@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: avisai
+          POSTGRES_PASSWORD: avisai
+          POSTGRES_DB: avisai_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U avisai"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql+psycopg://avisai:avisai@localhost:5432/avisai_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Dependências
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Testes (pytest + Postgres)
+        run: pytest -q
+
+  # Publica a imagem nova e atualiza a api + o voice-agent na conta AWS de desenvolvimento.
+  # Só na main (nunca em PR) e só depois do job `backend` passar. Credencial é uma
+  # access key de um usuário IAM dedicado (rumolog-dev-ci-deploy, sem OIDC, política
+  # restrita em infra/envs/dev/ci.tf — só este ECR, só este cluster). Detalhe da
+  # sequência (por quê a migração roda numa task separada antes do update-service)
+  # em infra/README.md.
+  deploy:
+    needs: backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      ECS_SERVICE_API: ${{ vars.ECS_SERVICE_API }}
+      ECS_SERVICE_VOICE_AGENT: ${{ vars.ECS_SERVICE_VOICE_AGENT }}
+      ECS_MIGRATE_TASK_FAMILY: ${{ vars.ECS_MIGRATE_TASK_FAMILY }}
+      ECS_SECURITY_GROUP_ID: ${{ vars.ECS_SECURITY_GROUP_ID }}
+      ECS_SUBNET_IDS: ${{ vars.ECS_SUBNET_IDS }}
+      API_PUBLIC_URL: ${{ vars.API_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build e push da imagem (tags latest + sha do commit)
+        working-directory: backend
+        run: |
+          docker build --build-arg GIT_SHA="${GITHUB_SHA::7}" \
+            -t "$ECR_REPOSITORY:latest" -t "$ECR_REPOSITORY:${GITHUB_SHA::7}" .
+          docker push "$ECR_REPOSITORY:latest"
+          docker push "$ECR_REPOSITORY:${GITHUB_SHA::7}"
+
+      - name: Migração (alembic upgrade head + seed) numa task separada
+        run: |
+          TASK_ARN="$(aws ecs run-task \
+            --cluster "$ECS_CLUSTER" \
+            --task-definition "$ECS_MIGRATE_TASK_FAMILY" \
+            --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[$ECS_SUBNET_IDS],securityGroups=[$ECS_SECURITY_GROUP_ID],assignPublicIp=DISABLED}" \
+            --query 'tasks[0].taskArn' --output text)"
+          echo "task=$TASK_ARN"
+          aws ecs wait tasks-stopped --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN"
+          EXIT_CODE="$(aws ecs describe-tasks --cluster "$ECS_CLUSTER" --tasks "$TASK_ARN" \
+            --query 'tasks[0].containers[0].exitCode' --output text)"
+          echo "exitCode=$EXIT_CODE"
+          test "$EXIT_CODE" = "0"
+
+      # force-new-deployment reaproveitava a mesma task definition e repuxava a tag :latest — mutável
+      # por desenho (ver infra/README.md), então não tinha como provar qual sha de fato subiu. Em vez
+      # disso, registra uma revision nova com a imagem travada em :<sha do commit> (lê a task definition
+      # em uso no serviço, troca só o `image` do container, registra) e aponta o serviço pra ela — cada
+      # deploy fica uma revision imutável e auditável. O `tofu apply` ignora esse campo de propósito
+      # (lifecycle.ignore_changes em infra/envs/dev/ecs.tf), senão devolveria o serviço pra revision
+      # antiga no próximo apply.
+      - name: Atualiza api e voice-agent pra uma revision nova (imagem travada por :sha)
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          for par in "$ECS_SERVICE_API" "$ECS_SERVICE_VOICE_AGENT"; do
+            TD_ATUAL="$(aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$par" \
+              --query 'services[0].taskDefinition' --output text)"
+            # --cli-input-json file:///dev/stdin não funciona (não é um arquivo seekable): monta o
+            # JSON numa variável e passa o texto direto.
+            TD_JSON="$(aws ecs describe-task-definition --task-definition "$TD_ATUAL" --query 'taskDefinition' \
+              | jq --arg img "$ECR_REPOSITORY:$SHA" '
+                  .containerDefinitions[0].image = $img
+                  | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions,
+                     volumes, placementConstraints, requiresCompatibilities, cpu, memory}
+                ')"
+            NOVA_ARN="$(aws ecs register-task-definition --cli-input-json "$TD_JSON" \
+              --query 'taskDefinition.taskDefinitionArn' --output text)"
+            echo "$par -> $NOVA_ARN"
+            aws ecs update-service --cluster "$ECS_CLUSTER" --service "$par" --task-definition "$NOVA_ARN" > /dev/null
+          done
+          aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE_API" "$ECS_SERVICE_VOICE_AGENT"
+
+      # /health agora devolve 503 (não 200) quando "ok" é falso (ver app/main.py), então o -f do curl já
+      # falha o job com banco fora do ar. Além disso confere o `sha` (sem isso dava para "passar" o
+      # smoke com a imagem de um deploy anterior) e faz um GET do OCOREN com `dry_run=true`, que só
+      # responde 200 se a migração `ultima_sequencia_ocoren` (Empresa, ver alembic/versions) rodou —
+      # sem `dry_run` isso consumiria um número de sequência de verdade a cada deploy (efeito colateral
+      # em dado de produção só pra validar que a rota responde; ver app/servicos/edi._proxima_sequencia).
+      - name: Confere /health (sha) e um GET do OCOREN (dry_run) depois do deploy
+        if: env.API_PUBLIC_URL != ''
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          SAUDE="$(curl -fsS "$API_PUBLIC_URL/health")"
+          echo "$SAUDE"
+          SHA_NO_AR="$(echo "$SAUDE" | jq -r .sha)"
+          if [ "$SHA_NO_AR" != "$SHA" ]; then
+            echo "sha no ar ($SHA_NO_AR) != sha deste deploy ($SHA) — a imagem anterior ainda pode estar no ar" >&2
+            exit 1
+          fi
+
+          TOKEN="$(curl -fsS -X POST "$API_PUBLIC_URL/auth/sso" -H 'Content-Type: application/json' \
+            -d '{"email":"cco@avisai.test"}' | jq -r .token)"
+          ROTA_ID="$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API_PUBLIC_URL/rotas" | jq -r '.[0].id')"
+          PARCEIRO_ID="$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API_PUBLIC_URL/edi/parceiros" | jq -r '.[0].id')"
+          curl -fsS -H "Authorization: Bearer $TOKEN" \
+            "$API_PUBLIC_URL/rotas/$ROTA_ID/ocoren?parceiro=$PARCEIRO_ID&dry_run=true" -o /dev/null
+          echo "sha confirmado ($SHA) e GET /rotas/$ROTA_ID/ocoren?parceiro=$PARCEIRO_ID&dry_run=true respondeu 200"
