@@ -13,3 +13,10 @@ blob-report/
 
 # Modelos 3D de origem (pesados, de terceiros). Os .glb gerados ficam em src/features/home/assets.
 docs/RODAR-telas/landing-page/3d-model/
+
+# Configuração local de editor/IDE
+.claude/launch.json
+.claude/settings.local.json
+.vscode/
+*.iml
+.DS_Store
