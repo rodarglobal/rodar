@@ -318,9 +318,45 @@ test('versão em texto da home: completa, sem marcador sobrando e com as fontes'
   assert.match(markdown, /Itu \(SP\)/);
   assert.match(markdown, /evidence\/validacao-campo\.md/);
   assert.match(markdown, /\/dashboard\/mobile-demo/);
-  assert.match(html, /^<div id="rodar-texto" style="[^"]*clip-path:inset\(50%\)[^"]*"><header><nav [^>]*>.*<\/nav><\/header><main><h1>RODAR: agente de IA de voz/);
+  assert.match(markdown, /fabricante de bebidas/);
+  assert.match(markdown, /SETCESP, sindicato das transportadoras/);
+  // Visível sem JavaScript (nada de recorte de 1 px) e com o mesmo H1 da página renderizada.
+  assert.match(html, /^<div id="rodar-texto" style="[^"]*"><header><nav [^>]*>.*<\/nav><\/header><main><h1>Seu caminhão ficou 11h40 na doca\. Agora isso tem registro\.<\/h1>/);
+  assert.doesNotMatch(html, /clip-path|width:1px|position:absolute/);
+  assert.equal((html.match(/<h1>/g) ?? []).length, 1);
   assert.match(html, /<\/main><footer><p>.*<\/p><\/footer><\/div>$/);
   assert.doesNotMatch(html, /<script/i);
+});
+
+test('cada tela da demo tem HTML próprio, com o H1 que a tela mostra e o vercel.json apontando para ele', async () => {
+  const { staticRoutePages } = await import('../.cache/tests/features/home/staticContent.js');
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const ptBR = JSON.parse(read('../src/assets/locales/pt-BR.json'));
+  const expected = {
+    '/dashboard': read('../src/assets/locales/monitoring.ts').match(/^ {2}title: '([^']+)'/m)[1],
+    '/dashboard/mobile-demo': ptBR.mobileDemo.title,
+    '/mobile-web': read('../src/assets/locales/mobile-web.ts').match(/^ {2}title: '([^']+)'/m)[1],
+    '/login': ptBR.auth.title,
+  };
+  const pages = staticRoutePages();
+  assert.deepEqual(pages.map((page) => page.path).sort(), Object.keys(expected).sort());
+  const rewrites = JSON.parse(read('../vercel.json')).rewrites;
+  for (const page of pages) {
+    assert.equal(page.h1, expected[page.path], `H1 de ${page.path}`);
+    assert.equal((page.html.match(/<h1>/g) ?? []).length, 1);
+    assert.match(page.html, /href="https:\/\/rodar-web-beta\.vercel\.app\/home"/);
+    assert.ok(rewrites.some((rule) => rule.source === page.path && rule.destination === `/${page.file}`), `rewrite de ${page.path}`);
+  }
+  assert.equal(rewrites.at(-1).destination, '/index.html');
+});
+
+test('robots.txt cita os robôs de IA pelo nome e aponta o sitemap', () => {
+  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'FirecrawlAgent']) {
+    assert.match(robots, new RegExp(`^User-agent: ${bot}\\nAllow: /$`, 'm'));
+  }
+  assert.doesNotMatch(robots, /Disallow/);
+  assert.match(robots, /^Sitemap: https:\/\/rodar-web-beta\.vercel\.app\/sitemap\.xml$/m);
 });
 
 test('interpolate troca as chaves conhecidas e preserva as desconhecidas', () => {

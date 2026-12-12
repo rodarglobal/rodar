@@ -1,13 +1,12 @@
 import { homePt } from '../../assets/locales/home.js';
 import { BUSINESS, LANDING_CALCULATOR, LANDING_EXAMPLE } from '../../lib/config.js';
 import { APP_ROUTES } from '../../lib/routes.js';
-import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_GROUPS, clockLabel, durationLabel, fieldReportStay, heroRecord } from './model.js';
+import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_FIELD_VOICES, HOME_SOURCES, HOME_SOURCE_GROUPS, clockLabel, durationLabel, fieldReportStay, heroRecord } from './model.js';
 
 /**
  * Versão em texto da home, gerada no build (plugin em `vite.config.ts`) a partir dos mesmos textos (`home.ts`)
- * e números (`model.ts`, `config.ts`) que a página usa. Vai escondida dentro do `#root` do `index.html` e em `/llms.txt`,
- * para leitores sem JavaScript, buscadores e ferramentas automáticas; o React substitui o `#root` ao montar, então a
- * página vista no navegador não muda.
+ * e números (`model.ts`, `config.ts`) que a página usa. Vai dentro do `#root` do `index.html` e em `/llms.txt`,
+ * para leitores sem JavaScript, buscadores e ferramentas automáticas; o React substitui o `#root` ao montar.
  */
 export const SITE_URL = 'https://rodar-web-beta.vercel.app';
 export const API_DOCS_URL = 'https://d3fy4m7zwukr3x.cloudfront.net/docs';
@@ -33,8 +32,9 @@ export function homeStaticBlocks(t: Texts = homePt): StaticBlock[] {
   const hours = BUSINESS.franchiseHours;
   const s = t.staticPage;
   const blocks: StaticBlock[] = [
-    { h: 1, text: s.title },
-    { p: [s.intro] },
+    // O H1 é o mesmo da página com JavaScript (`HomeHero`), para quem compara as duas leituras.
+    { h: 1, text: interpolate(t.hero.title, { wait }) },
+    { p: [`${s.title}. ${s.intro}`] },
     { h: 2, text: s.linksTitle },
     { ul: [
       [`${s.links.home}: `, { text: `${SITE_URL}/home`, href: `${SITE_URL}/home` }],
@@ -48,7 +48,6 @@ export function homeStaticBlocks(t: Texts = homePt): StaticBlock[] {
 
     { h: 2, text: s.heroTitle },
     { p: [t.hero.eyebrow] },
-    { h: 3, text: interpolate(t.hero.title, { wait }) },
     { p: [t.hero.subtitle] },
     { p: [t.hero.note] },
     { p: [interpolate(t.hero.source, { wait })] },
@@ -94,6 +93,11 @@ export function homeStaticBlocks(t: Texts = homePt): StaticBlock[] {
     }),
     { h: 3, text: t.field.verdict.fact },
     { p: [t.field.verdict.detail] },
+    ...HOME_FIELD_VOICES.flatMap((voice): StaticBlock[] => [
+      { h: 3, text: t.field.voices[voice].fact },
+      { p: [t.field.voices[voice].detail] },
+      { p: [t.field.voices[voice].place] },
+    ]),
     { p: [t.field.note] },
     { p: [{ text: t.field.link, href: HOME_FIELD_EVIDENCE_URL }] },
 
@@ -151,10 +155,10 @@ const inlineHtml = (parts: Inline[]) =>
 const inlineMarkdown = (parts: Inline[]) =>
   parts.map((part) => (typeof part === 'string' ? part : `[${part.text}](${part.href})`)).join('');
 
-/**
- * HTML da versão em texto. Fica escondido só visualmente (recorte de 1 px, como o `sr-only`): quem lê o HTML
- * sem rodar JavaScript vê tudo, e o React troca o conteúdo do `#root` assim que monta.
- */
+/** Estilo da versão em texto: visível e legível para quem abre sem JavaScript, até o React trocar o `#root`. */
+const STATIC_STYLE = 'max-width:72ch;margin:0 auto;padding:24px 20px;font-family:system-ui,sans-serif;line-height:1.55';
+
+/** HTML da versão em texto: quem lê o HTML sem rodar JavaScript vê tudo, e o React troca o `#root` assim que monta. */
 export function homeStaticHtml(blocks: StaticBlock[] = homeStaticBlocks()): string {
   const render = (block: StaticBlock) => {
     if ('h' in block) return `<h${block.h}>${escapeHtml(block.text)}</h${block.h}>`;
@@ -166,7 +170,29 @@ export function homeStaticHtml(blocks: StaticBlock[] = homeStaticBlocks()): stri
   const footer = rest.pop();
   const header = `<header><nav aria-label="${escapeHtml(linksTitle && 'h' in linksTitle ? linksTitle.text : 'Links')}">${links ? render(links) : ''}</nav></header>`;
   const main = `<main>${[h1, intro, ...rest].filter(Boolean).map(render).join('')}</main>`;
-  return `<div id="rodar-texto" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0">${header}${main}<footer>${footer ? render(footer) : ''}</footer></div>`;
+  return `<div id="rodar-texto" style="${STATIC_STYLE}">${header}${main}<footer>${footer ? render(footer) : ''}</footer></div>`;
+}
+
+export type StaticRoutePage = { file: string; path: string; title: string; h1: string; description: string; html: string };
+
+/**
+ * HTML próprio das telas da demo (painel, app do motorista, login), gerado no build ao lado do `index.html`
+ * (`vercel.json` aponta cada rota para o seu arquivo). O H1 é o mesmo que a tela mostra com JavaScript; o texto
+ * diz que é demo e leva à home. A home continua sendo a única página indexável (`noindex` aqui).
+ */
+export function staticRoutePages(t: Texts = homePt): StaticRoutePage[] {
+  const s = t.staticPage;
+  const pages = [
+    { file: 'rotas/dashboard.html', path: APP_ROUTES.dashboard, title: 'Monitoramento da operação', description: s.links.dashboard },
+    { file: 'rotas/mobile-demo.html', path: APP_ROUTES.mobileDemo, title: 'Demo do app mobile', description: s.links.mobileDemo },
+    { file: 'rotas/mobile-web.html', path: '/mobile-web', title: 'O app RODAR, no navegador.', description: s.links.mobileWeb },
+    { file: 'rotas/login.html', path: '/login', title: 'Cada hora parada tem uma história.', description: s.links.login },
+  ];
+  return pages.map((page) => ({
+    ...page,
+    h1: page.title,
+    html: `<div id="rodar-texto" style="${STATIC_STYLE}"><main><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}.</p><p>${escapeHtml(s.appNote)} <a href="${SITE_URL}/home">${escapeHtml(s.appHome)}</a>.</p></main></div>`,
+  }));
 }
 
 /** JSON-LD FAQPage com as perguntas da página, para buscadores e respostas de IA. */

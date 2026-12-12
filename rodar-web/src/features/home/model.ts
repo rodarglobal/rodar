@@ -149,6 +149,9 @@ export const HOME_FIELD_REPORTS = [
   { key: 'itu', waitHours: 240 },
 ] as const;
 
+/** Outras vozes da validação em campo (indústria, motoristas, setor), sem número de espera para calcular. */
+export const HOME_FIELD_VOICES = ['industry', 'drivers', 'sector'] as const;
+
 export const HOME_FIELD_EVIDENCE_URL = 'https://github.com/rodarglobal/rodar/blob/main/rodar-web/evidence/validacao-campo.md';
 
 /** Estadia de um relato de campo, para a carga do exemplo da home. */
