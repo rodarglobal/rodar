@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 const REASONS = ['demo', 'pilot', 'partnership', 'other'] as const;
 
-/** Canal de verdade do time, citado no texto: o formulário ao lado é MOCK. */
-const TEAM_CONTACT_URL = 'https://github.com/rodarglobal/rodar-web/issues/new';
+/** Contato comercial do time. */
+export const TEAM_CONTACT_EMAIL = 'h3nry.almeida@gmail.com';
 
-/** Contato: formulário MOCK, validado no navegador e nunca enviado; o aviso fica visível antes do envio. */
+/** Contato: valida no navegador e abre o e-mail do visitante com a mensagem pronta (mailto); o site não guarda nada. */
 export function HomeContact() {
   const { t } = useTranslation();
   const [sent, setSent] = useState(false);
@@ -14,7 +14,17 @@ export function HomeContact() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!event.currentTarget.reportValidity()) return;
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const value = (key: string) => String(data.get(key) ?? '').trim() || '-';
+    const values = {
+      name: value('name'), role: value('role'), company: value('company'), phone: value('phone'), email: value('email'),
+      reason: t(`home.contact.reasons.${value('reason')}`),
+    };
+    const subject = t('home.contact.mailSubject', { ...values, interpolation: { escapeValue: false } });
+    const body = t('home.contact.mailBody', { ...values, interpolation: { escapeValue: false } });
+    window.location.href = `mailto:${TEAM_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
 
@@ -42,14 +52,15 @@ export function HomeContact() {
     <section id="contato" className="home-contact" aria-labelledby="home-contact-title">
       <h2 id="home-contact-title">
         {t('home.contact.titleA')}
-        <span className="home-highlight">{t('home.contact.titleHighlight')}</span>
+        <span className="home-highlight">{t('home.contact.titleHighlight')}</span>{' '}
         <span className="home-contact-title-muted">{t('home.contact.titleB')}</span>
       </h2>
       <div className="home-contact-body">
         <div>
           <p>
             {t('home.contact.intro')}{' '}
-            <a className="home-contact-link" href={TEAM_CONTACT_URL} target="_blank" rel="noopener noreferrer">{t('home.contact.teamLink')}</a>
+            <a className="home-contact-link" href={`mailto:${TEAM_CONTACT_EMAIL}`}>{t('home.contact.teamLink')}</a>{' '}
+            {t('home.contact.introAfter')}
           </p>
           <p>{t('home.contact.listLead')}</p>
           <ul>{bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>

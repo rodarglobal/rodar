@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
  * dentro do `#root` (o React o substitui ao montar, então a página no navegador não muda) e publica `/llms.txt`.
  */
 function homeTextVersion(): Plugin {
-  let page: { html: string; markdown: string } | undefined;
+  let page: { html: string; markdown: string; faqLd: string } | undefined;
   return {
     name: 'rodar-home-text-version',
     apply: 'build',
@@ -17,7 +17,7 @@ function homeTextVersion(): Plugin {
       try {
         const mod = await server.ssrLoadModule('/src/features/home/staticContent.ts');
         const blocks = mod.homeStaticBlocks();
-        page = { html: mod.homeStaticHtml(blocks), markdown: mod.homeStaticMarkdown(blocks) };
+        page = { html: mod.homeStaticHtml(blocks), markdown: mod.homeStaticMarkdown(blocks), faqLd: mod.homeFaqJsonLd() };
       } finally {
         await server.close();
       }
@@ -25,7 +25,8 @@ function homeTextVersion(): Plugin {
     transformIndexHtml(html) {
       if (!page) throw new Error('rodar-home-text-version: versão em texto não gerada');
       if (!html.includes('<div id="root"></div>')) throw new Error('rodar-home-text-version: #root não encontrado no index.html');
-      return html.replace('<div id="root"></div>', `<div id="root">${page.html}</div>`);
+      const faq = page.faqLd;
+      return html.replace('<!--rodar-faq-ld-->', () => faq).replace('<div id="root"></div>', () => `<div id="root">${page?.html ?? ''}</div>`);
     },
     generateBundle() {
       if (!page) throw new Error('rodar-home-text-version: versão em texto não gerada');

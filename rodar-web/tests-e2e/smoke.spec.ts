@@ -77,7 +77,7 @@ test('os cartões da home abrem a parte da Demo que descrevem, e o contato não 
 
   await page.goto('/home');
   const contato = page.locator('#contato');
-  await expect(contato.getByText('o formulário não é enviado')).toBeVisible();
-  await expect(contato.getByRole('link', { name: 'abra uma conversa no GitHub.' })).toHaveAttribute('href', /github\.com\/rodarglobal/);
+  await expect(contato.getByText('nada é guardado no site')).toBeVisible();
+  await expect(contato.getByRole('link', { name: 'h3nry.almeida@gmail.com' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.locator('footer').getByText('Hack Brasil 2026')).toBeVisible();
 });

@@ -318,7 +318,8 @@ test('versão em texto da home: completa, sem marcador sobrando e com as fontes'
   assert.match(markdown, /Itu \(SP\)/);
   assert.match(markdown, /evidence\/validacao-campo\.md/);
   assert.match(markdown, /\/dashboard\/mobile-demo/);
-  assert.match(html, /^<article id="rodar-texto" style="[^"]*clip-path:inset\(50%\)/);
+  assert.match(html, /^<div id="rodar-texto" style="[^"]*clip-path:inset\(50%\)[^"]*"><header><nav [^>]*>.*<\/nav><\/header><main><h1>RODAR: agente de IA de voz/);
+  assert.match(html, /<\/main><footer><p>.*<\/p><\/footer><\/div>$/);
   assert.doesNotMatch(html, /<script/i);
 });
 

@@ -12,7 +12,7 @@ import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_
 export const SITE_URL = 'https://rodar-web-beta.vercel.app';
 export const API_DOCS_URL = 'https://d3fy4m7zwukr3x.cloudfront.net/docs';
 export const REPO_URL = 'https://github.com/rodarglobal/rodar-web';
-const TEAM_CONTACT_URL = 'https://github.com/rodarglobal/rodar-web/issues/new';
+const TEAM_CONTACT_EMAIL = 'h3nry.almeida@gmail.com';
 
 type Texts = typeof homePt;
 type Inline = string | { text: string; href: string };
@@ -116,7 +116,7 @@ export function homeStaticBlocks(t: Texts = homePt): StaticBlock[] {
     { p: [`${t.voice.quote} (${t.voice.caption})`] },
 
     { h: 2, text: `${t.contact.titleA}${t.contact.titleHighlight} ${t.contact.titleB}` },
-    { p: [`${t.contact.intro} `, { text: t.contact.teamLink, href: TEAM_CONTACT_URL }] },
+    { p: [`${t.contact.intro} `, { text: t.contact.teamLink, href: `mailto:${TEAM_CONTACT_EMAIL}` }, ` ${t.contact.introAfter}`] },
     { p: [t.contact.listLead] },
     { ul: t.contact.bullets.map((item) => [item]) },
 
@@ -156,12 +156,28 @@ const inlineMarkdown = (parts: Inline[]) =>
  * sem rodar JavaScript vê tudo, e o React troca o conteúdo do `#root` assim que monta.
  */
 export function homeStaticHtml(blocks: StaticBlock[] = homeStaticBlocks()): string {
-  const body = blocks.map((block) => {
+  const render = (block: StaticBlock) => {
     if ('h' in block) return `<h${block.h}>${escapeHtml(block.text)}</h${block.h}>`;
     if ('p' in block) return `<p>${inlineHtml(block.p)}</p>`;
     return `<ul>${block.ul.map((item) => `<li>${inlineHtml(item)}</li>`).join('')}</ul>`;
-  }).join('');
-  return `<article id="rodar-texto" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0">${body}</article>`;
+  };
+  // Mesma estrutura da página no navegador: cabeçalho com os links, conteúdo principal e rodapé.
+  const [h1, intro, linksTitle, links, ...rest] = blocks;
+  const footer = rest.pop();
+  const header = `<header><nav aria-label="${escapeHtml(linksTitle && 'h' in linksTitle ? linksTitle.text : 'Links')}">${links ? render(links) : ''}</nav></header>`;
+  const main = `<main>${[h1, intro, ...rest].filter(Boolean).map(render).join('')}</main>`;
+  return `<div id="rodar-texto" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0">${header}${main}<footer>${footer ? render(footer) : ''}</footer></div>`;
+}
+
+/** JSON-LD FAQPage com as perguntas da página, para buscadores e respostas de IA. */
+export function homeFaqJsonLd(t: Texts = homePt): string {
+  const groups = Object.values(t.faq.items) as { q: string; a: string }[][];
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: groups.flat().map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
 }
 
 /** Markdown da versão em texto, publicado em `/llms.txt`. */

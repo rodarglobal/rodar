@@ -1,5 +1,5 @@
 export const homePt = {
-  pageTitle: 'RODAR · Inteligência para a estrada',
+  pageTitle: 'RODAR · Agente de voz que avisa a doca e registra a espera do caminhão',
   loader: {
     label: 'Carregando a página da RODAR',
     brand: 'RODAR · AI',
@@ -271,8 +271,9 @@ export const homePt = {
     titleA: 'Quer testar na sua operação? ',
     titleHighlight: 'Fale com o time',
     titleB: 'e combinamos um piloto de 4 semanas',
-    intro: 'O formulário ao lado é uma demonstração: confere o preenchimento e não envia nada. Para falar com o time de verdade,',
-    teamLink: 'abra uma conversa no GitHub.',
+    intro: 'Escreva para o time em',
+    teamLink: 'h3nry.almeida@gmail.com',
+    introAfter: 'ou preencha o formulário: ele abre o seu e-mail com tudo preenchido.',
     listLead: 'O que combinamos numa primeira conversa:',
     bullets: ['Demonstração de 30 minutos', 'Levantamento da espera atual', 'Piloto de 4 semanas com uma rota'],
     fields: {
@@ -290,9 +291,11 @@ export const homePt = {
     },
     reasons: { demo: 'Demonstração', pilot: 'Piloto', partnership: 'Parceria', other: 'Outro assunto' },
     required: 'obrigatório',
-    submit: 'Conferir preenchimento',
-    sent: 'Demonstração: o formulário não é enviado e nenhum dado sai do navegador.',
-    checked: 'Preenchimento conferido. Nada foi enviado.',
+    submit: 'Falar com o time',
+    sent: 'O formulário abre o seu programa de e-mail com a mensagem pronta; nada é guardado no site.',
+    checked: 'Abrimos o seu e-mail com a mensagem pronta. É só enviar.',
+    mailSubject: 'RODAR: {{reason}} para {{company}}',
+    mailBody: 'Nome: {{name}}\nCargo: {{role}}\nEmpresa: {{company}}\nTelefone: {{phone}}\nE-mail: {{email}}\nAssunto: {{reason}}',
   },
   footer: {
     ctaTitle: 'A estrada do futuro começa hoje.',
@@ -307,8 +310,8 @@ export const homePt = {
     demoData: 'Dados de demonstração fictícios',
   },
   staticPage: {
-    title: 'RODAR: versão em texto da página inicial',
-    intro: 'Este é o conteúdo da página inicial da RODAR em texto, para leitores sem JavaScript, buscadores e ferramentas automáticas. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. Este texto aparece no HTML de qualquer endereço do site, inclusive do painel: o painel, a demo e o app do motorista precisam de JavaScript para abrir.',
+    title: 'RODAR: agente de IA de voz que avisa o recebedor antes do caminhão chegar e registra a espera na doca',
+    intro: 'Versão em texto da página inicial da RODAR, para leitores sem JavaScript, buscadores e ferramentas automáticas. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. Este texto aparece no HTML de qualquer endereço do site, inclusive do painel: o painel, a demo e o app do motorista precisam de JavaScript para abrir.',
     linksTitle: 'Links',
     links: {
       home: 'Página inicial',
@@ -334,7 +337,7 @@ export const homePt = {
 };
 
 export const homeEn: typeof homePt = {
-  pageTitle: 'RODAR · Intelligence for the road',
+  pageTitle: 'RODAR · Voice agent that warns the dock and records truck waiting time',
   loader: {
     label: 'Loading the RODAR page',
     brand: 'RODAR · AI',
@@ -606,8 +609,9 @@ export const homeEn: typeof homePt = {
     titleA: 'Want to try it in your operation? ',
     titleHighlight: 'Talk to the team',
     titleB: 'and we set up a 4-week pilot',
-    intro: 'The form on the side is a demo: it checks the fields and sends nothing. To reach the team for real,',
-    teamLink: 'open a conversation on GitHub.',
+    intro: 'Write to the team at',
+    teamLink: 'h3nry.almeida@gmail.com',
+    introAfter: 'or fill in the form: it opens your e-mail with everything filled in.',
     listLead: 'What we set up in a first conversation:',
     bullets: ['30-minute demo', 'Survey of your current waiting time', '4-week pilot with one route'],
     fields: {
@@ -625,9 +629,11 @@ export const homeEn: typeof homePt = {
     },
     reasons: { demo: 'Demo', pilot: 'Pilot', partnership: 'Partnership', other: 'Something else' },
     required: 'required',
-    submit: 'Check the fields',
-    sent: 'Demo: the form is not sent and no data leaves the browser.',
-    checked: 'Fields checked. Nothing was sent.',
+    submit: 'Talk to the team',
+    sent: 'The form opens your e-mail app with the message ready; nothing is stored on the site.',
+    checked: 'Your e-mail opened with the message ready. Just send it.',
+    mailSubject: 'RODAR: {{reason}} for {{company}}',
+    mailBody: 'Name: {{name}}\nRole: {{role}}\nCompany: {{company}}\nPhone: {{phone}}\nE-mail: {{email}}\nSubject: {{reason}}',
   },
   footer: {
     ctaTitle: 'The road of the future starts today.',
@@ -642,8 +648,8 @@ export const homeEn: typeof homePt = {
     demoData: 'Fictitious demo data',
   },
   staticPage: {
-    title: 'RODAR: text version of the home page',
-    intro: 'This is the RODAR home page as plain text, for readers without JavaScript, search engines and other automated tools. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. This text is in the HTML of every address on the site, including the dashboard: the dashboard, the demo and the driver app need JavaScript to open.',
+    title: 'RODAR: a voice AI agent that warns the receiver before the truck arrives and records the wait at the dock',
+    intro: 'Plain-text version of the RODAR home page, for readers without JavaScript, search engines and other automated tools. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. This text is in the HTML of every address on the site, including the dashboard: the dashboard, the demo and the driver app need JavaScript to open.',
     linksTitle: 'Links',
     links: {
       home: 'Home page',
