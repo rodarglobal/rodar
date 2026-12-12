@@ -1,6 +1,6 @@
 # Validação em campo: conversas com quem vive a espera
 
-Registro de 29/11/2026, ampliado em 12/12/2026. Em novembro e dezembro de 2026, ouvimos quatro pontos da cadeia: quem recebe a carga, a indústria (Heineken, fábrica de Itu), motoristas e o sindicato das transportadoras. É **validação do problema, não uso do produto**: ainda não há piloto nem cliente.
+Registro de 29/11/2026, ampliado em 12/12/2026. Em novembro e dezembro de 2026, ouvimos quatro pontos da cadeia: quem recebe a carga, a indústria (Heineken, fábrica de Itu), motoristas e o sindicato das transportadoras. É **validação do problema, não uso do produto**: ainda não há cliente pagante. O primeiro piloto está assinado em carta de intenção com a Tquiper.
 
 ## Como foi
 
@@ -29,6 +29,7 @@ Registro de 29/11/2026, ampliado em 12/12/2026. Em novembro e dezembro de 2026, 
 | 5 | Caminhoneiro agregado de transportadora, carga seca, mais de 20 anos de estrada | Formulário | 30/11/2026 | Mais de 15 viagens por mês. Esperou mais de 5 horas. Ninguém avisava a vez. Não recebeu a estadia. Falou com a central mais de 5 vezes na viagem. Pior situação: caminhão bloqueado sem suporte da transportadora, do embarcador nem do rastreamento, "e nem era desvio de rota" |
 | 6 | SETCESP (sindicato das transportadoras de SP), assessoria de imprensa | E-mail | 03/12/2026 | Respondeu ao contato de 28/11, explicou a metodologia do IER (abaixo) e disse que um diretor do sindicato, também empresário do setor, aceitou conversar |
 | 7 | Uma transportadora | E-mail | fim de nov/2026 | Respondeu ao contato pedindo que ligássemos |
+| 8 | Tquiper Equipamentos e Locações, assinada pelo dono da empresa | Carta de intenção assinada | dez/2026 | Piloto de 4 semanas com 5 veículos |
 
 **Como o IER mede as 11h40**, pela resposta da assessoria do SETCESP (e-mail de 03/12/2026, depois de consultar o IPTC): o Tempo Médio de Descarga vem dos registros operacionais das transportadoras participantes, de março a maio de cada ano; vai da chegada do veículo ao local de entrega até a liberação com o comprovante de entrega, incluindo a espera e os procedimentos administrativos; e passa por tratamento estatístico do IPTC, na perspectiva das transportadoras.
 
@@ -55,7 +56,7 @@ Registro de 29/11/2026, ampliado em 12/12/2026. Em novembro e dezembro de 2026, 
 - São **relatos**, não medições. Ninguém cronometrou as esperas e as conversas não foram gravadas.
 - "Até 2 dias" e "até 10 dias" são os **piores casos** contados, não a média.
 - Foram poucas pessoas, escolhidas por conveniência. Não é amostra estatística. O formulário teve 20 respostas, todas na fábrica da Heineken em Itu.
-- **Ainda não há piloto.** Nenhuma transportadora ou recebedor usou a RODAR numa operação real.
+- **O piloto ainda não começou.** A Tquiper assinou carta de intenção para um piloto de 4 semanas com 5 veículos; nenhuma operação real usou a RODAR até 12/12/2026.
 
 ## Próximo passo
 

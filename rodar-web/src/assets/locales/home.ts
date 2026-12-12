@@ -176,7 +176,7 @@ export const homePt = {
     eyebrow: 'Em campo',
     title: 'O que ouvimos de quem vive a espera',
     subtitle: 'Em novembro e dezembro de 2026, ouvimos quatro pontos da cadeia: quem recebe a carga, a indústria, motoristas e o sindicato das transportadoras. Na indústria, a Heineken autorizou por escrito que citássemos a pesquisa feita na fábrica de Itu e a avaliação do coordenador de transporte. Os recebedores e os motoristas seguem sem nome, porque os relatos atingem quem falou.',
-    note: 'É validação do problema, não uso do produto: os prazos dos recebedores são os piores casos contados, não medições, e ninguém aqui é cliente, parceiro ou piloto. Ainda não há piloto.',
+    note: 'É validação do problema, não uso do produto: os prazos dos recebedores são os piores casos contados, não medições, e ninguém aqui é cliente pagante. O primeiro piloto está assinado em carta de intenção com a Tquiper.',
     stay: 'Para uma carreta de {{tons}} t, isso dá {{value}} de estadia pela regra da lei.',
     items: {
       sorocaba: {
@@ -206,9 +206,9 @@ export const homePt = {
         place: 'Motoristas · formulário na fábrica da Heineken em Itu (SP), conversa e WhatsApp · nov. e dez. de 2026',
       },
       sector: {
-        fact: 'O sindicato respondeu e uma transportadora pediu conversa.',
-        detail: 'O SETCESP, sindicato das transportadoras de São Paulo, respondeu ao nosso contato, explicou como o IER mede a espera e indicou um diretor para uma conversa. Uma transportadora respondeu pedindo que ligássemos. São respostas a contatos nossos, não apoio nem parceria.',
-        place: 'Setor · e-mail · nov. e dez. de 2026',
+        fact: 'Carta de intenção assinada: piloto de 4 semanas com 5 veículos.',
+        detail: 'O dono da Tquiper Equipamentos e Locações assinou uma carta de intenção para um piloto de 4 semanas com 5 veículos. O SETCESP, sindicato das transportadoras de São Paulo, respondeu ao nosso contato, explicou como o IER mede a espera e indicou um diretor para uma conversa. Uma transportadora respondeu pedindo que ligássemos. As respostas do SETCESP e da transportadora são contatos, não apoio nem parceria.',
+        place: 'Tquiper (carta de intenção assinada) e setor (e-mail) · nov. e dez. de 2026',
       },
     },
     link: 'Ver o registro das conversas',
@@ -534,7 +534,7 @@ export const homeEn: typeof homePt = {
     eyebrow: 'In the field',
     title: 'What we heard from the people who live the wait',
     subtitle: 'In November and December 2026 we heard four points of the chain: receivers, industry, drivers and the carriers’ union. In industry, Heineken authorized in writing that we cite the survey run at its Itu plant and the review by its transport coordinator. Receivers and drivers stay unnamed, because the reports affect who spoke.',
-    note: 'This validates the problem, not the product: the receivers’ durations are the worst cases told, not measurements, and nobody here is a customer, partner or pilot. There is no pilot yet.',
+    note: 'This validates the problem, not the product: the receivers’ durations are the worst cases told, not measurements, and nobody here is a paying customer. The first pilot is signed in a letter of intent with Tquiper.',
     stay: 'For a {{tons}} t trailer, that is {{value}} in detention under the law.',
     items: {
       sorocaba: {
@@ -564,9 +564,9 @@ export const homeEn: typeof homePt = {
         place: 'Drivers · form at Heineken’s Itu (SP) plant, conversation and WhatsApp · Nov and Dec 2026',
       },
       sector: {
-        fact: 'The union answered and a carrier asked to talk.',
-        detail: 'SETCESP, the São Paulo carriers’ union, answered our contact, explained how the IER measures the wait and pointed us to a director for a conversation. A carrier answered asking us to call. These are answers to our outreach, not endorsement or partnership.',
-        place: 'Industry bodies · e-mail · Nov and Dec 2026',
+        fact: 'Signed letter of intent: a 4-week pilot with 5 vehicles.',
+        detail: 'The owner of Tquiper Equipamentos e Locações signed a letter of intent for a 4-week pilot with 5 vehicles. SETCESP, the São Paulo carriers’ union, answered our contact, explained how the IER measures the wait and pointed us to a director for a conversation. A carrier answered asking us to call. The SETCESP and carrier answers are outreach, not endorsement or partnership.',
+        place: 'Tquiper (signed letter of intent) and industry bodies (e-mail) · Nov and Dec 2026',
       },
     },
     link: 'See the record of the conversations (in Portuguese)',
