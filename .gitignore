@@ -9,3 +9,8 @@ backend/.venv/
 .cloudflared/
 .pytest_cache/
 *.swp
+
+# Configuração local do editor
+.idea/
+*.iml
+.vscode/
