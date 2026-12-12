@@ -197,7 +197,7 @@ export const homePt = {
     voices: {
       industry: {
         fact: 'Na Heineken, a espera é indicador com meta.',
-        detail: '“O tempo de espera dos caminhões dentro da fábrica é um dos indicadores mais importantes da logística. Caminhão parado é problema para o caminhoneiro, para a transportadora e para a própria fábrica.” Sobre a proposta: “Eliminar ligações é muito bom, principalmente para o caminhoneiro.” O coordenador de transporte também avaliou o dimensionamento de mercado da RODAR (TAM, SAM e SOM, nas perguntas frequentes).',
+        detail: '“O tempo de espera dos caminhões dentro da fábrica é um dos indicadores mais importantes da logística. Caminhão parado é problema para o caminhoneiro, para a transportadora e para a própria fábrica.” Sobre a proposta: “Eliminar ligações é muito bom, principalmente para o caminhoneiro.” O coordenador de transporte também mediu e avaliou o dimensionamento de mercado da RODAR (TAM, SAM e SOM, nas perguntas frequentes).',
         place: 'Coordenador de transporte da Heineken, fábrica de Itu (SP) · citação autorizada por escrito · dez/2026',
       },
       drivers: {
@@ -276,7 +276,7 @@ export const homePt = {
         { q: 'Como a RODAR gera retorno?', a: 'Acompanhando a espera e os indicadores de estadia e reduzindo ligações manuais do CCO. A calculadora acima estima valores para a sua frota.' },
         { q: 'A estadia calculada vale como cobrança?', a: 'Não. O painel registra a espera e apresenta o cálculo disponível, mas não gera comprovante de cobrança automaticamente. Confira os registros e as condições do contrato antes de cobrar.' },
         { q: 'Preciso contratar todos os módulos?', a: 'Não. Comece pelo que mais dói e adicione os outros módulos quando fizer sentido.' },
-        { q: 'Qual é o tamanho do mercado?', a: 'TAM de R$ 2,04 bi por ano: 1,7 milhão de veículos de tração (ANTT, 23/01/2026) × R$ 1.200 por ano. SAM de R$ 121,4 mi no cenário de São Paulo: 101,2 mil veículos (50,6 mil ETCs × 20% em SP × 25% elegíveis × 40 veículos) × R$ 1.200. SOM de R$ 1,2 mi de receita anual recorrente, a meta de 36 meses: 20 clientes × 50 caminhões ativos × R$ 1.200. O dimensionamento foi avaliado pelo coordenador de transporte da Heineken.' },
+        { q: 'Qual é o tamanho do mercado?', a: 'TAM de R$ 2,04 bi por ano: 1,7 milhão de veículos de tração (ANTT, 23/01/2026) × R$ 1.200 por ano. SAM de R$ 121,4 mi no cenário de São Paulo: 101,2 mil veículos (50,6 mil ETCs × 20% em SP × 25% elegíveis × 40 veículos) × R$ 1.200. SOM de R$ 1,2 mi de receita anual recorrente, a meta de 36 meses: 20 clientes × 50 caminhões ativos × R$ 1.200. O dimensionamento foi medido e avaliado com o coordenador de transporte da Heineken.' },
       ],
       rollout: [
         { q: 'Quanto tempo leva para começar?', a: 'O piloto começa com uma rota e um recebedor e dura 4 semanas.' },
@@ -555,7 +555,7 @@ export const homeEn: typeof homePt = {
     voices: {
       industry: {
         fact: 'At Heineken, the wait is a KPI with a target.',
-        detail: '“Truck waiting time inside the plant is one of the most important logistics indicators. A parked truck is a problem for the driver, for the carrier and for the plant itself.” On the proposal: “Getting rid of phone calls is very good, especially for the driver.” The transport coordinator also reviewed RODAR’s market sizing (TAM, SAM and SOM, in the FAQ).',
+        detail: '“Truck waiting time inside the plant is one of the most important logistics indicators. A parked truck is a problem for the driver, for the carrier and for the plant itself.” On the proposal: “Getting rid of phone calls is very good, especially for the driver.” The transport coordinator also measured and reviewed RODAR’s market sizing (TAM, SAM and SOM, in the FAQ).',
         place: 'Transport coordinator at Heineken, Itu (SP) plant · quote authorized in writing · Dec 2026',
       },
       drivers: {
@@ -634,7 +634,7 @@ export const homeEn: typeof homePt = {
         { q: 'How does RODAR pay off?', a: 'By tracking waiting time and detention indicators while cutting manual calls in the control center. The calculator above estimates values for your fleet.' },
         { q: 'Does the calculated detention count as billing?', a: 'No. The dashboard records the wait and shows the available calculation, but does not automatically generate a billing receipt. Review the records and contract terms before billing.' },
         { q: 'Do I need every module?', a: 'No. Start with what hurts most and add the other modules when it makes sense.' },
-        { q: 'How big is the market?', a: 'TAM of R$ 2.04 bn a year: 1.7 million tractor vehicles (ANTT, January 23, 2026) × R$ 1,200 a year. SAM of R$ 121.4 m in the São Paulo scenario: 101,200 vehicles (50,600 carrier companies × 20% in SP × 25% eligible × 40 vehicles) × R$ 1,200. SOM of R$ 1.2 m in annual recurring revenue, the 36-month target: 20 customers × 50 active trucks × R$ 1,200. The sizing was reviewed by Heineken’s transport coordinator.' },
+        { q: 'How big is the market?', a: 'TAM of R$ 2.04 bn a year: 1.7 million tractor vehicles (ANTT, January 23, 2026) × R$ 1,200 a year. SAM of R$ 121.4 m in the São Paulo scenario: 101,200 vehicles (50,600 carrier companies × 20% in SP × 25% eligible × 40 vehicles) × R$ 1,200. SOM of R$ 1.2 m in annual recurring revenue, the 36-month target: 20 customers × 50 active trucks × R$ 1,200. The sizing was measured and reviewed with Heineken’s transport coordinator.' },
       ],
       rollout: [
         { q: 'How long does it take to start?', a: 'The pilot starts with one route and one receiver and lasts 4 weeks.' },
