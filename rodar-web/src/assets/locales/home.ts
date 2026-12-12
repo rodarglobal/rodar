@@ -81,7 +81,7 @@ export const homePt = {
     next: 'Próximo módulo',
     viewScreen: 'Ver tela',
     items: {
-      road: { tab: 'Na estrada', title: 'Copiloto de voz sempre ligado', body: 'O AI avisa manobras, responde perguntas, conversa e repassa recados do CCO sem o motorista tocar na tela.' },
+      road: { tab: 'Na estrada', title: 'Copiloto de voz sempre ligado', body: 'O agente avisa manobras, responde perguntas, conversa e repassa recados do CCO sem o motorista tocar na tela.' },
       receiver: { tab: 'No recebedor', title: 'Doca acompanhada antes da chegada', body: 'Aviso ao recebimento pelo canal de voz configurado, fila no app e histórico da espera.' },
       cco: { tab: 'No CCO', title: 'Torre de controle com agente', body: 'Alertas por prioridade e o agente escalando só o que precisa de gente.' },
       numbers: { tab: 'Nos números', title: 'Estadia acompanhada', body: 'Veja indicadores de espera e estadia no painel. O cálculo não é um comprovante de cobrança.' },
@@ -90,8 +90,8 @@ export const homePt = {
   how: {
     eyebrow: 'Como funciona',
     title: 'Da estrada à doca, com a operação acompanhada',
-    intro: 'O AI da RODAR conecta motorista, recebedor e CCO por voz quando os canais estão configurados. O painel acompanha eventos e registra a espera. Veja as quatro etapas:',
-    sceneLabel: 'Cena 3D: o caminhão chega à doca 3 enquanto o AI avisa e registra a espera',
+    intro: 'O agente de voz da RODAR conecta motorista, recebedor e CCO por voz quando os canais estão configurados. O painel acompanha eventos e registra a espera. Veja as quatro etapas:',
+    sceneLabel: 'Cena 3D: o caminhão chega à doca 3 enquanto o agente avisa e registra a espera',
     demoNote: 'Cena ilustrativa · dados fictícios',
     plugin: {
       eyebrow: 'Funciona como plug-in',
@@ -105,7 +105,7 @@ export const homePt = {
       ],
     },
     steps: {
-      notify: { title: 'Avisa o recebedor antes', body: 'Quando a telefonia está configurada, o AI liga para o recebimento antes da chegada; o gatilho e a antecedência seguem a configuração da rota. O CCO acompanha o resultado no painel.' },
+      notify: { title: 'Avisa o recebedor antes', body: 'Quando a telefonia está configurada, o agente liga para o recebimento antes da chegada; o gatilho e a antecedência seguem a configuração da rota. O CCO acompanha o resultado no painel.' },
       arrive: { title: 'Registra a chegada e a espera', body: 'A cerca virtual registra a chegada e o início da espera. O painel mantém horários e eventos e, quando há chamada, registra a transcrição — não o áudio.' },
       talk: { title: 'Conversa com o motorista o tempo todo', body: 'Rota, recados do CCO, documentos e fila: o motorista pergunta por voz e o agente responde e age. Ele nunca toca na tela dirigindo.' },
       prove: { title: 'Acompanha a estadia', body: 'Depois da franquia de {{hours}}h, o painel mostra o cálculo a {{rate}} por tonelada/hora. O cálculo não gera comprovante de cobrança.' },
@@ -116,7 +116,7 @@ export const homePt = {
       dockConfirmed: 'Doca 3 confirmada',
       arrival: 'Chegada 15:02',
       connected: 'Motorista conectado',
-      said: 'AI: “Doca 3 às 16:30”',
+      said: 'Agente: “Doca 3 às 16:30”',
       voice: 'Voz · 0 toques na tela',
       stayRegistered: 'Estadia registrada',
       wait: 'Espera {{time}}',
@@ -131,7 +131,7 @@ export const homePt = {
   },
   voice: {
     eyebrow: 'Por que voz',
-    quote: '“Motorista dirigindo não digita. Com o canal de voz conectado, o AI avisa o recebedor e o CCO acompanha as exceções.”',
+    quote: '“Motorista dirigindo não digita. Com o canal de voz conectado, o agente avisa o recebedor e o CCO acompanha as exceções.”',
     caption: 'Princípio de produto da RODAR',
   },
   audience: {
@@ -251,9 +251,9 @@ export const homePt = {
     tabs: { product: 'Produto', value: 'Valor', rollout: 'Implantação' },
     items: {
       product: [
-        { q: 'O que a RODAR faz?', a: 'Quando os canais de voz estão configurados, conecta motorista, recebedor e CCO. O AI acompanha a viagem, avisa o recebedor, registra a espera e leva ao CCO só o que precisa de decisão.' },
+        { q: 'O que a RODAR faz?', a: 'Quando os canais de voz estão configurados, conecta motorista, recebedor e CCO. O agente acompanha a viagem, avisa o recebedor, registra a espera e leva ao CCO só o que precisa de decisão.' },
         { q: 'O motorista precisa instalar algo?', a: 'Só o app do motorista no celular. Depois disso, tudo acontece por voz, sem tocar na tela enquanto dirige.' },
-        { q: 'O que é o AI da RODAR?', a: 'É o agente de voz da RODAR. Quando a telefonia está configurada, pode ligar para o recebedor, conversar com o motorista e escalar para o CCO quando alguém precisa decidir.' },
+        { q: 'O que é o agente da RODAR?', a: 'É o agente de voz da RODAR. Quando a telefonia está configurada, pode ligar para o recebedor, conversar com o motorista e escalar para o CCO quando alguém precisa decidir.' },
       ],
       value: [
         { q: 'Como a RODAR gera retorno?', a: 'Acompanhando a espera e os indicadores de estadia e reduzindo ligações manuais do CCO. A calculadora acima estima valores para a sua frota.' },
@@ -273,7 +273,7 @@ export const homePt = {
     titleB: 'e combinamos um piloto de 4 semanas',
     intro: 'Escreva para o time em',
     teamLink: 'h3nry.almeida@gmail.com',
-    introAfter: 'ou preencha o formulário: ele abre o seu e-mail com tudo preenchido.',
+    introAfter: 'ou preencha o formulário: ele abre o seu e-mail com tudo preenchido. Este é o e-mail do Henry, que lidera o time: o e-mail institucional, com domínio próprio, é um custo que deixamos para o primeiro piloto.',
     listLead: 'O que combinamos numa primeira conversa:',
     bullets: ['Demonstração de 30 minutos', 'Levantamento da espera atual', 'Piloto de 4 semanas com uma rota'],
     fields: {
@@ -320,7 +320,7 @@ export const homePt = {
       login: 'Tela de login: existe, mas a demo pula o SSO porque os avaliadores não têm conta',
       api: 'Backend em produção: documentação da API',
       mobileWeb: 'App do motorista em tela cheia, sem o painel ao lado',
-      repo: 'Código-fonte: rodar-web, o repositório principal, com links para os outros',
+      repo: 'Código-fonte: o monorepo rodarglobal/rodar, com backend, painel, app do motorista e login',
     },
     heroTitle: 'Primeira tela',
     storyTitle: 'A viagem em cinco cenas',
@@ -419,7 +419,7 @@ export const homeEn: typeof homePt = {
     next: 'Next module',
     viewScreen: 'View screen',
     items: {
-      road: { tab: 'On the road', title: 'Always-on voice copilot', body: 'AI calls out maneuvers, answers questions, talks and relays control center messages without the driver touching the screen.' },
+      road: { tab: 'On the road', title: 'Always-on voice copilot', body: 'The agent calls out maneuvers, answers questions, talks and relays control center messages without the driver touching the screen.' },
       receiver: { tab: 'At the receiver', title: 'Dock status tracked before arrival', body: 'Notice to receiving through the configured voice channel, in-app queue and wait history.' },
       cco: { tab: 'In the control center', title: 'Control tower with an agent', body: 'Alerts by priority, with the agent escalating only what needs a person.' },
       numbers: { tab: 'In the numbers', title: 'Detention tracking', body: 'View wait and detention indicators in the dashboard. The calculation is not a billing receipt.' },
@@ -428,8 +428,8 @@ export const homeEn: typeof homePt = {
   how: {
     eyebrow: 'How it works',
     title: 'From the road to the dock, with the operation in view',
-    intro: 'RODAR’s AI connects the driver, receiver and control center by voice when channels are configured. The dashboard tracks events and records the wait. Here are the four steps:',
-    sceneLabel: '3D scene: the truck arrives at dock 3 while AI notifies and records the wait',
+    intro: 'RODAR’s voice agent connects the driver, receiver and control center by voice when channels are configured. The dashboard tracks events and records the wait. Here are the four steps:',
+    sceneLabel: '3D scene: the truck arrives at dock 3 while the agent notifies and records the wait',
     demoNote: 'Illustrative scene · fictitious data',
     plugin: {
       eyebrow: 'Works as a plug-in',
@@ -443,7 +443,7 @@ export const homeEn: typeof homePt = {
       ],
     },
     steps: {
-      notify: { title: 'Notifies the receiver ahead', body: 'When telephony is configured, AI calls receiving before arrival; the route configuration sets the trigger and lead time. The control center can follow the result in the dashboard.' },
+      notify: { title: 'Notifies the receiver ahead', body: 'When telephony is configured, the agent calls receiving before arrival; the route configuration sets the trigger and lead time. The control center can follow the result in the dashboard.' },
       arrive: { title: 'Records the arrival and the wait', body: 'The geofence records arrival and the start of the wait. The dashboard keeps timestamps and events and, when a call occurs, its transcript—not its audio.' },
       talk: { title: 'Talks with the driver the whole way', body: 'Route, control center messages, documents and queue: the driver asks by voice and the agent answers and acts. They never touch the screen while driving.' },
       prove: { title: 'Tracks detention', body: 'After {{hours}}h of free time, the dashboard shows the calculation at {{rate}} per ton/hour. It does not generate a billing receipt.' },
@@ -454,7 +454,7 @@ export const homeEn: typeof homePt = {
       dockConfirmed: 'Dock 3 confirmed',
       arrival: 'Arrival 15:02',
       connected: 'Driver connected',
-      said: 'AI: “Dock 3 at 4:30 PM”',
+      said: 'Agent: “Dock 3 at 4:30 PM”',
       voice: 'Voice · 0 screen taps',
       stayRegistered: 'Detention recorded',
       wait: 'Wait {{time}}',
@@ -469,7 +469,7 @@ export const homeEn: typeof homePt = {
   },
   voice: {
     eyebrow: 'Why voice',
-    quote: '“A driver behind the wheel doesn’t type. With a voice channel connected, AI notifies the receiver and the control center handles exceptions.”',
+    quote: '“A driver behind the wheel doesn’t type. With a voice channel connected, the agent notifies the receiver and the control center handles exceptions.”',
     caption: 'RODAR product principle',
   },
   audience: {
@@ -589,9 +589,9 @@ export const homeEn: typeof homePt = {
     tabs: { product: 'Product', value: 'Value', rollout: 'Rollout' },
     items: {
       product: [
-        { q: 'What does RODAR do?', a: 'When voice channels are configured, it connects the driver, receiver and control center. AI follows the trip, notifies the receiver, records the wait and brings to the control center only what needs a decision.' },
+        { q: 'What does RODAR do?', a: 'When voice channels are configured, it connects the driver, receiver and control center. The agent follows the trip, notifies the receiver, records the wait and brings to the control center only what needs a decision.' },
         { q: 'Does the driver need to install anything?', a: 'Only the driver app on the phone. After that, everything happens by voice, without touching the screen while driving.' },
-        { q: 'What is RODAR’s AI?', a: 'RODAR’s voice agent. When telephony is configured, it can call the receiver, talk with the driver and escalate to the control center when someone needs to decide.' },
+        { q: 'What is RODAR’s agent?', a: 'RODAR’s voice agent. When telephony is configured, it can call the receiver, talk with the driver and escalate to the control center when someone needs to decide.' },
       ],
       value: [
         { q: 'How does RODAR pay off?', a: 'By tracking waiting time and detention indicators while cutting manual calls in the control center. The calculator above estimates values for your fleet.' },
@@ -611,7 +611,7 @@ export const homeEn: typeof homePt = {
     titleB: 'and we set up a 4-week pilot',
     intro: 'Write to the team at',
     teamLink: 'h3nry.almeida@gmail.com',
-    introAfter: 'or fill in the form: it opens your e-mail with everything filled in.',
+    introAfter: 'or fill in the form: it opens your e-mail with everything filled in. This is Henry’s e-mail; he leads the team. A company e-mail on our own domain is a cost we left for the first pilot.',
     listLead: 'What we set up in a first conversation:',
     bullets: ['30-minute demo', 'Survey of your current waiting time', '4-week pilot with one route'],
     fields: {
@@ -658,7 +658,7 @@ export const homeEn: typeof homePt = {
       login: 'Sign-in page: it exists, but the demo skips SSO because judges have no account',
       api: 'Production backend: API documentation',
       mobileWeb: 'Driver app full screen, without the dashboard beside it',
-      repo: 'Source code: rodar-web, the main repository, with links to the others',
+      repo: 'Source code: the rodarglobal/rodar monorepo, with the backend, dashboard, driver app and login',
     },
     heroTitle: 'First screen',
     storyTitle: 'The trip in five scenes',

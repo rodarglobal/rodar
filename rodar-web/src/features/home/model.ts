@@ -149,7 +149,7 @@ export const HOME_FIELD_REPORTS = [
   { key: 'itu', waitHours: 240 },
 ] as const;
 
-export const HOME_FIELD_EVIDENCE_URL = 'https://github.com/rodarglobal/rodar-web/blob/main/evidence/validacao-campo.md';
+export const HOME_FIELD_EVIDENCE_URL = 'https://github.com/rodarglobal/rodar/blob/main/rodar-web/evidence/validacao-campo.md';
 
 /** Estadia de um relato de campo, para a carga do exemplo da home. */
 export const fieldReportStay = (waitHours: number) => stayValue(waitHours * 60, LANDING_EXAMPLE.capacityTons);

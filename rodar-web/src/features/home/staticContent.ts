@@ -11,7 +11,7 @@ import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_
  */
 export const SITE_URL = 'https://rodar-web-beta.vercel.app';
 export const API_DOCS_URL = 'https://d3fy4m7zwukr3x.cloudfront.net/docs';
-export const REPO_URL = 'https://github.com/rodarglobal/rodar-web';
+export const REPO_URL = 'https://github.com/rodarglobal/rodar';
 const TEAM_CONTACT_EMAIL = 'h3nry.almeida@gmail.com';
 
 type Texts = typeof homePt;
