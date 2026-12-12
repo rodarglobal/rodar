@@ -189,6 +189,19 @@ flowchart TD
 
 Mais telas no README de cada pasta: [web](rodar-web/README.md#telas), [mobile](rodar-mobile/README.md#telas-do-aplicativo) e [keycloak](rodar-keycloak/README.md#telas).
 
+## Dependências
+
+| Parte | Precisa ter instalado | Versões travadas em |
+|---|---|---|
+| backend | Docker com Compose v2 (a imagem usa Python 3.12, Postgres 16 e uv 0.5.11) | [`rodar-backend/backend/requirements.txt`](rodar-backend/backend/requirements.txt) e `requirements-dev.txt` |
+| web | Node.js 22.22.3+ e npm | [`rodar-web/package-lock.json`](rodar-web/package-lock.json) |
+| mobile | Node.js 20 LTS, npm e Expo Go (Expo SDK 52, React Native 0.76) | [`rodar-mobile/package-lock.json`](rodar-mobile/package-lock.json) |
+| keycloak | Docker com Compose (Keycloak 26.4 e Postgres 16) | [`rodar-keycloak/docker-compose.yml`](rodar-keycloak/docker-compose.yml) |
+
+Serviços externos, só para a voz e as ligações reais: LiveKit (sessão de voz e telefonia) e um provedor de LLM compatível com a API da OpenAI. Sem as chaves, o backend sobe e o painel e o app funcionam na Demo.
+
+**Por que um monorepo:** cada parte nasceu num repositório próprio ([rodar-backend](https://github.com/rodarglobal/rodar-backend), [rodar-web](https://github.com/rodarglobal/rodar-web), [rodar-mobile](https://github.com/rodarglobal/rodar-mobile) e [rodar-keycloak](https://github.com/rodarglobal/rodar-keycloak)). A organização do Hack Brasil pediu uma entrega única, então as quatro pastas vieram com `git subtree`, com o histórico completo e sem squash.
+
 ## Rodar localmente
 
 Cada parte roda sozinha. A ordem abaixo monta o sistema inteiro; para só ver o produto, o painel na Demo basta (passo 2).
