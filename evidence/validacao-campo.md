@@ -21,7 +21,7 @@ Registro de 29/11/2026, ampliado em 12/12/2026. Em novembro e dezembro de 2026, 
 
 | # | Quem | Como chegou | Quando | O que disse ou fez |
 |---|---|---|---|---|
-| 1 | Coordenador de transporte da Heineken, fábrica de Itu (SP) | Áudios e mensagens; citação autorizada por escrito | dez/2026 | A espera dos caminhões dentro da fábrica é um dos indicadores mais importantes da logística ("só perde para o inventário"), com meta interna. Caminhão parado é problema para o caminhoneiro, para a transportadora e para a fábrica, que também é cobrada. Há cronograma do dia, mas há atrasos e transportador que adianta a carga em um dia. Sobre a RODAR: vê o produto servindo mais à transportadora, para cobrar quem segura o caminhão; "eliminar ligações é muito bom, principalmente para o caminhoneiro". Também mediu e avaliou o dimensionamento de mercado da RODAR (abaixo) |
+| 1 | Coordenador de transporte da Heineken, fábrica de Itu (SP) | Áudios e mensagens; citação autorizada por escrito | dez/2026 | A espera dos caminhões dentro da fábrica é um dos indicadores mais importantes da logística ("só perde para o inventário"), com meta interna. Caminhão parado é problema para o caminhoneiro, para a transportadora e para a fábrica, que também é cobrada. Há cronograma do dia, mas há atrasos e transportador que adianta a carga em um dia. Sobre a RODAR: vê o produto servindo mais à transportadora, para cobrar quem segura o caminhão; "eliminar ligações é muito bom, principalmente para o caminhoneiro". Também revisou e avaliou as premissas do dimensionamento de mercado da RODAR (abaixo) |
 | 2 | Motorista que carrega alumínio | Conversa | nov/2026 | Se ficar três dias parado no cliente, a indústria nem fica sabendo; se ele não correr atrás, o caminhão não descarrega |
 | 3 | Motorista, por indicação | Áudios e texto (WhatsApp) | 30/11/2026 | Mandou relatos em áudio. Depois de ver o vídeo do projeto: "Excelente!!". Pode ser a mesma pessoa da linha 2 |
 | — | Pesquisa interna na fábrica da Heineken em Itu: 20 motoristas responderam ao formulário | Formulário | nov. e dez. de 2026 | **14 dos 20 (70%) esperaram mais de 5 horas na última entrega.** As linhas 4 e 5 são duas das respostas |
@@ -32,7 +32,7 @@ Registro de 29/11/2026, ampliado em 12/12/2026. Em novembro e dezembro de 2026, 
 
 **Como o IER mede as 11h40**, pela resposta da assessoria do SETCESP (e-mail de 03/12/2026, depois de consultar o IPTC): o Tempo Médio de Descarga vem dos registros operacionais das transportadoras participantes, de março a maio de cada ano; vai da chegada do veículo ao local de entrega até a liberação com o comprovante de entrega, incluindo a espera e os procedimentos administrativos; e passa por tratamento estatístico do IPTC, na perspectiva das transportadoras.
 
-**Dimensionamento de mercado medido e avaliado com o coordenador de transporte da Heineken:**
+**Dimensionamento de mercado, com premissas revisadas e avaliadas com o coordenador de transporte da Heineken:**
 
 | | Valor | Conta |
 |---|---|---|
