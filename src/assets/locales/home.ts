@@ -174,9 +174,9 @@ export const homePt = {
   },
   field: {
     eyebrow: 'Em campo',
-    title: 'O que ouvimos de quem recebe carga',
-    subtitle: 'Em novembro de 2026, conversamos com pessoas de dois recebedores de alimentos no interior de São Paulo. Não citamos as empresas, porque os relatos as atingem diretamente.',
-    note: 'São relatos, não medições: ninguém cronometrou as esperas e os prazos são os piores casos contados. Ainda não há piloto.',
+    title: 'O que ouvimos de quem vive a espera',
+    subtitle: 'Em novembro e dezembro de 2026, ouvimos pelo menos 6 pessoas em quatro pontos da cadeia: quem recebe a carga, a indústria, motoristas e o sindicato das transportadoras. Não citamos nomes de pessoas nem de empresas: as conversas foram informais e os relatos atingem quem falou.',
+    note: 'É validação do problema, não uso do produto: ninguém cronometrou as esperas, os prazos são os piores casos contados e ninguém aqui é cliente, parceiro ou piloto. Ainda não há piloto.',
     stay: 'Para uma carreta de {{tons}} t, isso dá {{value}} de estadia pela regra da lei.',
     items: {
       sorocaba: {
@@ -192,7 +192,24 @@ export const homePt = {
     },
     verdict: {
       fact: 'A causa apontada: falta de aviso.',
-      detail: 'Nos dois lugares, o motivo dado para a espera longa foi o mesmo: falta de planejamento antecipado da chegada. É esse o ponto que o aviso da RODAR ao recebedor ataca. Todos os ouvidos disseram que a proposta faz sentido.',
+      detail: 'Nos dois recebedores, o motivo dado para a espera longa foi o mesmo: falta de planejamento antecipado da chegada. É esse o ponto que o aviso da RODAR ao recebedor ataca. As pessoas ouvidas nos dois lugares disseram que a proposta faz sentido.',
+    },
+    voices: {
+      industry: {
+        fact: 'Na indústria, a espera é indicador com meta.',
+        detail: '“O tempo de espera dos caminhões dentro da fábrica é um dos indicadores mais importantes da logística. Caminhão parado é problema para o caminhoneiro, para a transportadora e para a própria fábrica.” Sobre a proposta: “Eliminar ligações é muito bom, principalmente para o caminhoneiro.”',
+        place: 'Profissional de logística de uma grande fabricante de bebidas · opinião pessoal, em conversa informal · dez/2026',
+      },
+      drivers: {
+        fact: 'Mais de 5 horas na última entrega.',
+        detail: 'Os 2 motoristas que responderam ao nosso formulário esperaram mais de 5 horas na última entrega. Um deles, agregado com mais de 20 anos de estrada, não foi avisado de quando seria a vez e não recebeu a estadia. Um motorista que carrega alumínio contou que, se ficar três dias parado no cliente, a indústria nem fica sabendo. Um motorista que viu o vídeo do projeto respondeu: “Excelente!!”',
+        place: 'Motoristas · formulário, conversa e WhatsApp · nov/2026',
+      },
+      sector: {
+        fact: 'O sindicato respondeu e uma transportadora pediu conversa.',
+        detail: 'O SETCESP, sindicato das transportadoras de São Paulo, respondeu ao nosso contato, explicou como o IER mede a espera e indicou um diretor para uma conversa. Uma transportadora respondeu pedindo que ligássemos. São respostas a contatos nossos, não apoio nem parceria.',
+        place: 'Setor · e-mail · nov. e dez. de 2026',
+      },
     },
     link: 'Ver o registro das conversas',
   },
@@ -215,7 +232,7 @@ export const homePt = {
     items: {
       ier: {
         fact: '5h09 para descarregar, em média. Em centros de distribuição, 11h40.',
-        detail: 'Tempo de descarga em 175 recebedores da cidade de São Paulo e região metropolitana, em 2025. A média geral é a maior em dez anos.',
+        detail: 'Tempo de descarga em 175 recebedores da cidade de São Paulo e região metropolitana, em 2025. A média geral é a maior em dez anos. Segundo a assessoria de imprensa do SETCESP (e-mail de 03/12/2026), o tempo vai da chegada do veículo ao local de entrega até a liberação com o comprovante, inclui a espera e os procedimentos administrativos e sai dos registros das transportadoras participantes, de março a maio, com tratamento estatístico do IPTC.',
         name: 'IER 2025, Índice de Eficiência no Recebimento · IPTC/SETCESP, 13/01/2026',
       },
       law: {
@@ -311,7 +328,7 @@ export const homePt = {
   },
   staticPage: {
     title: 'RODAR: agente de IA de voz que avisa o recebedor antes do caminhão chegar e registra a espera na doca',
-    intro: 'Versão em texto da página inicial da RODAR, para leitores sem JavaScript, buscadores e ferramentas automáticas. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. Este texto aparece no HTML de qualquer endereço do site, inclusive do painel: o painel, a demo e o app do motorista precisam de JavaScript para abrir.',
+    intro: 'Versão em texto da página inicial da RODAR, para leitores sem JavaScript, buscadores e ferramentas automáticas. A página completa, com as cenas 3D, abre no navegador. Os textos e os números saem dos mesmos arquivos que a página usa. O painel, a demo e o app do motorista têm endereço e HTML próprios e precisam de JavaScript para abrir.',
     linksTitle: 'Links',
     links: {
       home: 'Página inicial',
@@ -333,6 +350,8 @@ export const homePt = {
     audienceTitle: 'Para quem é',
     sourcesUrl: 'Fonte',
     fractionNote: 'A fração de hora conta como hora inteira: {{excess}} além da franquia viram {{hoursCharged}} h cobradas, e {{hoursCharged}} h × {{tons}} t × {{rate}} = {{value}}.',
+    appNote: 'Esta tela faz parte da demonstração da RODAR e precisa de JavaScript para abrir. Os dados são fictícios. O que é a RODAR, com fontes e contato, está na página inicial:',
+    appHome: 'Página inicial da RODAR',
   },
 };
 
@@ -512,9 +531,9 @@ export const homeEn: typeof homePt = {
   },
   field: {
     eyebrow: 'In the field',
-    title: 'What we heard from people who receive freight',
-    subtitle: 'In November 2026 we talked to people at two food receivers in inland São Paulo state. We do not name the companies, because the reports affect them directly.',
-    note: 'These are reports, not measurements: nobody timed the waits and the durations are the worst cases told. There is no pilot yet.',
+    title: 'What we heard from the people who live the wait',
+    subtitle: 'In November and December 2026 we heard at least 6 people at four points of the chain: receivers, industry, drivers and the carriers’ union. We do not name people or companies: the conversations were informal and the reports affect who spoke.',
+    note: 'This validates the problem, not the product: nobody timed the waits, the durations are the worst cases told and nobody here is a customer, partner or pilot. There is no pilot yet.',
     stay: 'For a {{tons}} t trailer, that is {{value}} in detention under the law.',
     items: {
       sorocaba: {
@@ -530,7 +549,24 @@ export const homeEn: typeof homePt = {
     },
     verdict: {
       fact: 'The cause they point to: no notice.',
-      detail: 'In both places, the reason given for the long wait was the same: the arrival is not planned ahead. That is the point RODAR’s notice to the receiver goes after. Everyone we heard said the proposal makes sense.',
+      detail: 'At both receivers, the reason given for the long wait was the same: the arrival is not planned ahead. That is the point RODAR’s notice to the receiver goes after. The people we heard in both places said the proposal makes sense.',
+    },
+    voices: {
+      industry: {
+        fact: 'In industry, the wait is a KPI with a target.',
+        detail: '“Truck waiting time inside the plant is one of the most important logistics indicators. A parked truck is a problem for the driver, for the carrier and for the plant itself.” On the proposal: “Getting rid of phone calls is very good, especially for the driver.”',
+        place: 'Logistics professional at a large beverage manufacturer · personal opinion, informal conversation · Dec 2026',
+      },
+      drivers: {
+        fact: 'Over 5 hours at the last delivery.',
+        detail: 'The 2 drivers who answered our form waited over 5 hours at their last delivery. One of them, a contracted driver with over 20 years on the road, was not told when his turn would be and did not receive detention pay. A driver who hauls aluminum told us that if he sits three days at the customer, the manufacturer does not even find out. A driver who watched the project video answered: “Excellent!!”',
+        place: 'Drivers · form, conversation and WhatsApp · Nov 2026',
+      },
+      sector: {
+        fact: 'The union answered and a carrier asked to talk.',
+        detail: 'SETCESP, the São Paulo carriers’ union, answered our contact, explained how the IER measures the wait and pointed us to a director for a conversation. A carrier answered asking us to call. These are answers to our outreach, not endorsement or partnership.',
+        place: 'Industry bodies · e-mail · Nov and Dec 2026',
+      },
     },
     link: 'See the record of the conversations (in Portuguese)',
   },
@@ -553,7 +589,7 @@ export const homeEn: typeof homePt = {
     items: {
       ier: {
         fact: '5h09 to unload, on average. At distribution centers, 11h40.',
-        detail: 'Unloading time at 175 receivers in the city of São Paulo and its metropolitan area, in 2025. The overall average is the highest in ten years.',
+        detail: 'Unloading time at 175 receivers in the city of São Paulo and its metropolitan area, in 2025. The overall average is the highest in ten years. According to the SETCESP press office (e-mail, December 3, 2026), the time runs from the vehicle’s arrival at the delivery site to its release with the proof of delivery, includes the wait and the paperwork, and comes from the participating carriers’ own records, from March to May, with statistical treatment by IPTC.',
         name: 'IER 2025, Receiving Efficiency Index · IPTC/SETCESP, January 13, 2026',
       },
       law: {
@@ -649,7 +685,7 @@ export const homeEn: typeof homePt = {
   },
   staticPage: {
     title: 'RODAR: a voice AI agent that warns the receiver before the truck arrives and records the wait at the dock',
-    intro: 'Plain-text version of the RODAR home page, for readers without JavaScript, search engines and other automated tools. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. This text is in the HTML of every address on the site, including the dashboard: the dashboard, the demo and the driver app need JavaScript to open.',
+    intro: 'Plain-text version of the RODAR home page, for readers without JavaScript, search engines and other automated tools. The full page, with the 3D scenes, opens in the browser. The text and the numbers come from the same files the page uses. The dashboard, the demo and the driver app have their own address and HTML and need JavaScript to open.',
     linksTitle: 'Links',
     links: {
       home: 'Home page',
@@ -671,5 +707,7 @@ export const homeEn: typeof homePt = {
     audienceTitle: 'Who it is for',
     sourcesUrl: 'Source',
     fractionNote: 'A fraction of an hour counts as a full hour: {{excess}} past the free time becomes {{hoursCharged}} h charged, and {{hoursCharged}} h × {{tons}} t × {{rate}} = {{value}}.',
+    appNote: 'This screen is part of the RODAR demo and needs JavaScript to open. The data is fictional. What RODAR is, with sources and contact, is on the home page:',
+    appHome: 'RODAR home page',
   },
 };

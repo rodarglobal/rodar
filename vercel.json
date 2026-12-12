@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/dashboard/mobile-demo", "destination": "/rotas/mobile-demo.html" },
+    { "source": "/dashboard", "destination": "/rotas/dashboard.html" },
+    { "source": "/dashboard/:path*", "destination": "/rotas/dashboard.html" },
+    { "source": "/mobile-web", "destination": "/rotas/mobile-web.html" },
+    { "source": "/login", "destination": "/rotas/login.html" },
     {
       "source": "/(.*)",
       "destination": "/index.html"

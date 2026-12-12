@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { LANDING_EXAMPLE } from '../../../lib/config';
 import { APP_ROUTES, DEMO_ENTRY } from '../../../lib/routes';
-import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_SOURCES, HOME_SOURCE_GROUPS, fieldReportStay } from '../model';
+import { HOME_FIELD_EVIDENCE_URL, HOME_FIELD_REPORTS, HOME_FIELD_VOICES, HOME_SOURCES, HOME_SOURCE_GROUPS, fieldReportStay } from '../model';
 
 /** Citação do princípio de produto, em faixa escura com recortes. */
 export function HomeVoice() {
@@ -135,6 +135,13 @@ export function HomeField() {
             <strong>{t('home.field.verdict.fact')}</strong>
             <p>{t('home.field.verdict.detail')}</p>
           </li>
+          {HOME_FIELD_VOICES.map((voice) => (
+            <li key={voice}>
+              <strong>{t(`home.field.voices.${voice}.fact`)}</strong>
+              <p>{t(`home.field.voices.${voice}.detail`)}</p>
+              <span className="home-field-place">{t(`home.field.voices.${voice}.place`)}</span>
+            </li>
+          ))}
         </ul>
         <a href={HOME_FIELD_EVIDENCE_URL} target="_blank" rel="noopener noreferrer">
           {t('home.field.link')}
