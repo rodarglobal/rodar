@@ -318,7 +318,9 @@ test('versão em texto da home: completa, sem marcador sobrando e com as fontes'
   assert.match(markdown, /Itu \(SP\)/);
   assert.match(markdown, /evidence\/validacao-campo\.md/);
   assert.match(markdown, /\/dashboard\/mobile-demo/);
-  assert.match(markdown, /fabricante de bebidas/);
+  assert.match(markdown, /Coordenador de transporte da Heineken/);
+  assert.match(markdown, /14 dos 20 motoristas/);
+  assert.match(markdown, /SAM de R\$ 121,4 mi/);
   assert.match(markdown, /SETCESP, sindicato das transportadoras/);
   // Visível sem JavaScript (nada de recorte de 1 px) e com o mesmo H1 da página renderizada.
   assert.match(html, /^<div id="rodar-texto" style="[^"]*"><header><nav [^>]*>.*<\/nav><\/header><main><h1>Seu caminhão ficou 11h40 na doca\. Agora isso tem registro\.<\/h1>/);
