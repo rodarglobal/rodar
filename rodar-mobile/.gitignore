@@ -21,3 +21,7 @@ android/
 
 # Saída do e2e no celular (scripts/e2e/celular.py)
 e2e-resultados/
+
+# Cache do Python (scripts de teste)
+__pycache__/
+*.py[cod]
