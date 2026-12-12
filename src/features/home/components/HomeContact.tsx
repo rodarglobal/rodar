@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 const REASONS = ['demo', 'pilot', 'partnership', 'other'] as const;
 
 /** Contato comercial do time. */
-export const TEAM_CONTACT_EMAIL = 'contatorodar.global@rodar.com';
+export const TEAM_CONTACT_EMAIL = 'h3nry.almeida@gmail.com';
 
 /** Contato: valida no navegador e abre o e-mail do visitante com a mensagem pronta (mailto); o site não guarda nada. */
 export function HomeContact() {
